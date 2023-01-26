@@ -1,0 +1,11 @@
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
+
+# Custom
+UsersService.Web/appsettings.Development.json
+
+# IDEs and editors
+/.idea

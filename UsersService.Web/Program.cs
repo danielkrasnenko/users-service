@@ -1,0 +1,16 @@
+using Serilog;
+using UsersService.Infrastructure.Persistence;
+using UsersService.Web;
+
+var builder = WebApplication.CreateBuilder(args);
+
+Startup.ConfigureServices(builder.Services, builder.Configuration, builder.Environment);
+builder.Host.UseSerilog((context, configuration) => configuration.ReadFrom.Configuration(context.Configuration));
+
+var app = builder.Build();
+
+Startup.Configure(app);
+
+await AppDbInitializer.InitializeAsync(app.Services);
+
+app.Run();
