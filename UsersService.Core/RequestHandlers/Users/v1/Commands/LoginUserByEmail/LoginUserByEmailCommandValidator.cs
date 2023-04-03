@@ -1,0 +1,14 @@
+﻿using FluentValidation;
+using UsersService.Core.Helpers;
+
+namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByEmail;
+
+public class LoginUserByEmailCommandValidator : AbstractValidator<LoginUserByEmailCommand>
+{
+    public LoginUserByEmailCommandValidator()
+    {
+        RuleFor(c => c.Email).ValidateEmail();
+
+        RuleFor(c => c.Password).ValidatePassword();
+    }
+}

@@ -1,0 +1,13 @@
+﻿using MediatR;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
+
+namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByPhoneNumber;
+
+public class LoginUserByPhoneNumberCommand : IRequest<AuthenticationDataResponse>
+{
+    public string PhoneNumber { get; set; } = string.Empty;
+
+    public string Password { get; set; } = string.Empty;
+
+    public Guid? DeviceId { get; set; }
+}

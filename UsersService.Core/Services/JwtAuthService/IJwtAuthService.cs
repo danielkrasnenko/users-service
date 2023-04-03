@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using UsersService.Core.RequestHandlers.Users.Common.Dtos;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Domain.Entities;
 
 namespace UsersService.Core.Services.JwtAuthService;
@@ -9,9 +9,9 @@ namespace UsersService.Core.Services.JwtAuthService;
 /// </summary>
 public interface IJwtAuthService
 {
-    public Task<(string, DateTime)> GenerateAccessTokenAsync(AppUser user, string? userRole = null);
+    public (string token, DateTime expirationDate) GenerateAccessToken(UserDto user);
 
-    public RefreshToken GenerateRefreshToken(AppUser user, Guid deviceId);
+    public RefreshToken GenerateRefreshToken(Guid userId, Guid deviceId);
 
     public UpdateRefreshTokenDto GenerateDataForRefreshTokenUpdate();
 

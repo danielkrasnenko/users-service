@@ -3,14 +3,14 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using UsersService.Core.Exceptions.Base;
-using UsersService.Core.RequestHandlers.Users.Common.Dtos;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
+using UsersService.Core.Services.AppClock;
 using UsersService.Core.Services.JwtAuthService;
 using UsersService.Domain.Entities;
-using UsersService.Infrastructure.AppOptions;
+using UsersService.Infrastructure.AppSettings;
 
 namespace UsersService.Infrastructure.Services.JwtAuthService;
 
@@ -19,34 +19,26 @@ namespace UsersService.Infrastructure.Services.JwtAuthService;
 /// </summary>
 public class JwtAuthService : IJwtAuthService
 {
-    private readonly UserManager<AppUser> _userManager;
-    
     private readonly JwtAuthSettings _authSettings;
 
-    public JwtAuthService(UserManager<AppUser> userManager, IOptions<JwtAuthSettings> jwtAuthOptions)
+    private readonly IAppClock _appClock;
+
+    public JwtAuthService(IOptions<JwtAuthSettings> jwtAuthOptions, IAppClock appClock)
     {
         _authSettings = jwtAuthOptions.Value;
-        _userManager = userManager;
+        _appClock = appClock;
     }
 
     /// <summary>
     /// Generates an access token for a user and his/her role
     /// </summary>
     /// <param name="user">The user to generate access token for</param>
-    /// <param name="userRole">The user role</param>
     /// <returns>The Task that represents the asynchronous operation,
     /// containing a Tuple of new encrypted access token and its expiration date</returns>
     /// <exception cref="BaseArgumentException">User does not have a role</exception>
-    public async Task<(string, DateTime)> GenerateAccessTokenAsync(AppUser user, string? userRole = null)
+    public (string token, DateTime expirationDate) GenerateAccessToken(UserDto user)
     {
-        userRole ??= (await _userManager.GetRolesAsync(user)).FirstOrDefault(); 
-
-        if (userRole is null)
-        {
-            throw new BaseArgumentException($"{nameof(user)} has to have a role");
-        }
-
-        var claims = BuildUserClaims(user, userRole);
+        var claims = BuildUserClaims(user);
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
@@ -54,7 +46,7 @@ public class JwtAuthService : IJwtAuthService
             SigningCredentials = SigningCredentials,
             Issuer = _authSettings.Issuer,
             Audience = _authSettings.Audience,
-            Expires = DateTime.UtcNow.AddMinutes(_authSettings.AccessTokenExpirationInMin)
+            Expires = _appClock.CurrentTimestamp.AddMinutes(_authSettings.AccessTokenExpirationInMin)
         };
 
         var tokenHandler = new JwtSecurityTokenHandler();
@@ -67,15 +59,14 @@ public class JwtAuthService : IJwtAuthService
     /// <summary>
     /// Generates a refresh token for a user and device ID
     /// </summary>
-    /// <param name="user">The user to generate access token for</param>
+    /// <param name="userId">The user ID to generate access token for</param>
     /// <param name="deviceId">A device ID</param>
     /// <returns>New refresh token</returns>
-    public RefreshToken GenerateRefreshToken(AppUser user, Guid deviceId) => new()
+    public RefreshToken GenerateRefreshToken(Guid userId, Guid deviceId) => new()
     {
         Value = GenerateRefreshTokenValue(),
-        ExpiresAt = DateTime.UtcNow.AddMinutes(_authSettings.RefreshTokenExpirationInMin),
-        Owner = user,
-        OwnerId = user.Id,
+        ExpirationDate = _appClock.CurrentTimestamp.AddMinutes(_authSettings.RefreshTokenExpirationInMin),
+        OwnerId = userId,
         DeviceId = deviceId
     };
 
@@ -85,12 +76,14 @@ public class JwtAuthService : IJwtAuthService
     /// <returns>Update Refresh Token DTO</returns>
     public UpdateRefreshTokenDto GenerateDataForRefreshTokenUpdate()
     {
-        var updateRefreshTokenDto = new UpdateRefreshTokenDto();
-        updateRefreshTokenDto.Value = GenerateRefreshTokenValue();
-        updateRefreshTokenDto.ExpiresAt = DateTime.UtcNow.AddMinutes(_authSettings.RefreshTokenExpirationInMin);
-        updateRefreshTokenDto.LastModifiedAt = DateTime.UtcNow;
+        var timestamp = _appClock.CurrentTimestamp;
 
-        return updateRefreshTokenDto;
+        var updateRefreshTokenResponse = new UpdateRefreshTokenDto();
+        updateRefreshTokenResponse.Value = GenerateRefreshTokenValue();
+        updateRefreshTokenResponse.ExpirationDate = timestamp.AddMinutes(_authSettings.RefreshTokenExpirationInMin);
+        updateRefreshTokenResponse.LastModifiedAt = timestamp;
+
+        return updateRefreshTokenResponse;
     }
 
     /// <summary>
@@ -150,16 +143,24 @@ public class JwtAuthService : IJwtAuthService
     
     private SigningCredentials SigningCredentials => new (GetSymmetricSecurityKey(_authSettings.Secret), JwtAuthSettings.SecurityAlgorithm);
 
-    private List<Claim> BuildUserClaims(AppUser user, string userRole) => new()
+    private List<Claim> BuildUserClaims(UserDto user)
     {
-        new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-        new Claim(JwtRegisteredClaimNames.AuthTime, DateTimeOffset.UtcNow.ToString(CultureInfo.InvariantCulture)),
-        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-        new Claim(ClaimTypes.Email, user.Email),
-        new Claim(ClaimTypes.GivenName, user.FirstName),
-        new Claim(ClaimTypes.Surname, user.LastName),
-        new Claim(ClaimTypes.Role, userRole)
-    };
+        var claims = new List<Claim>
+        {
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new(JwtRegisteredClaimNames.AuthTime, _appClock.CurrentTimestamp.ToString(CultureInfo.InvariantCulture)),
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.Email, user.Email),
+            new(ClaimTypes.Name, user.Name)
+        };
+        
+        foreach (var role in user.Roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
+
+        return claims;
+    }
 
     private void ValidateSecurityToken(SecurityToken? securityToken)
     {

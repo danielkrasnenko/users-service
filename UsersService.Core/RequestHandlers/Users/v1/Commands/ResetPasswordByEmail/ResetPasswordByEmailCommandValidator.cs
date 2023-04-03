@@ -1,0 +1,20 @@
+﻿using FluentValidation;
+using UsersService.Core.Helpers;
+using UsersService.Core.Resources.Users;
+
+namespace UsersService.Core.RequestHandlers.Users.v1.Commands.ResetPasswordByEmail;
+
+public class ResetPasswordByEmailCommandValidator : AbstractValidator<ResetPasswordByEmailCommand>
+{
+    public ResetPasswordByEmailCommandValidator()
+    {
+        RuleFor(c => c.Email).ValidateEmail();
+        
+        RuleFor(c => c.ConfirmationCode).ValidateConfirmationCode();
+        
+        RuleFor(c => c.NewPassword).ValidatePassword();
+
+        RuleFor(c => c.ConfirmPassword)
+            .Equal(c => c.NewPassword).WithMessage(UserResources.DataIsInvalid);
+    }
+}

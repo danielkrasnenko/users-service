@@ -1,0 +1,16 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using UsersService.Domain.Entities;
+
+namespace UsersService.Infrastructure.Persistence.Configurations;
+
+public class AppUserBlockConfiguration : IEntityTypeConfiguration<AppUserBlock>
+{
+    public void Configure(EntityTypeBuilder<AppUserBlock> builder)
+    {
+        builder.HasKey(b => new { b.InitiatorId, b.BlockedUserId });
+        
+        builder.Property(b => b.CreatedAt)
+            .HasDefaultValueSql("now()");
+    }
+}

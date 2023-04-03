@@ -1,0 +1,143 @@
+using MediatR;
+using SharedKernel.Types;
+using SharedKernel.Utils.Extensions;
+using UsersService.Core.Exceptions.Web;
+using UsersService.Core.Helpers.CodeConfirmationHelper;
+using UsersService.Core.Repositories;
+using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
+using UsersService.Core.Resources.Users;
+using UsersService.Core.Services.ExternalAuthServicesManager;
+using UsersService.Domain.Enums;
+
+namespace UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser;
+
+public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, AuthenticationDataResponse>
+{
+    private readonly IUserRepository _userRepository;
+    
+    private readonly IPhoneNumberConfirmationRepository _phoneNumberConfirmationRepository;
+
+    private readonly ICodeConfirmationHelper _codeConfirmationHelper;
+
+    private readonly IMediator _mediator;
+
+    private readonly IExternalAuthServicesManager _externalAuthServicesManager;
+
+    private string? _error;
+
+    public RegisterUserCommandHandler(IUserRepository userRepository,
+        IPhoneNumberConfirmationRepository phoneNumberConfirmationRepository,
+        ICodeConfirmationHelper codeConfirmationHelper,
+        IMediator mediator,
+        IExternalAuthServicesManager externalAuthServicesManager)
+    {
+        _userRepository = userRepository;
+        _phoneNumberConfirmationRepository = phoneNumberConfirmationRepository;
+        _codeConfirmationHelper = codeConfirmationHelper;
+        _mediator = mediator;
+        _externalAuthServicesManager = externalAuthServicesManager;
+    }
+
+    public async Task<AuthenticationDataResponse> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
+    {
+        var confirmation = await _phoneNumberConfirmationRepository.GetAsync(request.PhoneNumber);
+        
+        if (!_codeConfirmationHelper.ValidateCodeConfirmation(confirmation, request.PhoneNumberConfirmationCode, out var errorMessage))
+        {
+            throw new BadRequestException(errorMessage);
+        }
+
+        await CheckEmailIsNotTakenAsync(request.Email);
+        
+        Guid? userId;
+        
+        if (request.ExternalAuthService is not null && request.AuthorizationCode is not null)
+        {
+            userId = await CreateUserWithSocialLoginAsync(request, request.ExternalAuthService.Value, request.AuthorizationCode, confirmation!);
+        }
+        else if (request.Password is not null)
+        {
+            userId = await CreateUserAsync(request, request.Password, confirmation!);
+        }
+        else
+        {
+            throw new BadRequestException();
+        }
+
+        if (!userId.HasValue)
+        {
+            throw new BadRequestException(UserResources.CouldNotRegister);
+        }
+        
+        return await _mediator.Send(new CreateAuthTokensCommand
+        {
+            UserId = userId.Value,
+            DeviceId = request.DeviceId,
+            ExternalAuthServiceError = _error
+        }, cancellationToken);
+    }
+
+    private async Task CheckEmailIsNotTakenAsync(string email)
+    {
+        if (await _userRepository.CheckIfEmailIsTakenAsync(email))
+        {
+            throw new BadRequestException(UserResources.EmailIsTaken);
+        }
+    }
+
+    private Task<Guid?> CreateUserAsync(RegisterUserCommand command, string password, PhoneNumberConfirmationDto phoneNumberConfirmation)
+    {
+        return _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRole.User }, password);
+    }
+
+    private async Task<Guid?> CreateUserWithSocialLoginAsync(RegisterUserCommand command, ExternalAuthService externalAuthService,
+        string authCode, PhoneNumberConfirmationDto phoneNumberConfirmation)
+    {
+        var userInfo = await TryGetUserInfoAsync(externalAuthService, authCode);
+
+        if (userInfo is null)
+        {
+            _error = string.Format(UserResources.CouldNotAddExternalAuthService, externalAuthService.GetEnumDescription());
+            return await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRole.User });
+        }
+
+        command.Email = userInfo.Email ?? command.Email;
+        
+        var userId = await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRole.User },null, userInfo.Email is not null);
+
+        if (userId.HasValue && await CheckExternalLoginIsNotUsedAsync(externalAuthService, userInfo.Id))
+        {
+            await _externalAuthServicesManager.LinkAsync(userId.Value, externalAuthService, userInfo);
+        }
+
+        return userId;
+    }
+
+    private async Task<IExternalAuthServiceUserInfo?> TryGetUserInfoAsync(ExternalAuthService externalAuthService, string authCode)
+    {
+        try
+        {
+            return await _externalAuthServicesManager.GetUserInfoAsync(externalAuthService, authCode);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+    
+    private async Task<bool> CheckExternalLoginIsNotUsedAsync(ExternalAuthService externalAuthService, string providerKey)
+    {
+        var userId = await _userRepository.GetUserIdByLoginAsync(externalAuthService, providerKey);
+
+        if (!userId.HasValue)
+        {
+            return true;
+        }
+
+        _error = UserResources.ExternalAuthServiceLoginIsAlreadyUsed;
+        return false;
+
+    }
+}

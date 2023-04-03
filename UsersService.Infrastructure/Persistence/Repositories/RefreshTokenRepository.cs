@@ -2,7 +2,8 @@ using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 using UsersService.Core.Repositories;
-using UsersService.Core.RequestHandlers.Users.Common.Dtos;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Domain.Entities;
 
 namespace UsersService.Infrastructure.Persistence.Repositories;
@@ -16,44 +17,52 @@ public class RefreshTokenRepository : RepositoryBase, IRefreshTokenRepository
         _mapper = mapper;
     }
 
-    public async Task<ReadRefreshTokenDto?> GetAsync(Guid ownerId, Guid deviceId, CancellationToken cancellationToken)
+    public async Task<RefreshTokenResponse?> GetAsync(Guid ownerId, Guid deviceId)
     {
         return await Context.RefreshTokens
             .Where(rt => rt.OwnerId == ownerId && rt.DeviceId == deviceId)
-            .ProjectTo<ReadRefreshTokenDto>(_mapper.ConfigurationProvider)
-            .FirstOrDefaultAsync(cancellationToken);
+            .ProjectTo<RefreshTokenResponse>(_mapper.ConfigurationProvider)
+            .FirstOrDefaultAsync();
     }
 
-    public Task<ReadRefreshTokenWithOwnerDto?> GetWithOwner(string value, Guid ownerId, CancellationToken cancellationToken)
+    public async Task<RefreshTokenResponse?> GetAsync(Guid ownerId, string value)
+    {
+        return await Context.RefreshTokens
+            .Where(rt => rt.Value == value && rt.OwnerId == ownerId)
+            .ProjectTo<RefreshTokenResponse>(_mapper.ConfigurationProvider)
+            .FirstOrDefaultAsync();
+    }
+
+    public Task<RefreshTokenWithOwnerResponse?> GetWithOwnerAsync(string value, Guid ownerId)
     {
         return Context.RefreshTokens
             .Where(rt => rt.Value == value && rt.OwnerId == ownerId)
             .Include(rt => rt.Owner)
-            .ProjectTo<ReadRefreshTokenWithOwnerDto>(_mapper.ConfigurationProvider)
-            .FirstOrDefaultAsync(cancellationToken);
+            .ProjectTo<RefreshTokenWithOwnerResponse>(_mapper.ConfigurationProvider)
+            .FirstOrDefaultAsync();
     }
 
-    public Task<bool> ExistsAsync(Guid ownerId, Guid deviceId, CancellationToken cancellationToken)
+    public Task<bool> ExistsAsync(Guid ownerId, Guid deviceId)
     {
         return Context.RefreshTokens
             .Where(rt => rt.OwnerId == ownerId && rt.DeviceId == deviceId)
-            .ProjectTo<ReadRefreshTokenDto>(_mapper.ConfigurationProvider)
-            .AnyAsync(cancellationToken);
+            .ProjectTo<RefreshTokenResponse>(_mapper.ConfigurationProvider)
+            .AnyAsync();
     }
 
-    public async Task<ReadRefreshTokenDto> SaveAsync(RefreshToken refreshToken)
+    public async Task<RefreshTokenResponse> SaveAsync(RefreshToken refreshToken)
     {
         Context.Add(refreshToken);
         await Context.SaveChangesAsync(CancellationToken.None);
 
-        return _mapper.Map<ReadRefreshTokenDto>(refreshToken);
+        return _mapper.Map<RefreshTokenResponse>(refreshToken);
     }
 
-    public async Task<ReadRefreshTokenDto?> UpdateAsync(Guid ownerId, Guid deviceId,
-        UpdateRefreshTokenDto updateRefreshTokenDto, CancellationToken cancellationToken)
+    public async Task<RefreshTokenResponse?> UpdateAsync(Guid ownerId, Guid deviceId,
+        UpdateRefreshTokenDto updateRefreshTokenDto)
     {
         var refreshToken = await Context.RefreshTokens.FirstOrDefaultAsync(rt =>
-            rt.OwnerId == ownerId && rt.DeviceId == deviceId, cancellationToken);
+            rt.OwnerId == ownerId && rt.DeviceId == deviceId);
 
         if (refreshToken is null)
         {
@@ -61,11 +70,11 @@ public class RefreshTokenRepository : RepositoryBase, IRefreshTokenRepository
         }
 
         refreshToken.Value = updateRefreshTokenDto.Value;
-        refreshToken.ExpiresAt = updateRefreshTokenDto.ExpiresAt;
+        refreshToken.ExpirationDate = updateRefreshTokenDto.ExpirationDate;
         refreshToken.LastModifiedAt = updateRefreshTokenDto.LastModifiedAt;
 
         await Context.SaveChangesAsync(CancellationToken.None);
 
-        return _mapper.Map<ReadRefreshTokenDto>(refreshToken);
+        return _mapper.Map<RefreshTokenResponse>(refreshToken);
     }
 }

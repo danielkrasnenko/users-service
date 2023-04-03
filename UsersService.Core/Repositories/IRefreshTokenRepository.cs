@@ -1,17 +1,20 @@
-using UsersService.Core.RequestHandlers.Users.Common.Dtos;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Domain.Entities;
 
 namespace UsersService.Core.Repositories;
 
 public interface IRefreshTokenRepository : IRepository
 {
-    Task<ReadRefreshTokenDto?> GetAsync(Guid ownerId, Guid deviceId, CancellationToken cancellationToken);
+    Task<RefreshTokenResponse?> GetAsync(Guid ownerId, Guid deviceId);
 
-    Task<ReadRefreshTokenWithOwnerDto?> GetWithOwner(string value, Guid ownerId, CancellationToken cancellationToken);
+    Task<RefreshTokenResponse?> GetAsync(Guid ownerId, string value);
 
-    Task<bool> ExistsAsync(Guid ownerId, Guid deviceId, CancellationToken cancellationToken);
+    Task<RefreshTokenWithOwnerResponse?> GetWithOwnerAsync(string value, Guid ownerId);
 
-    Task<ReadRefreshTokenDto> SaveAsync(RefreshToken refreshToken);
+    Task<bool> ExistsAsync(Guid ownerId, Guid deviceId);
 
-    Task<ReadRefreshTokenDto?> UpdateAsync(Guid ownerId, Guid deviceId, UpdateRefreshTokenDto updateRefreshTokenDto, CancellationToken cancellationToken);
+    Task<RefreshTokenResponse> SaveAsync(RefreshToken refreshToken);
+
+    Task<RefreshTokenResponse?> UpdateAsync(Guid ownerId, Guid deviceId, UpdateRefreshTokenDto updateRefreshTokenDto);
 }

@@ -4,6 +4,9 @@ using MediatR;
 using MediatR.Extensions.FluentValidation.AspNetCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using UsersService.Core.Helpers.CodeConfirmationHelper;
+using UsersService.Core.Helpers.ResetPasswordCommandHelper;
+using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.Mappings;
 
 namespace UsersService.Core;
@@ -21,6 +24,8 @@ public static class DependencyInjection
 
         services.AddMediatR(currentAssembly);
         services.AddFluentValidation(new []{ currentAssembly });
+        
+        services.AddHelpers();
 
         services.AddHttpContextAccessor();
     }
@@ -31,5 +36,14 @@ public static class DependencyInjection
         mapperConfiguration.AssertConfigurationIsValid();
 
         return mapperConfiguration.CreateMapper();
+    }
+    
+    private static void AddHelpers(this IServiceCollection services)
+    {
+        services.AddScoped<IUserHelper, UserHelper>();
+
+        services.AddScoped<ICodeConfirmationHelper, CodeConfirmationHelper>();
+
+        services.AddScoped<IResetPasswordCommandHelper, ResetPasswordCommandHelper>();
     }
 }

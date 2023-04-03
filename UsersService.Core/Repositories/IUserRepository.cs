@@ -1,19 +1,64 @@
-using Microsoft.AspNetCore.Identity;
-using UsersService.Domain.Entities;
+using SharedKernel.Enums;
+using UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser;
+using UsersService.Core.RequestHandlers.Users.v1.Commands.UpdateUser;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
+using UsersService.Domain.Enums;
 
 namespace UsersService.Core.Repositories;
 
 public interface IUserRepository : IRepository
 {
-    Task<AppUser> FindByEmailAsync(string email);
+    Task<UserDto> GetAsync(Guid userId);
     
-    Task<AppUser> FindByLoginAsync(string loginProvider, string providerKey);
-
-    Task<IdentityResult> CreateAsync(AppUser user);
+    Task<string> GetEmailAsync(Guid userId);
     
-    Task<IdentityResult> CreateAsync(AppUser user, string password);
+    Task<bool> CheckStatusAsync(Guid userId, AppUserStatus status);
+    
+    Task<bool> Exists(Guid userId);
 
-    Task<bool> CheckPasswordAsync(AppUser user, string password);
+    Task<bool> HasInviter(Guid userId);
 
-    Task<IdentityResult> AddToRoleAsync(AppUser user, string role);
+    Task<Guid?> GetUserIdByConfirmedEmailAsync(string email);
+
+    Task<Guid> GetUserIdByConfirmedPhoneNumberAsync(string phoneNumber);
+    
+    Task<Guid?> GetUserIdByLoginAsync(ExternalAuthService externalAuthService, string providerKey);
+
+    Task<List<UserLoginDto>> GetLoginsAsync(Guid userId);
+    
+    Task<List<GetExternalAuthServiceResponse>> GetExternalAuthServicesAsync(Guid userId);
+    
+    Task<UserLoginDto?> GetLoginAsync(Guid usedId, ExternalAuthService externalAuthService);
+    
+    Task<Guid?> CreateAsync(RegisterUserCommand command, PhoneNumberConfirmationDto phoneNumberConfirmation,
+        IEnumerable<string> roles, string? password = null, bool emailIsConfirmed = false);
+
+    Task AddLoginAsync(Guid userId, ExternalAuthService externalAuthService, string providerKey);
+
+    Task<UserDto?> UpdateAsync(Guid userId, UpdateUserCommand command);
+
+    Task UpdateAsync(Guid userId, DateTime lastLoggedInAt);
+
+    Task UpdateAsync(Guid userId, AppUserStatus status);
+
+    Task<bool> RemoveLoginAsync(Guid userId, ExternalAuthService externalAuthService);
+    
+    Task ResetPasswordAsync(Guid userId, string newPassword);
+
+    Task SetInviterAsync(Guid userId, Guid inviterId);
+
+    Task ConfirmEmailAsync(Guid userId, EmailConfirmationDto emailConfirmation);
+
+    Task ChangeEmailAsync(Guid userId, string newEmail, EmailConfirmationDto emailConfirmation);
+    
+    Task ChangePhoneNumberAsync(Guid userId, string newPhoneNumber, PhoneNumberConfirmationDto phoneConfirmation);
+
+    Task<bool> ChangePasswordAsync(Guid userId, string currentPassword, string newPassword);
+    
+    Task<bool> CheckPasswordAsync(Guid userId, string password);
+
+    Task<bool> CheckIfEmailIsTakenAsync(string email);
+
+    Task<bool> CheckIfPhoneNumberIsTaken(string phoneNumber);
 }

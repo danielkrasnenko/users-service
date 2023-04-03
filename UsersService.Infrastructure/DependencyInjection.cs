@@ -4,8 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using SharedKernel.Enums;
 using UsersService.Domain.Entities;
-using UsersService.Infrastructure.AppOptions;
+using UsersService.Domain.Enums;
+using UsersService.Infrastructure.AppSettings;
 using UsersService.Infrastructure.Persistence;
 using UsersService.Infrastructure.Services;
 
@@ -20,12 +22,19 @@ public static class DependencyInjection
     {
         services.AddAppSettings(configuration);
 
-        services.AddDbContext<AppDbContext>(options => options.UseNpgsql(BuildDbConnectionString(configuration),
-            builder =>
-            {
-                builder.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
-                builder.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery);
-            }));
+        var dataSourceBuilder = new NpgsqlDataSourceBuilder(BuildDbConnectionString(configuration));
+        dataSourceBuilder.MapEnums();
+        
+        services.AddDbContext<AppDbContext>(opt =>
+            opt
+                .UseNpgsql(dataSourceBuilder.Build(),
+                builder =>
+                {
+                    builder.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                    builder.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery);
+                })
+                .UseSnakeCaseNamingConvention()
+        );
         
         services.AddAspIdentity();
         
@@ -33,11 +42,36 @@ public static class DependencyInjection
         
         services.AddInfrastructureServices();
     }
+
+    private static void AddAppSettings(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions();
+
+        services.Configure<JwtAuthSettings>(configuration.GetSection(JwtAuthSettings.JwtAuth));
+
+        services.Configure<RabbitMqSettings>(configuration.GetSection(RabbitMqSettings.RabbitMq));
+
+        services.Configure<CodeConfirmationSettings>(
+            configuration.GetSection(CodeConfirmationSettings.CodeConfirmation));
+
+        services.Configure<GoogleSettings>(configuration.GetSection(GoogleSettings.Google));
+        
+        services.Configure<AppleSettings>(configuration.GetSection(AppleSettings.Apple));
+        
+        services.Configure<FacebookSettings>(configuration.GetSection(FacebookSettings.Facebook));
+    }
+    
+    private static void MapEnums(this NpgsqlDataSourceBuilder dataSourceBuilder)
+    {
+        dataSourceBuilder.MapEnum<AppUserStatus>();
+        dataSourceBuilder.MapEnum<Language>();
+        dataSourceBuilder.MapEnum<ExternalAuthService>();
+    }
     
     private static void AddAspIdentity(this IServiceCollection services)
     {
         services
-            .AddIdentity<AppUser, IdentityRole<Guid>>(options => options.User.RequireUniqueEmail = true)
+            .AddIdentity<AppUser, IdentityRole<Guid>>()
             .AddEntityFrameworkStores<AppDbContext>()
             .AddUserStore<UserStore<AppUser, IdentityRole<Guid>, AppDbContext, Guid>>()
             .AddRoleStore<RoleStore<IdentityRole<Guid>, AppDbContext, Guid>>()

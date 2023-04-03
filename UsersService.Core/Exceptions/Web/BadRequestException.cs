@@ -1,7 +1,7 @@
 using FluentValidation.Results;
 using Microsoft.AspNetCore.Identity;
 using UsersService.Core.Exceptions.Base;
-using UsersService.Core.Resources.Common.Exceptions;
+using UsersService.Core.Resources.Exceptions;
 
 namespace UsersService.Core.Exceptions.Web;
 

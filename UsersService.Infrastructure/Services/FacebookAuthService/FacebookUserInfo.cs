@@ -1,12 +1,12 @@
 using System.Text.Json.Serialization;
-using UsersService.Core.Services.ExternalAuthServicesManager;
+using UsersService.Core.Services.FacebookAuthService;
 
 namespace UsersService.Infrastructure.Services.FacebookAuthService;
 
 /// <summary>
 /// User information from Facebook
 /// </summary>
-public class FacebookUserInfo : IExternalAuthServiceUserInfo
+public class FacebookUserInfo : IFacebookUserInfo
 {
     public string Id { get; set; } = string.Empty;
     
@@ -18,5 +18,10 @@ public class FacebookUserInfo : IExternalAuthServiceUserInfo
     
     public string Email { get; set; } = string.Empty;
     
-    public override string ToString() => $"{FirstName} {LastName}";
+    [JsonIgnore]
+    public string Name
+    {
+        get => $"{FirstName} {LastName}";
+        set { }
+    }
 }

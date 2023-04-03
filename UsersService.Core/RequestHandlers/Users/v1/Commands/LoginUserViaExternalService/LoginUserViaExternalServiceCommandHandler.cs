@@ -1,0 +1,66 @@
+using MediatR;
+using UsersService.Core.Exceptions.Web;
+using UsersService.Core.Repositories;
+using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
+using UsersService.Core.Resources.Users;
+using UsersService.Core.Services.AppClock;
+using UsersService.Core.Services.ExternalAuthServicesManager;
+
+namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserViaExternalService;
+
+/// <summary>
+/// Request handler for <see cref="LoginUserViaExternalServiceCommand"/>
+/// </summary>
+public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUserViaExternalServiceCommand, AuthenticationDataResponse>
+{
+    private readonly IUserRepository _userRepository;
+    
+    private readonly IExternalAuthServicesManager _externalAuthServicesManager;
+
+    private readonly IMediator _mediator;
+
+    private readonly IAppClock _appClock;
+    
+    public LoginUserViaExternalServiceCommandHandler(IUserRepository userRepository,
+        IExternalAuthServicesManager externalAuthServicesManager, IMediator mediator, IAppClock appClock)
+    {
+        _userRepository = userRepository;
+        _externalAuthServicesManager = externalAuthServicesManager;
+        _mediator = mediator;
+        _appClock = appClock;
+    }
+
+    public async Task<AuthenticationDataResponse> Handle(LoginUserViaExternalServiceCommand request, CancellationToken cancellationToken)
+    {
+        var userInfo = await _externalAuthServicesManager.GetUserInfoAsync(
+            request.ExternalAuthService, request.AuthorizationCode);
+
+        var userIdFromLogin = await _userRepository.GetUserIdByLoginAsync(request.ExternalAuthService, userInfo.Id);
+
+        if (userIdFromLogin.HasValue)
+        {
+            return await SendResponse(userIdFromLogin.Value, request.DeviceId, cancellationToken);
+        }
+
+        var userId = userInfo.Email is not null
+            ? await _userRepository.GetUserIdByConfirmedEmailAsync(userInfo.Email)
+            : null;
+
+        if (!userId.HasValue)
+        {
+            throw new BadRequestException(UserResources.UserWasNotFound);
+        }
+        
+        await _externalAuthServicesManager.LinkAsync(userId.Value, request.ExternalAuthService, userInfo);
+        
+        await _userRepository.UpdateAsync(userId.Value, _appClock.CurrentTimestamp);
+
+        return await SendResponse(userId.Value, request.DeviceId, cancellationToken);
+    }
+
+    private Task<AuthenticationDataResponse> SendResponse(Guid userId, Guid? deviceId, CancellationToken cancellationToken)
+    {
+        return _mediator.Send(new CreateAuthTokensCommand { UserId = userId, DeviceId = deviceId }, cancellationToken);
+    }
+}

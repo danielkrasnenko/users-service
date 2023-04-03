@@ -8,17 +8,32 @@ namespace UsersService.Domain.Entities;
 /// </summary>
 public class AppUser : IdentityUser<Guid>
 {
-    public string FirstName { get; set; } = string.Empty;
-
-    public string LastName { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
 
     public AppUserStatus Status { get; set; } = AppUserStatus.Active;
 
-    public Language SystemLanguage { get; set; } = Language.English;
+    public Language Language { get; set; } = Language.English;
+
+    public DateTime LastLoggedInAt { get; set; }
 
     public DateTime RegisteredAt { get; set; }
 
-    public List<AppUserBlocking> InitiatedUserBlocks { get; set; } = null!;
+    public Guid? InviterId { get; set; }
+    public AppUser? Inviter { get; set; }
 
-    public List<AppUserBlocking> ReceivedUserBlocks { get; set; } = null!;
+    public List<AppUserLogin> Logins { get; set; } = null!;
+
+    public List<IdentityRole<Guid>> Roles { get; set; } = null!;
+    
+    public List<AppUser> InvitedUsers { get; set; } = null!;
+
+    public List<AppUserBlock> InitiatedUserBlocks { get; set; } = null!;
+
+    public List<AppUserBlock> ReceivedUserBlocks { get; set; } = null!;
+
+    public List<AppUserReport> InitiatedUserReports { get; set; } = null!;
+
+    public List<AppUserReport> ReceivedUserReports { get; set; } = null!;
+
+    public List<RefreshToken> RefreshTokens { get; set; } = null!;
 }

@@ -1,0 +1,14 @@
+﻿using FluentValidation;
+using UsersService.Core.Helpers;
+
+namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByPhoneNumber;
+
+public class LoginUserByPhoneNumberCommandValidator : AbstractValidator<LoginUserByPhoneNumberCommand>
+{
+    public LoginUserByPhoneNumberCommandValidator()
+    {
+        RuleFor(c => c.PhoneNumber).ValidatePhoneNumber();
+        
+        RuleFor(c => c.Password).ValidatePassword();
+    }
+}

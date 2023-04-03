@@ -2,7 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
-using UsersService.Infrastructure.AppOptions;
+using UsersService.Infrastructure.AppSettings;
 using UsersService.Infrastructure.Services.JwtAuthService;
 
 namespace UsersService.Web.Extensions;
@@ -17,14 +17,14 @@ public static class AuthServiceCollectionExtensions
         var jwtAuthConfig = configuration.GetSection(JwtAuthSettings.JwtAuth).Get<JwtAuthSettings>();
 
         services
-            .AddAuthentication(options =>
+            .AddAuthentication(opt =>
             {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                opt.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                opt.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
             })
-            .AddJwtBearer(options =>
+            .AddJwtBearer(opt =>
             {
-                options.TokenValidationParameters = new TokenValidationParameters
+                opt.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
                     ValidIssuer = jwtAuthConfig.Issuer,
@@ -38,9 +38,9 @@ public static class AuthServiceCollectionExtensions
                 };
             });
 
-        services.AddAuthorization(options =>
+        services.AddAuthorization(opt =>
         {
-            options.DefaultPolicy = new AuthorizationPolicyBuilder()
+            opt.DefaultPolicy = new AuthorizationPolicyBuilder()
                 .RequireAuthenticatedUser()
                 .AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme)
                 .Build();

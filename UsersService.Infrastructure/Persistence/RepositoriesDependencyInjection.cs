@@ -10,6 +10,20 @@ public static class RepositoriesDependencyInjection
     {
         services.AddScoped<IUserRepository, UserRepository>();
         
+        services.AddScoped<IUserBlockRepository, UserBlockRepository>();
+
+        services.AddScoped<IUserReportRepository, UserReportRepository>();
+
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+
+        services.AddScoped<IPhoneNumberConfirmationRepository, PhoneNumberConfirmationRepository>();
+
+        services.AddScoped<IEmailConfirmationRepository, EmailConfirmationRepository>();
+
+        services.AddScoped<IPasswordResetByPhoneNumberConfirmationRepository,
+            PasswordResetByPhoneNumberConfirmationRepository>();
+
+        services.AddScoped<IPasswordResetByEmailConfirmationRepository,
+            PasswordResetByEmailConfirmationRepository>();
     }
 }

@@ -13,7 +13,7 @@ public class UserAccessor : IUserAccessor
 
     public UserAccessor(IHttpContextAccessor httpContextAccessor)
     {
-        _httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException();
+        _httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
         
         UserId = RetrieveUserId();
     }
@@ -47,7 +47,7 @@ public class UserAccessor : IUserAccessor
 
     private Guid RetrieveUserId()
     {
-        var retrievedStringId = ClaimsPrincipal?.FindFirst(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+        var retrievedStringId = ClaimsPrincipal.FindFirst(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
         
         if (retrievedStringId is null)
         {

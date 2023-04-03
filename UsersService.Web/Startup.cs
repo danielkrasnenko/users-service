@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Versioning;
 using SharedKernel.Utils.Extensions;
 using SharedKernel.Utils.Helpers;
 using UsersService.Core;
@@ -12,27 +14,43 @@ namespace UsersService.Web;
 
 public static class Startup
 {
-    private const string SpecificationInternalUiRout = "/api";
-    
-    private const string SpecificationRoute = "/api/specification.json";
-
     private const string ResourcesPath = "Resources";
+
+    private const string ApiVersionKey = "x-api-version";
+    
+    private const string ApiVersionFormat = "'v'VVV";
 
     // Add services to the container
     public static void ConfigureServices(IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
     {
-        services.AddLocalization(options => options.ResourcesPath = ResourcesPath);
+        services.AddLocalization(opt => opt.ResourcesPath = ResourcesPath);
 
         services.AddControllers()
-            .AddJsonOptions(options =>
+            .AddJsonOptions(opt =>
             {
-                options.JsonSerializerOptions.Converters.Add(new WhiteSpaceTrimStringConverter());
-                options.JsonSerializerOptions.Converters.Add(new CustomDateTimeConverter());
+                opt.JsonSerializerOptions.Converters.Add(new WhiteSpaceTrimStringConverter());
+                opt.JsonSerializerOptions.Converters.Add(new CustomDateTimeConverter());
             });
 
-        services.AddInfrastructure(configuration);
+        services.AddApiVersioning(opt =>
+        {
+            opt.DefaultApiVersion = new ApiVersion(1, 0);
+            opt.AssumeDefaultVersionWhenUnspecified = true;
+            opt.ReportApiVersions = true;
+            opt.ApiVersionReader = ApiVersionReader.Combine(new UrlSegmentApiVersionReader(),
+                new HeaderApiVersionReader(ApiVersionKey),
+                new MediaTypeApiVersionReader(ApiVersionKey));
+        });
         
+        services.AddVersionedApiExplorer(opt =>
+        {
+            opt.GroupNameFormat = ApiVersionFormat;
+            opt.SubstituteApiVersionInUrl = true;
+        });
+
         services.AddHttpClient<IHttpService, HttpService>();
+        
+        services.AddInfrastructure(configuration);
 
         services.AddCore(configuration);
         
@@ -49,6 +67,7 @@ public static class Startup
         if (app.Environment.IsDevelopment())
         {
             app.UseDeveloperExceptionPage();
+            app.UseGeneratedApiVersioning();
         }
         else
         {
@@ -68,14 +87,6 @@ public static class Startup
         });
         
         app.UseCustomExceptionHandler();
-        
-        app.UseOpenApi(settings => settings.Path = SpecificationRoute);
-
-        app.UseReDoc(settings =>
-        {
-            settings.Path = SpecificationInternalUiRout;
-            settings.DocumentPath = SpecificationRoute;
-        });
         
         app.UseRouting();
         app.UseAuthentication();

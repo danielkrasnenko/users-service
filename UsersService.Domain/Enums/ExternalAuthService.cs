@@ -11,5 +11,8 @@ public enum ExternalAuthService : byte
     Facebook = 1,
     
     [Description("Google")]
-    Google = 2
+    Google = 2,
+
+    [Description("Apple")]
+    Apple = 3
 }

@@ -7,8 +7,8 @@ using SharedKernel.Utils.Extensions;
 namespace UsersService.Web.JsonConverters;
 
 /// <summary>
-///   Converter of <see cref="DateTime"/> for keeping all of them in UTC
-///   in communication between a server and client
+/// Converter of <see cref="DateTime"/> for keeping all of them in UTC
+/// in communication between a server and client
 /// </summary>
 public class CustomDateTimeConverter : JsonConverter<DateTime>
 {

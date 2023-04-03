@@ -11,7 +11,7 @@ public class RefreshToken
     
     public Guid DeviceId { get; set; }
 
-    public DateTime ExpiresAt { get; set; }
+    public DateTime ExpirationDate { get; set; }
 
     public DateTime CreatedAt { get; set; }
     

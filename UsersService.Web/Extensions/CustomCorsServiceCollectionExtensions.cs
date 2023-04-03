@@ -11,9 +11,9 @@ public static class CustomCorsServiceCollectionExtensions
     
     public static void AddCustomCors(this IServiceCollection services, IWebHostEnvironment environment)
     {
-        services.AddCors(options =>
+        services.AddCors(opt =>
         {
-            options.AddPolicy(CorsPolicyName, builder =>
+            opt.AddPolicy(CorsPolicyName, builder =>
             {
                 builder.WithOrigins(environment.IsDevelopment()
                     ? "http://localhost:5000"

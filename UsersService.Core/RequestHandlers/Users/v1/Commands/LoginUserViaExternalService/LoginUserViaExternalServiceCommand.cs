@@ -1,0 +1,14 @@
+using MediatR;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
+using UsersService.Domain.Enums;
+
+namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserViaExternalService;
+
+public class LoginUserViaExternalServiceCommand : IRequest<AuthenticationDataResponse>
+{
+    public ExternalAuthService ExternalAuthService { get; set; }
+
+    public string AuthorizationCode { get; set; } = string.Empty;
+    
+    public Guid? DeviceId { get; set; }
+}

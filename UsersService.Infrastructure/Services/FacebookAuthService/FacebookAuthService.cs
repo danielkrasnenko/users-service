@@ -1,6 +1,7 @@
-using UsersService.Core.Services.ExternalAuthServicesManager;
+using Microsoft.Extensions.Options;
 using UsersService.Core.Services.FacebookAuthService;
 using UsersService.Core.Services.HttpService;
+using UsersService.Infrastructure.AppSettings;
 
 namespace UsersService.Infrastructure.Services.FacebookAuthService;
 
@@ -13,15 +14,23 @@ public class FacebookAuthService : IFacebookAuthService
     
     private readonly IHttpService _httpService;
 
-    public FacebookAuthService(IHttpService httpService)
+    private readonly FacebookSettings _facebookSettings;
+
+    public FacebookAuthService(IHttpService httpService, IOptions<FacebookSettings> facebookSettings)
     {
         _httpService = httpService;
+        _facebookSettings = facebookSettings.Value;
     }
     
-    public async Task<IExternalAuthServiceUserInfo> GetUserInfoAsync(string accessToken)
+    public async Task<IFacebookUserInfo> GetUserInfoAsync(string code)
     {
-        _httpService.SetBearerToken(accessToken);
+        var authData = await _httpService.GetAsync<FacebookAuthData>(ExchangeCodeForTokenUrl(code));
+
+        _httpService.SetBearerToken(authData.AccessToken);
 
         return await _httpService.GetAsync<FacebookUserInfo>(UserInfoUrl);
     }
+    
+    private string ExchangeCodeForTokenUrl(string code) =>
+        $"https://graph.facebook.com/v3.2/oauth/access_token?client_id={_facebookSettings.AppId}&redirect_uri={_facebookSettings.RedirectUri}&client_secret={_facebookSettings.AppSecret}&code={code}";
 }
