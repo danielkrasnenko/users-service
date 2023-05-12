@@ -35,6 +35,8 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
             CodeGeneratedAt = codeGeneratedAt
         };
 
+        Context.PhoneNumberConfirmations.Add(confirmation);
+
         await Context.SaveChangesAsync();
 
         return _mapper.Map<PhoneNumberConfirmationDto>(confirmation);

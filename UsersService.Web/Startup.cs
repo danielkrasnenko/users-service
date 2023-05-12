@@ -1,4 +1,3 @@
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Versioning;
@@ -7,6 +6,7 @@ using SharedKernel.JsonConverters;
 using SharedKernel.Utils.Extensions;
 using SharedKernel.Utils.Helpers;
 using UsersService.Core;
+using UsersService.Core.Helpers;
 using UsersService.Core.Services.HttpService;
 using UsersService.Infrastructure;
 using UsersService.Infrastructure.Services.HttpService;
@@ -34,6 +34,7 @@ public static class Startup
             {
                 opt.JsonSerializerOptions.Converters.Add(new WhiteSpaceTrimStringConverter());
                 opt.JsonSerializerOptions.Converters.Add(new CustomDateTimeConverter());
+                opt.JsonSerializerOptions.Converters.Add(new IPAddressJsonConverter());
             });
 
         services.AddApiVersioning(opt =>

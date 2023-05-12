@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
 using Npgsql;
 using Npgsql.TypeMapping;
 using SharedKernel.AppSettings;
 using SharedKernel.Enums;
+using UsersService.Core.Helpers;
 using UsersService.Domain.Entities;
 using UsersService.Domain.Enums;
 using UsersService.Infrastructure.AppSettings;
@@ -71,9 +73,10 @@ public static class DependencyInjection
 
     private static void AddAspIdentity(this IServiceCollection services)
     {
+        // Disable UserName validation by assigning empty string to AllowedUserNameCharacters opt.
+        // see dotnetcore, src\Identity\Extensions.Core\src\UserValidator.cs:52
         services
-            .AddIdentity<AppUser, AppRole>(opt =>
-                opt.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._")
+            .AddIdentity<AppUser, AppRole>(opt => opt.User.AllowedUserNameCharacters = string.Empty)
             .AddRoles<AppRole>()
             .AddEntityFrameworkStores<AppDbContext>()
             .AddUserStore<UserStore<AppUser, AppRole, AppDbContext, Guid>>()
@@ -83,11 +86,18 @@ public static class DependencyInjection
 
     private static string BuildDbConnectionString(IConfiguration configuration)
     {
-        var postgresStringBuilder = new NpgsqlConnectionStringBuilder(configuration.GetConnectionString(DatabaseSettings.DefaultConnection))
-        {
-            Password = configuration[UserSecrets.UserSecrets.DatabasePassword]
-        };
-
+        var connectionString = configuration.GetConnectionString(DatabaseSettings.DefaultConnection);
+        var postgresStringBuilder = new NpgsqlConnectionStringBuilder(connectionString).HydrateDbConnectionStringPasswordIfNotSet(configuration);
         return postgresStringBuilder.ConnectionString;
+    }
+
+    private static NpgsqlConnectionStringBuilder HydrateDbConnectionStringPasswordIfNotSet(this NpgsqlConnectionStringBuilder builder, IConfiguration configuration)
+    {
+        var passwordFromSecrets = configuration[UserSecrets.UserSecrets.DatabasePassword];
+        if (builder.Password.IsNullOrEmpty() && !passwordFromSecrets.IsNullOrEmpty())
+        {
+            builder.Password = passwordFromSecrets;
+        };
+        return builder;
     }
 }

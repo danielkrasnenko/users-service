@@ -9,3 +9,4 @@ UsersService.Web/appsettings.Development.json
 
 # IDEs and editors
 /.idea
+.vs
