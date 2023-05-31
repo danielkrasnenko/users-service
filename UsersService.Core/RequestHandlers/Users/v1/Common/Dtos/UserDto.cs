@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using SharedKernel.Enums;
-using UsersService.Core.Mappings;
+using SharedKernel.Mappings;
 using UsersService.Domain.Entities;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;

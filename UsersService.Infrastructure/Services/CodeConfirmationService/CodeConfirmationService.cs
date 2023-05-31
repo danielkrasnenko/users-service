@@ -1,5 +1,5 @@
 ﻿using Microsoft.Extensions.Options;
-using UsersService.Core.Services.AppClock;
+using SharedKernel.Services.AppClock;
 using UsersService.Core.Services.CodeConfirmationService;
 using UsersService.Infrastructure.AppSettings;
 

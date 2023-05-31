@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using System.Net;
+using MediatR;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByPhoneNumber;
@@ -10,4 +11,10 @@ public class LoginUserByPhoneNumberCommand : IRequest<AuthenticationDataResponse
     public string Password { get; set; } = string.Empty;
 
     public Guid? DeviceId { get; set; }
+
+    public string DeviceName { get; set; } = null!;
+
+    public string LocationName { get; set; } = null!;
+
+    public IPAddress IpAddress { get; set; } = null!;
 }

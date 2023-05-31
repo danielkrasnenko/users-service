@@ -1,9 +1,10 @@
 ﻿namespace UsersService.Domain.Entities;
 
+// TODO FUTURE: Move to Reporting Service
 public class AppUserReport
 {
     public string Reason { get; set; } = string.Empty;
-    
+
     public DateTime CreatedAt { get; set; }
 
     public Guid InitiatorId { get; set; }

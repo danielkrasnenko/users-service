@@ -1,10 +1,10 @@
 ﻿using MediatR;
+using SharedKernel.Services.AppClock;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Core.Resources.Users;
-using UsersService.Core.Services.AppClock;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByPhoneNumber;
 
@@ -32,8 +32,15 @@ public class LoginUserByPhoneNumberCommandHandler : IRequestHandler<LoginUserByP
         await ValidateUserDataAsync(userId, request.Password);
         
         await _userRepository.UpdateAsync(userId, _appClock.CurrentTimestamp);
-        
-        return await _mediator.Send(new CreateAuthTokensCommand { UserId = userId, DeviceId = request.DeviceId },
+
+        return await _mediator.Send(new CreateAuthTokensCommand
+            {
+                UserId = userId,
+                DeviceId = request.DeviceId,
+                DeviceName = request.DeviceName,
+                LocationName = request.LocationName,
+                IpAddress = request.IpAddress
+            },
             cancellationToken);
     }
     

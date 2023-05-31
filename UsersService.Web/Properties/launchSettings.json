@@ -9,7 +9,7 @@
     }
   },
   "profiles": {
-    "UsersService.Web": {
+    "UsersService": {
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,

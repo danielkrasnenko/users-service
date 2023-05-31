@@ -1,6 +1,6 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
-using UsersService.Core.Exceptions.Base;
+using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Services.HttpService;
 
 namespace UsersService.Infrastructure.Services.HttpService;

@@ -1,4 +1,4 @@
-﻿using UsersService.Core.Exceptions.Base;
+﻿using SharedKernel.Exceptions.Base;
 using UsersService.Core.Resources.Users;
 using UsersService.Core.Services.CodeConfirmationService;
 using UsersService.Domain.Interfaces;

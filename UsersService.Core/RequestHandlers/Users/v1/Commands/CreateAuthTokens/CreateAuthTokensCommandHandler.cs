@@ -1,5 +1,5 @@
 using MediatR;
-using UsersService.Core.Exceptions.Base;
+using SharedKernel.Exceptions.Base;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
@@ -28,7 +28,8 @@ public class CreateAuthTokensCommandHandler : IRequestHandler<CreateAuthTokensCo
     {
         var user = await _userRepository.GetAsync(request.UserId);
         var (accessToken, accessTokenExpirationDate) = TryCreateAccessToken(user);
-        var refreshToken = await GetRefreshTokenAsync(user.Id, request.DeviceId);
+        // TODO FUTURE: Change approach to store different IP addresses, maybe add Longitude and Latitude
+        var refreshToken = await GetRefreshTokenAsync(user.Id, request);
 
         return new AuthenticationDataResponse
         {
@@ -54,28 +55,29 @@ public class CreateAuthTokensCommandHandler : IRequestHandler<CreateAuthTokensCo
         }
     }
     
-    private async Task<RefreshTokenResponse> GetRefreshTokenAsync(Guid userId, Guid? deviceId)
+    private async Task<RefreshTokenResponse> GetRefreshTokenAsync(Guid userId, CreateAuthTokensCommand command)
     {
-        if (deviceId is null)
+        if (command.DeviceId is null)
         {
-            return await CreateRefreshTokenAsync(userId);
+            return await CreateRefreshTokenAsync(userId, command);
         }
 
-        var refreshTokenExists = await _refreshTokenRepository.ExistsAsync(userId, deviceId.Value);
+        var refreshTokenExists = await _refreshTokenRepository.ExistsAsync(userId, command.DeviceId.Value);
 
         if (!refreshTokenExists)
         {
-            return await CreateRefreshTokenAsync(userId);
+            return await CreateRefreshTokenAsync(userId, command);
         }
-        
+
         var dto = _jwtAuthService.GenerateDataForRefreshTokenUpdate();
-        return (await _refreshTokenRepository.UpdateAsync(userId, deviceId.Value, dto))!;
+        return (await _refreshTokenRepository.UpdateAsync(userId, command.DeviceId.Value, dto))!;
     }
 
-    private async Task<RefreshTokenResponse> CreateRefreshTokenAsync(Guid userId)
+    private async Task<RefreshTokenResponse> CreateRefreshTokenAsync(Guid userId, CreateAuthTokensCommand command)
     {
-        var newRefreshToken = _jwtAuthService.GenerateRefreshToken(userId, Guid.NewGuid());
-        
+        var newRefreshToken = _jwtAuthService.GenerateRefreshToken(userId, Guid.NewGuid(), command.DeviceName,
+            command.LocationName, command.IpAddress);
+
         return await _refreshTokenRepository.SaveAsync(newRefreshToken);
     }
 }

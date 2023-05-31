@@ -1,6 +1,6 @@
 ﻿using MediatR;
+using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Repositories;
-using UsersService.Core.Services.UserAccessor;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Queries.CheckUserReport;
 

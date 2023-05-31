@@ -4,10 +4,10 @@ using MediatR;
 using MediatR.Extensions.FluentValidation.AspNetCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SharedKernel.Mappings;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Helpers.ResetPasswordCommandHelper;
 using UsersService.Core.Helpers.UserHelper;
-using UsersService.Core.Mappings;
 
 namespace UsersService.Core;
 

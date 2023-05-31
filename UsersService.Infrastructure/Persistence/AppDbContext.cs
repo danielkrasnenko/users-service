@@ -30,7 +30,7 @@ public class AppDbContext : DbContext
     public DbSet<AppUserBlock> UserBlocks { get; set; } = null!;
 
     public DbSet<AppUserReport> UserReports { get; set; } = null!;
-    
+
     public Task LoadRelatedEntityAsync<TEntity, TRelatedEntity>(TEntity entity, Expression<Func<TEntity, TRelatedEntity?>> expression,
         CancellationToken cancellationToken) where TEntity : class where TRelatedEntity : class
     {
@@ -46,10 +46,11 @@ public class AppDbContext : DbContext
             ? collection.LoadAsync(cancellationToken)
             : collection.Query().Where(condition).LoadAsync(cancellationToken);
     }
-    
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.Ignore(typeof(AppUserReport));
 
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 

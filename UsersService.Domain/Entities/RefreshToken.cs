@@ -1,3 +1,5 @@
+using System.Net;
+
 namespace UsersService.Domain.Entities;
 
 /// <summary>
@@ -7,9 +9,15 @@ public class RefreshToken
 {
     public long Id { get; set; }
     
-    public string Value { get; set; } = string.Empty;
-    
+    public string Value { get; set; } = null!;
+
     public Guid DeviceId { get; set; }
+
+    public string DeviceName { get; set; } = null!;
+
+    public string LocationName { get; set; } = null!;
+
+    public IPAddress IpAddress { get; set; } = null!;
 
     public DateTime ExpirationDate { get; set; }
 

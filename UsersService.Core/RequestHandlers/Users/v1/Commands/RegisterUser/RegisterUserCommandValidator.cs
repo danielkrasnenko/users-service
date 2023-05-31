@@ -2,6 +2,7 @@ using FluentValidation;
 using SharedKernel.EntityConfigurationConstants;
 using UsersService.Core.Helpers;
 using UsersService.Core.Resources.Users;
+using UsersService.Domain.EntityConfigurationConstants;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser;
 
@@ -29,5 +30,13 @@ public class RegisterUserCommandValidator : AbstractValidator<RegisterUserComman
         RuleFor(c => c.ExternalAuthService).ValidateExternalAuthService(c => c.AuthorizationCode is not null);
 
         RuleFor(c => c.AuthorizationCode).ValidateAuthorizationCode(c => c.ExternalAuthService is not null);
+
+        RuleFor(c => c.DeviceId).ValidateId();
+
+        RuleFor(c => c.DeviceName).ValidateString(RefreshTokenConfigurationConstants.DeviceNameMaxLength);
+
+        RuleFor(c => c.LocationName).ValidateString(RefreshTokenConfigurationConstants.LocationNameMaxLength);
+
+        RuleFor(c => c.IpAddress).ValidateIpAddress();
     }
 }

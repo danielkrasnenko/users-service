@@ -1,4 +1,5 @@
-﻿using FluentValidation;
+﻿using System.Net;
+using FluentValidation;
 using PhoneNumbers;
 using SharedKernel.EntityConfigurationConstants;
 using SharedKernel.Enums;
@@ -116,7 +117,7 @@ public static class ValidatorHelper
             .NotEmpty().WithMessage(UserResources.DataIsInvalid)
             .When(condition);
     }
-    
+
     public static void ValidateId<TType, TValue>(this IRuleBuilderInitial<TType, TValue> source) where TType : class where TValue : struct
     {
         source.NotEmpty().WithMessage(UserResources.DataIsInvalid);
@@ -125,5 +126,10 @@ public static class ValidatorHelper
     public static void ValidateId<TType, TValue>(this IRuleBuilderInitial<TType, TValue?> source) where TType : class where TValue : struct
     {
         source.Must(v => !v.HasValue || !default(TValue).Equals(v.Value)).WithMessage(UserResources.DataIsInvalid);
+    }
+
+    public static void ValidateIpAddress<TType>(this IRuleBuilderInitial<TType, IPAddress> source) where TType : class
+    {
+        source.NotEmpty().WithMessage(UserResources.DataIsInvalid);
     }
 }

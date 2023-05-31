@@ -1,4 +1,4 @@
-using UsersService.Core.Mappings;
+using SharedKernel.Mappings;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Domain.Entities;
 

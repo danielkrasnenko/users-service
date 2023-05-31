@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Npgsql.TypeMapping;
+using SharedKernel.AppSettings;
 using SharedKernel.Enums;
 using UsersService.Domain.Entities;
 using UsersService.Domain.Enums;
@@ -24,10 +26,9 @@ public static class DependencyInjection
 
         var dataSourceBuilder = new NpgsqlDataSourceBuilder(BuildDbConnectionString(configuration));
         dataSourceBuilder.MapEnums();
-        
+
         services.AddDbContext<AppDbContext>(opt =>
-            opt
-                .UseNpgsql(dataSourceBuilder.Build(),
+            opt.UseNpgsql(dataSourceBuilder.Build(),
                 builder =>
                 {
                     builder.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
@@ -35,11 +36,11 @@ public static class DependencyInjection
                 })
                 .UseSnakeCaseNamingConvention()
         );
-        
+
         services.AddAspIdentity();
-        
+
         services.AddInfrastructureRepositories();
-        
+
         services.AddInfrastructureServices();
     }
 
@@ -55,13 +56,13 @@ public static class DependencyInjection
             configuration.GetSection(CodeConfirmationSettings.CodeConfirmation));
 
         services.Configure<GoogleSettings>(configuration.GetSection(GoogleSettings.Google));
-        
+
         services.Configure<AppleSettings>(configuration.GetSection(AppleSettings.Apple));
-        
+
         services.Configure<FacebookSettings>(configuration.GetSection(FacebookSettings.Facebook));
     }
-    
-    private static void MapEnums(this NpgsqlDataSourceBuilder dataSourceBuilder)
+
+    private static void MapEnums(this INpgsqlTypeMapper dataSourceBuilder)
     {
         dataSourceBuilder.MapEnum<AppUserStatus>();
         dataSourceBuilder.MapEnum<Language>();

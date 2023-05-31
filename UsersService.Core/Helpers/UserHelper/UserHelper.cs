@@ -1,7 +1,7 @@
 ﻿using SharedKernel.Enums;
+using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Repositories;
-using UsersService.Core.Services.UserAccessor;
 
 namespace UsersService.Core.Helpers.UserHelper;
 

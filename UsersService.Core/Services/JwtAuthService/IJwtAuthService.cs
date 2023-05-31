@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Claims;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Domain.Entities;
@@ -11,7 +12,8 @@ public interface IJwtAuthService
 {
     public (string token, DateTime expirationDate) GenerateAccessToken(UserDto user);
 
-    public RefreshToken GenerateRefreshToken(Guid userId, Guid deviceId);
+    public RefreshToken GenerateRefreshToken(Guid userId, Guid deviceId, string deviceName, string locationName,
+        IPAddress ipAddress);
 
     public UpdateRefreshTokenDto GenerateDataForRefreshTokenUpdate();
 

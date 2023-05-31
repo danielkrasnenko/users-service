@@ -15,9 +15,15 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
         builder.HasIndex(t => t.Value);
 
         builder.HasIndex(t => t.DeviceId);
-        
+
         builder.Property(t => t.Value)
             .HasMaxLength(RefreshTokenConfigurationConstants.ValueMaxLength);
+
+        builder.Property(t => t.DeviceName)
+            .HasMaxLength(RefreshTokenConfigurationConstants.DeviceNameMaxLength);
+
+        builder.Property(t => t.LocationName)
+            .HasMaxLength(RefreshTokenConfigurationConstants.LocationNameMaxLength);
 
         builder.Property(t => t.CreatedAt)
             .HasDefaultValueSql("now()");

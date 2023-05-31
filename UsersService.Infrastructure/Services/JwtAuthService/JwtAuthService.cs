@@ -1,16 +1,17 @@
 using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
+using System.Net;
 using System.Security.Claims;
 using System.Security.Cryptography;
-using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using UsersService.Core.Exceptions.Base;
+using SharedKernel.AppSettings;
+using SharedKernel.Exceptions.Base;
+using SharedKernel.Services.AppClock;
+using SharedKernel.Services.BasicJwtAuthService;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
-using UsersService.Core.Services.AppClock;
 using UsersService.Core.Services.JwtAuthService;
 using UsersService.Domain.Entities;
-using UsersService.Infrastructure.AppSettings;
 
 namespace UsersService.Infrastructure.Services.JwtAuthService;
 
@@ -61,13 +62,20 @@ public class JwtAuthService : IJwtAuthService
     /// </summary>
     /// <param name="userId">The user ID to generate access token for</param>
     /// <param name="deviceId">A device ID</param>
+    /// <param name="deviceName">A Device name</param>
+    /// <param name="locationName">User location name</param>
+    /// <param name="ipAddress">User IP address</param>
     /// <returns>New refresh token</returns>
-    public RefreshToken GenerateRefreshToken(Guid userId, Guid deviceId) => new()
+    public RefreshToken GenerateRefreshToken(Guid userId, Guid deviceId, string deviceName, string locationName,
+        IPAddress ipAddress) => new()
     {
         Value = GenerateRefreshTokenValue(),
         ExpirationDate = _appClock.CurrentTimestamp.AddMinutes(_authSettings.RefreshTokenExpirationInMin),
         OwnerId = userId,
-        DeviceId = deviceId
+        DeviceId = deviceId,
+        DeviceName = deviceName,
+        LocationName = locationName,
+        IpAddress = ipAddress
     };
 
     /// <summary>
@@ -102,7 +110,7 @@ public class JwtAuthService : IJwtAuthService
             ValidateAudience = false,
             ValidateLifetime = false,
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = GetSymmetricSecurityKey(_authSettings.Secret)
+            IssuerSigningKey = BasicJwtAuthService.GetSymmetricSecurityKey(_authSettings.Secret)
         };
 
         try
@@ -118,19 +126,6 @@ public class JwtAuthService : IJwtAuthService
         }
     }
 
-    /// <summary>
-    /// Gets a symmetric security key based on a secret
-    /// </summary>
-    /// <param name="secret">A secret for generating symmetric security key</param>
-    /// <returns>A symmetric security key</returns>
-    /// <exception cref="NullReferenceException">Provided secret is empty</exception>
-    public static SymmetricSecurityKey GetSymmetricSecurityKey(string secret)
-    {
-        return !string.IsNullOrWhiteSpace(secret)
-            ? new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret))
-            : throw new NullReferenceException(nameof(secret));
-    }
-
     private string GenerateRefreshTokenValue()
     {
         var randomNumber = new byte[30];
@@ -140,8 +135,8 @@ public class JwtAuthService : IJwtAuthService
         randomNumberGenerator.GetBytes(randomNumber);
         return Convert.ToBase64String(randomNumber);
     }
-    
-    private SigningCredentials SigningCredentials => new (GetSymmetricSecurityKey(_authSettings.Secret), JwtAuthSettings.SecurityAlgorithm);
+
+    private SigningCredentials SigningCredentials => new (BasicJwtAuthService.GetSymmetricSecurityKey(_authSettings.Secret), JwtAuthSettings.SecurityAlgorithm);
 
     private List<Claim> BuildUserClaims(UserDto user)
     {

@@ -1,7 +1,9 @@
-namespace UsersService.Core.Exceptions.Base;
+using SharedKernel.Exceptions.Base;
+
+namespace UsersService.Core.Exceptions.Web;
 
 /// <summary>
-/// An Exception which gets thrown by <see cref="UsersService.Core.Common.Services.HttpService"/>
+/// An Exception which gets thrown by <see cref="UsersService.Core.Services.HttpService"/>
 /// </summary>
 public class HttpException : BaseException
 {

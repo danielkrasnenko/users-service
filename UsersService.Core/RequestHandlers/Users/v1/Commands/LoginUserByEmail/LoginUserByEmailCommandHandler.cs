@@ -1,10 +1,10 @@
 ﻿using MediatR;
+using SharedKernel.Services.AppClock;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Core.Resources.Users;
-using UsersService.Core.Services.AppClock;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByEmail;
 
@@ -37,7 +37,14 @@ public class LoginUserByEmailCommandHandler : IRequestHandler<LoginUserByEmailCo
 
         await _userRepository.UpdateAsync(userId.Value, _appClock.CurrentTimestamp);
 
-        return await _mediator.Send(new CreateAuthTokensCommand { UserId = userId.Value, DeviceId = request.DeviceId },
+        return await _mediator.Send(new CreateAuthTokensCommand
+            {
+                UserId = userId.Value,
+                DeviceId = request.DeviceId,
+                DeviceName = request.DeviceName,
+                LocationName = request.LocationName,
+                IpAddress = request.IpAddress
+            },
             cancellationToken);
     }
 

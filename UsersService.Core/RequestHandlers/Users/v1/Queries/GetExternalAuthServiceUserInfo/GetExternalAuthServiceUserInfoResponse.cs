@@ -1,4 +1,4 @@
-using UsersService.Core.Mappings;
+using SharedKernel.Mappings;
 using UsersService.Core.Services.ExternalAuthServicesManager;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Queries.GetExternalAuthServiceUserInfo;

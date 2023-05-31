@@ -1,10 +1,10 @@
 using MediatR;
+using SharedKernel.Services.AppClock;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Core.Resources.Users;
-using UsersService.Core.Services.AppClock;
 using UsersService.Core.Services.ExternalAuthServicesManager;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserViaExternalService;
@@ -40,7 +40,7 @@ public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUs
 
         if (userIdFromLogin.HasValue)
         {
-            return await SendResponse(userIdFromLogin.Value, request.DeviceId, cancellationToken);
+            return await SendResponse(userIdFromLogin.Value, request, cancellationToken);
         }
 
         var userId = userInfo.Email is not null
@@ -56,11 +56,18 @@ public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUs
         
         await _userRepository.UpdateAsync(userId.Value, _appClock.CurrentTimestamp);
 
-        return await SendResponse(userId.Value, request.DeviceId, cancellationToken);
+        return await SendResponse(userId.Value, request, cancellationToken);
     }
 
-    private Task<AuthenticationDataResponse> SendResponse(Guid userId, Guid? deviceId, CancellationToken cancellationToken)
+    private Task<AuthenticationDataResponse> SendResponse(Guid userId, LoginUserViaExternalServiceCommand command, CancellationToken cancellationToken)
     {
-        return _mediator.Send(new CreateAuthTokensCommand { UserId = userId, DeviceId = deviceId }, cancellationToken);
+        return _mediator.Send(new CreateAuthTokensCommand
+        {
+            UserId = userId,
+            DeviceId = command.DeviceId,
+            DeviceName = command.DeviceName,
+            LocationName = command.LocationName,
+            IpAddress = command.IpAddress,
+        }, cancellationToken);
     }
 }

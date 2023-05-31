@@ -146,6 +146,7 @@ public class UsersController : ApiController
     /// </summary>
     /// <param name="query">Reported user ID</param>
     /// <returns>Result of the check request</returns>
+    [Obsolete("Will be transferred to Reporting Service")]
     [HttpGet("{reportedUserId:guid}/report/check")]
     public Task<CheckUserReportResponse> CheckUserReport([FromRoute] CheckUserReportQuery query) => Sender.Send(query);
 
@@ -154,6 +155,7 @@ public class UsersController : ApiController
     /// </summary>
     /// <param name="userForReportingId">User ID to report</param>
     /// <param name="command">Reason of the report</param>
+    [Obsolete("Will be transferred to Reporting Service")]
     [HttpPost("{userForReportingId:guid}/report")]
     public Task ReportUser([FromRoute] Guid userForReportingId, [FromBody] ReportUserCommand command)
     {

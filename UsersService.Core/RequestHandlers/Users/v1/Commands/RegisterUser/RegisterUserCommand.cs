@@ -1,3 +1,4 @@
+using System.Net;
 using MediatR;
 using SharedKernel.Enums;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
@@ -26,4 +27,10 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     public string? AuthorizationCode { get; set; }
 
     public Guid? DeviceId { get; set; }
+
+    public string DeviceName { get; set; } = null!;
+
+    public string LocationName { get; set; } = null!;
+
+    public IPAddress IpAddress { get; set; } = null!;
 }

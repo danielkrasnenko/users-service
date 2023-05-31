@@ -1,6 +1,8 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
-using UsersService.Core.Services.UserAccessor;
+using SharedKernel.Enums;
+using SharedKernel.Services.UserAccessor;
+using SharedKernel.Utils.Constants;
 
 namespace UsersService.Infrastructure.Services.UserAccessor;
 
@@ -32,7 +34,23 @@ public class UserAccessor : IUserAccessor
     /// Determines whether the user is authenticated based on data in HttpContext
     /// </summary>
     public bool IsAuthenticated => _httpContextAccessor.HttpContext?.User.Identity?.IsAuthenticated ?? false;
-    
+
+    /// <summary>
+    /// Extracts the current Profile Type of the User 
+    /// </summary>
+    public ProfileType? ProfileType
+    {
+        get
+        {
+            if (_httpContextAccessor.HttpContext.Request.Headers.TryGetValue(HeaderKeys.ProfileType, out var profileTypeValue))
+            {
+                return Enum.Parse<ProfileType>(profileTypeValue.ToString(), true);
+            }
+
+            return null;
+        }
+    }
+
     /// <summary>
     /// Claims Principal retrieved from JWT
     /// </summary>

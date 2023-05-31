@@ -1,4 +1,4 @@
-﻿using UsersService.Core.Mappings;
+﻿using SharedKernel.Mappings;
 using UsersService.Domain.Entities;
 using UsersService.Domain.Interfaces;
 

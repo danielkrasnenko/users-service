@@ -1,11 +1,11 @@
 ﻿using MediatR;
+using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.Repositories;
 using UsersService.Core.Resources.Users;
 using UsersService.Core.Services.CodeConfirmationService;
-using UsersService.Core.Services.UserAccessor;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.ChangePhoneNumber;
 

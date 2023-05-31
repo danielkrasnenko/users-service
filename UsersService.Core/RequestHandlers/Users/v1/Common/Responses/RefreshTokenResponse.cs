@@ -1,4 +1,4 @@
-using UsersService.Core.Mappings;
+using SharedKernel.Mappings;
 using UsersService.Domain.Entities;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
@@ -6,7 +6,7 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 public class RefreshTokenResponse : IMapFrom<RefreshToken>
 {
     public long Id { get; set; }
-    
+
     public string Value { get; set; } = string.Empty;
     
     public Guid DeviceId { get; set; }

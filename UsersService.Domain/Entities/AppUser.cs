@@ -24,7 +24,7 @@ public class AppUser : IdentityUser<Guid>
     public List<AppUserLogin> Logins { get; set; } = null!;
 
     public List<IdentityRole<Guid>> Roles { get; set; } = null!;
-    
+
     public List<AppUser> InvitedUsers { get; set; } = null!;
 
     public List<AppUserBlock> InitiatedUserBlocks { get; set; } = null!;
