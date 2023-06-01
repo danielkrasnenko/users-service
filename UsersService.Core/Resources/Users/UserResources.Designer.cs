@@ -186,24 +186,6 @@ namespace UsersService.Core.Resources.Users {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Inviter is already specified.
-        /// </summary>
-        public static string InviterIsSpecified {
-            get {
-                return ResourceManager.GetString("InviterIsSpecified", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Inviter was not found.
-        /// </summary>
-        public static string InviterWasNotFound {
-            get {
-                return ResourceManager.GetString("InviterWasNotFound", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The given password is not valid.
         /// </summary>
         public static string PasswordIsInvalid {

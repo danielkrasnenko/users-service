@@ -81,12 +81,6 @@
     <data name="UserWasNotFoundByExternalAuthServiceData" xml:space="preserve">
         <value>User with the data received from external authentication service was not found</value>
     </data>
-    <data name="InviterWasNotFound" xml:space="preserve">
-        <value>Inviter was not found</value>
-    </data>
-    <data name="InviterIsSpecified" xml:space="preserve">
-        <value>Inviter is already specified</value>
-    </data>
     <data name="UserReportHasAlreadyBeenSent" xml:space="preserve">
         <value>The report has already been sent</value>
     </data>

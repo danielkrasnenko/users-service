@@ -16,7 +16,6 @@ public class UserAccessor : IUserAccessor
     public UserAccessor(IHttpContextAccessor httpContextAccessor)
     {
         _httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
-        
         UserId = RetrieveUserId();
     }
     

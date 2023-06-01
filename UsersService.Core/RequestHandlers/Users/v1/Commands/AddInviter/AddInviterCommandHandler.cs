@@ -28,12 +28,12 @@ public class AddInviterCommandHandler : IRequestHandler<AddInviterCommand>
 
         if (await _userRepository.HasInviter(_userAccessor.UserId))
         {
-            throw new BadRequestException(UserResources.InviterIsSpecified);
+            return Unit.Value;
         }
 
         if (!await _userRepository.Exists(request.InviterId))
         {
-            throw new BadRequestException(UserResources.InviterWasNotFound);
+            return Unit.Value;
         }
 
         await _userRepository.SetInviterAsync(_userAccessor.UserId, request.InviterId);

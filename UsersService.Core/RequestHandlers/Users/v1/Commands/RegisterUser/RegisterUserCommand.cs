@@ -26,6 +26,8 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
 
     public string? AuthorizationCode { get; set; }
 
+    public Guid? InviterId { get; set; }
+
     public Guid? DeviceId { get; set; }
 
     public string DeviceName { get; set; } = null!;

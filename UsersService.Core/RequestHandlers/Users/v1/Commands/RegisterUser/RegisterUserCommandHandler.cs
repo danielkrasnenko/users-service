@@ -43,16 +43,18 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
     public async Task<AuthenticationDataResponse> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
     {
         var confirmation = await _phoneNumberConfirmationRepository.GetAsync(request.PhoneNumber);
-        
+
         if (!_codeConfirmationHelper.ValidateCodeConfirmation(confirmation, request.PhoneNumberConfirmationCode, out var errorMessage))
         {
             throw new BadRequestException(errorMessage);
         }
 
         await CheckEmailIsNotTakenAsync(request.Email);
-        
+
+        await PrepareCommandAsync(request);
+
         Guid? userId;
-        
+
         if (request.ExternalAuthService is not null && request.AuthorizationCode is not null)
         {
             userId = await CreateUserWithSocialLoginAsync(request, request.ExternalAuthService.Value, request.AuthorizationCode, confirmation!);
@@ -70,7 +72,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         {
             throw new BadRequestException(UserResources.CouldNotRegister);
         }
-        
+
         return await _mediator.Send(new CreateAuthTokensCommand
         {
             UserId = userId.Value,
@@ -87,6 +89,15 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         if (await _userRepository.CheckIfEmailIsTakenAsync(email))
         {
             throw new BadRequestException(UserResources.EmailIsTaken);
+        }
+    }
+
+    private async Task PrepareCommandAsync(RegisterUserCommand command)
+    {
+        if (command.InviterId.HasValue && (command.InviterId.Value == Guid.Empty ||
+            !await _userRepository.Exists(command.InviterId.Value)))
+        {
+            command.InviterId = null;
         }
     }
 

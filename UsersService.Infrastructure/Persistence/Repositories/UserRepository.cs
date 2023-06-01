@@ -283,7 +283,8 @@ public class UserRepository : RepositoryBase, IUserRepository
         EmailConfirmed = emailIsConfirmed,
         PhoneNumber = command.PhoneNumber.FormatPhoneNumberForDb(),
         PhoneNumberConfirmed = phoneNumberIsConfirmed,
-        Language = command.Language
+        Language = command.Language,
+        InviterId = command.InviterId
     };
 
     private async Task RemovePhoneNumberConfirmation(string phoneNumber)
