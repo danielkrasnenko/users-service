@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using UsersService.Core.Repositories;
+﻿using UsersService.Core.Repositories;
 using UsersService.Domain.Entities;
 
 namespace UsersService.Infrastructure.Persistence.Repositories;
@@ -12,20 +11,22 @@ public class UserReportRepository : RepositoryBase, IUserReportRepository
 
     public Task<bool> ExistsAsync(Guid initiatorId, Guid reportedUserId)
     {
-        return Context.UserReports.AnyAsync(r => r.InitiatorId == initiatorId && r.ReportedUserId == reportedUserId);
+        return Task.FromResult(true);
+        // return Context.UserReports.AnyAsync(r => r.InitiatorId == initiatorId && r.ReportedUserId == reportedUserId);
     }
 
     public Task CreateAsync(Guid initiatorId, Guid userForReportingId, string reason)
     {
-        var report = new AppUserReport
-        {
-            Reason = reason,
-            InitiatorId = initiatorId,
-            ReportedUserId = userForReportingId,
-        };
+        // var report = new AppUserReport
+        // {
+        //     Reason = reason,
+        //     InitiatorId = initiatorId,
+        //     ReportedUserId = userForReportingId,
+        // };
 
-        Context.UserReports.Add(report);
+        // Context.UserReports.Add(report);
 
-        return Context.SaveChangesAsync();
+        // return Context.SaveChangesAsync();
+        return Task.FromResult(1);
     }
 }

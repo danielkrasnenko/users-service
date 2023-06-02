@@ -31,9 +31,9 @@ public class AppUser : IdentityUser<Guid>
 
     public List<AppUserBlock> ReceivedUserBlocks { get; set; } = null!;
 
-    public List<AppUserReport> InitiatedUserReports { get; set; } = null!;
+    // public List<AppUserReport> InitiatedUserReports { get; set; } = null!;
 
-    public List<AppUserReport> ReceivedUserReports { get; set; } = null!;
+    // public List<AppUserReport> ReceivedUserReports { get; set; } = null!;
 
     public List<RefreshToken> RefreshTokens { get; set; } = null!;
 }

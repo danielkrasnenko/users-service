@@ -234,37 +234,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.ToTable("user_logins", (string)null);
                 });
 
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUserReport", b =>
-                {
-                    b.Property<Guid>("InitiatorId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("initiator_id");
-
-                    b.Property<Guid>("ReportedUserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("reported_user_id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("now()");
-
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasMaxLength(400)
-                        .HasColumnType("character varying(400)")
-                        .HasColumnName("reason");
-
-                    b.HasKey("InitiatorId", "ReportedUserId")
-                        .HasName("pk_user_reports");
-
-                    b.HasIndex("ReportedUserId")
-                        .HasDatabaseName("ix_user_reports_reported_user_id");
-
-                    b.ToTable("user_reports", (string)null);
-                });
-
             modelBuilder.Entity("UsersService.Domain.Entities.EmailConfirmation", b =>
                 {
                     b.Property<string>("Email")
@@ -533,27 +502,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUserReport", b =>
-                {
-                    b.HasOne("UsersService.Domain.Entities.AppUser", "Initiator")
-                        .WithMany("InitiatedUserReports")
-                        .HasForeignKey("InitiatorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_reports_users_app_user_id");
-
-                    b.HasOne("UsersService.Domain.Entities.AppUser", "ReportedUser")
-                        .WithMany("ReceivedUserReports")
-                        .HasForeignKey("ReportedUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_reports_users_reported_user_id");
-
-                    b.Navigation("Initiator");
-
-                    b.Navigation("ReportedUser");
-                });
-
             modelBuilder.Entity("UsersService.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("UsersService.Domain.Entities.AppUser", "Owner")
@@ -570,15 +518,11 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("InitiatedUserBlocks");
 
-                    b.Navigation("InitiatedUserReports");
-
                     b.Navigation("InvitedUsers");
 
                     b.Navigation("Logins");
 
                     b.Navigation("ReceivedUserBlocks");
-
-                    b.Navigation("ReceivedUserReports");
 
                     b.Navigation("RefreshTokens");
 

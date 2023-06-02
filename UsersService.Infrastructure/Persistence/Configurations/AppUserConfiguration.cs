@@ -47,12 +47,12 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
             .WithOne(b => b.BlockedUser)
             .HasForeignKey(b => b.BlockedUserId);
 
-        builder.HasMany(u => u.InitiatedUserReports)
-            .WithOne(b => b.Initiator)
-            .HasForeignKey(b => b.InitiatorId);
-
-        builder.HasMany(u => u.ReceivedUserReports)
-            .WithOne(b => b.ReportedUser)
-            .HasForeignKey(b => b.ReportedUserId);
+        // builder.HasMany(u => u.InitiatedUserReports)
+        //     .WithOne(b => b.Initiator)
+        //     .HasForeignKey(b => b.InitiatorId);
+        //
+        // builder.HasMany(u => u.ReceivedUserReports)
+        //     .WithOne(b => b.ReportedUser)
+        //     .HasForeignKey(b => b.ReportedUserId);
     }
 }

@@ -215,32 +215,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.CreateTable(
-                name: "user_reports",
-                columns: table => new
-                {
-                    initiator_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    reported_user_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    reason = table.Column<string>(type: "character varying(400)", maxLength: 400, nullable: false),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "now()")
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_user_reports", x => new { x.initiator_id, x.reported_user_id });
-                    table.ForeignKey(
-                        name: "fk_user_reports_users_app_user_id",
-                        column: x => x.initiator_id,
-                        principalTable: "users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_user_reports_users_reported_user_id",
-                        column: x => x.reported_user_id,
-                        principalTable: "users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
             migrationBuilder.CreateIndex(
                 name: "ix_identity_role_guid_app_user_id",
                 table: "identity_role_guid",
@@ -270,11 +244,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 name: "ix_user_logins_user_id",
                 table: "user_logins",
                 column: "user_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_user_reports_reported_user_id",
-                table: "user_reports",
-                column: "reported_user_id");
 
             migrationBuilder.CreateIndex(
                 name: "ix_users_inviter_id",
@@ -314,9 +283,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "user_logins");
-
-            migrationBuilder.DropTable(
-                name: "user_reports");
 
             migrationBuilder.DropTable(
                 name: "users");

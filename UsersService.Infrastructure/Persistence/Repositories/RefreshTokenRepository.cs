@@ -2,6 +2,7 @@ using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 using UsersService.Core.Repositories;
+using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Domain.Entities;
@@ -58,20 +59,17 @@ public class RefreshTokenRepository : RepositoryBase, IRefreshTokenRepository
         return _mapper.Map<RefreshTokenResponse>(refreshToken);
     }
 
-    public async Task<RefreshTokenResponse?> UpdateAsync(Guid ownerId, Guid deviceId,
+    public async Task<RefreshTokenResponse> UpdateAsync(Guid ownerId, Guid deviceId, CreateAuthTokensCommand command,
         UpdateRefreshTokenDto updateRefreshTokenDto)
     {
-        var refreshToken = await Context.RefreshTokens.FirstOrDefaultAsync(rt =>
+        var refreshToken = await Context.RefreshTokens.FirstAsync(rt =>
             rt.OwnerId == ownerId && rt.DeviceId == deviceId);
-
-        if (refreshToken is null)
-        {
-            return null;
-        }
 
         refreshToken.Value = updateRefreshTokenDto.Value;
         refreshToken.ExpirationDate = updateRefreshTokenDto.ExpirationDate;
         refreshToken.LastModifiedAt = updateRefreshTokenDto.LastModifiedAt;
+        refreshToken.LocationName = command.LocationName;
+        refreshToken.IpAddress = command.IpAddress;
 
         await Context.SaveChangesAsync(CancellationToken.None);
 
