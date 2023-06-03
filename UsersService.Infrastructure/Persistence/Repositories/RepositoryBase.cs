@@ -7,7 +7,7 @@ public class RepositoryBase : IRepository
 {
     protected readonly AppDbContext Context;
 
-    protected IDbContextTransaction? Transaction;
+    private IDbContextTransaction? _transaction;
 
     public RepositoryBase(AppDbContext context)
     {
@@ -16,33 +16,38 @@ public class RepositoryBase : IRepository
 
     public async ValueTask DisposeAsync()
     {
-        if (Transaction is not null)
+        if (_transaction is not null)
         {
-            await Transaction.DisposeAsync();
+            await _transaction.DisposeAsync();
         }
 
         await Context.DisposeAsync();
         GC.SuppressFinalize(this);
     }
 
-    public virtual async Task BeginTransactionAsync()
+    public async Task BeginTransactionAsync()
     {
-        Transaction = await Context.Database.BeginTransactionAsync();
+        if (_transaction is not null)
+        {
+            await _transaction.DisposeAsync();
+        }
+
+        _transaction = await Context.Database.BeginTransactionAsync();
     }
 
-    public virtual async ValueTask CommitTransactionAsync()
+    public async ValueTask CommitTransactionAsync()
     {
-        if (Transaction is not null)
+        if (_transaction is not null)
         {
-            await Transaction.CommitAsync();
+            await _transaction.CommitAsync();
         }
     }
 
-    public virtual async ValueTask RollBackTransactionAsync()
+    public async ValueTask RollBackTransactionAsync()
     {
-        if (Transaction is not null)
+        if (_transaction is not null)
         {
-            await Transaction.RollbackAsync();
+            await _transaction.RollbackAsync();
         }
     }
 }

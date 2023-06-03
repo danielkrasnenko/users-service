@@ -8,6 +8,8 @@ public static class RepositoriesDependencyInjection
 {
     public static void AddInfrastructureRepositories(this IServiceCollection services)
     {
+        services.AddScoped<IRepository, RepositoryBase>();
+
         services.AddScoped<IUserRepository, UserRepository>();
         
         services.AddScoped<IUserBlockRepository, UserBlockRepository>();
