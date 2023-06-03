@@ -10,14 +10,18 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByEmail;
 
 public class LoginUserByEmailCommandHandler : IRequestHandler<LoginUserByEmailCommand, AuthenticationDataResponse>
 {
+    private readonly IRepository _repository;
+
     private readonly IUserRepository _userRepository;
 
     private readonly IMediator _mediator;
 
     private readonly IAppClock _appClock;
 
-    public LoginUserByEmailCommandHandler(IUserRepository userRepository, IMediator mediator, IAppClock appClock)
+    public LoginUserByEmailCommandHandler(IRepository repository,
+        IUserRepository userRepository, IMediator mediator, IAppClock appClock)
     {
+        _repository = repository;
         _userRepository = userRepository;
         _mediator = mediator;
         _appClock = appClock;
@@ -35,9 +39,11 @@ public class LoginUserByEmailCommandHandler : IRequestHandler<LoginUserByEmailCo
 
         await ValidateUserDataAsync(userId.Value, request.Password);
 
+        await _repository.BeginTransactionAsync();
+
         await _userRepository.UpdateAsync(userId.Value, _appClock.CurrentTimestamp);
 
-        return await _mediator.Send(new CreateAuthTokensCommand
+        var response = await _mediator.Send(new CreateAuthTokensCommand
             {
                 UserId = userId.Value,
                 DeviceId = request.DeviceId,
@@ -46,6 +52,10 @@ public class LoginUserByEmailCommandHandler : IRequestHandler<LoginUserByEmailCo
                 IpAddress = request.IpAddress
             },
             cancellationToken);
+
+        await _repository.CommitTransactionAsync();
+
+        return response;
     }
 
     private async Task ValidateUserDataAsync(Guid userId, string password)

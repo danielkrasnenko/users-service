@@ -52,7 +52,7 @@ public interface IUserRepository : IRepository
 
     Task ChangeEmailAsync(Guid userId, string newEmail, EmailConfirmationDto emailConfirmation);
     
-    Task ChangePhoneNumberAsync(Guid userId, string newPhoneNumber, PhoneNumberConfirmationDto phoneConfirmation);
+    Task ChangePhoneNumberAsync(Guid userId, PhoneNumberConfirmationDto phoneConfirmation);
 
     Task<bool> ChangePasswordAsync(Guid userId, string currentPassword, string newPassword);
     

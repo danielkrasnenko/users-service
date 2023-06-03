@@ -39,7 +39,7 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
         await _userHelper.CheckUserStatusAsync();
 
         var userEmail = await _userRepository.GetEmailAsync(_userAccessor.UserId);
-        
+
         var confirmation = await _emailConfirmationRepository.GetAsync(userEmail);
 
         if (!_codeConfirmationHelper.ValidateCodeConfirmation(confirmation, request.ConfirmationCode,
@@ -51,7 +51,7 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
         await CheckEmailIsNotTakenAsync(userEmail);
 
         await _userRepository.ConfirmEmailAsync(_userAccessor.UserId, confirmation!);
-        
+
         return Unit.Value;
     }
 

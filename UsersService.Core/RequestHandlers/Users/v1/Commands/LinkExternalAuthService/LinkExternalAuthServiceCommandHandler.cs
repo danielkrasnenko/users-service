@@ -37,16 +37,18 @@ public class LinkExternalAuthServiceCommandHandler : IRequestHandler<LinkExterna
         await _userHelper.CheckUserStatusAsync();
 
         var login = await _userRepository.GetLoginAsync(_userAccessor.UserId, request.ExternalAuthService);
-        
-        if (login is null)
-        {
-            var userInfo = await _externalAuthServicesManager.GetUserInfoAsync(request.ExternalAuthService, request.AuthorizationCode);
 
-            await CheckExternalLoginIsNotUsed(request.ExternalAuthService, userInfo.Id);
-            
-            await _externalAuthServicesManager.LinkAsync(_userAccessor.UserId, request.ExternalAuthService, userInfo);
+        if (login is not null)
+        {
+            return Unit.Value;
         }
-        
+
+        var userInfo = await _externalAuthServicesManager.GetUserInfoAsync(request.ExternalAuthService, request.AuthorizationCode);
+
+        await CheckExternalLoginIsNotUsed(request.ExternalAuthService, userInfo.Id);
+            
+        await _externalAuthServicesManager.LinkAsync(_userAccessor.UserId, request.ExternalAuthService, userInfo);
+
         return Unit.Value;
     }
 

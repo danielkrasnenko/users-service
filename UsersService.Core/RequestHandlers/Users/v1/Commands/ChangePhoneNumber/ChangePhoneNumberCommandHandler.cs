@@ -44,7 +44,7 @@ public class ChangePhoneNumberCommandHandler : IRequestHandler<ChangePhoneNumber
 
         await CheckPhoneNumberIsNotTakenAsync(request.NewPhoneNumber);
 
-        await _userRepository.ChangePhoneNumberAsync(_userAccessor.UserId, request.NewPhoneNumber, confirmation!);
+        await _userRepository.ChangePhoneNumberAsync(_userAccessor.UserId, confirmation!);
         
         return Unit.Value;
     }

@@ -14,6 +14,8 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserViaExtern
 /// </summary>
 public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUserViaExternalServiceCommand, AuthenticationDataResponse>
 {
+    private readonly IRepository _repository;
+
     private readonly IUserRepository _userRepository;
     
     private readonly IExternalAuthServicesManager _externalAuthServicesManager;
@@ -22,9 +24,10 @@ public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUs
 
     private readonly IAppClock _appClock;
     
-    public LoginUserViaExternalServiceCommandHandler(IUserRepository userRepository,
+    public LoginUserViaExternalServiceCommandHandler(IRepository repository, IUserRepository userRepository,
         IExternalAuthServicesManager externalAuthServicesManager, IMediator mediator, IAppClock appClock)
     {
+        _repository = repository;
         _userRepository = userRepository;
         _externalAuthServicesManager = externalAuthServicesManager;
         _mediator = mediator;
@@ -40,7 +43,7 @@ public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUs
 
         if (userIdFromLogin.HasValue)
         {
-            return await SendResponse(userIdFromLogin.Value, request, cancellationToken);
+            return await CreateTokensAsync(userIdFromLogin.Value, request, cancellationToken);
         }
 
         var userId = userInfo.Email is not null
@@ -51,15 +54,21 @@ public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUs
         {
             throw new BadRequestException(UserResources.UserWasNotFound);
         }
-        
+
         await _externalAuthServicesManager.LinkAsync(userId.Value, request.ExternalAuthService, userInfo);
-        
+
+        await _repository.BeginTransactionAsync();
+
         await _userRepository.UpdateAsync(userId.Value, _appClock.CurrentTimestamp);
 
-        return await SendResponse(userId.Value, request, cancellationToken);
+        var response = await CreateTokensAsync(userId.Value, request, cancellationToken);
+
+        await _repository.CommitTransactionAsync();
+
+        return response;
     }
 
-    private Task<AuthenticationDataResponse> SendResponse(Guid userId, LoginUserViaExternalServiceCommand command, CancellationToken cancellationToken)
+    private Task<AuthenticationDataResponse> CreateTokensAsync(Guid userId, LoginUserViaExternalServiceCommand command, CancellationToken cancellationToken)
     {
         return _mediator.Send(new CreateAuthTokensCommand
         {

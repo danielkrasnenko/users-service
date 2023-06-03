@@ -2,4 +2,9 @@
 
 public interface IRepository : IAsyncDisposable
 {
+    Task BeginTransactionAsync();
+
+    ValueTask CommitTransactionAsync();
+
+    ValueTask RollBackTransactionAsync();
 }

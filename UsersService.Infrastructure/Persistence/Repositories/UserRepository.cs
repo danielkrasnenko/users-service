@@ -96,8 +96,10 @@ public class UserRepository : RepositoryBase, IUserRepository
         IEnumerable<string> roles, string? password = null, bool emailIsConfirmed = false)
     {
         var user = GenerateUser(command, true, emailIsConfirmed);
-        
-        await RemovePhoneNumberConfirmation(phoneNumberConfirmation.PhoneNumber);
+
+        await Context.PhoneNumberConfirmations
+            .Where(c => c.PhoneNumber == phoneNumberConfirmation.PhoneNumber.FormatPhoneNumberForDb())
+            .DeleteAsync();
 
         var result = password is null
             ? await _userManager.CreateAsync(user)
@@ -112,7 +114,6 @@ public class UserRepository : RepositoryBase, IUserRepository
 
         if (!result.Succeeded)
         {
-            await Context.Users.Where(u => u.Id == user.Id).DeleteAsync();
             return null;
         }
         
@@ -196,49 +197,58 @@ public class UserRepository : RepositoryBase, IUserRepository
 
     public async Task ConfirmEmailAsync(Guid userId, EmailConfirmationDto emailConfirmation)
     {
-        var user = await Context.Users.SingleAsync(u => u.Id == userId);
+        await BeginTransactionAsync();
 
-        var confirmation = await Context.EmailConfirmations.SingleAsync(c => c.Email == emailConfirmation.Email);
+        await Context.EmailConfirmations.Where(c => c.Email == emailConfirmation.Email)
+            .DeleteAsync();
 
-        Context.EmailConfirmations.Remove(confirmation);
+        await Context.Users.Where(u => u.Id == userId)
+            .UpdateAsync(u => new AppUser
+            {
+                EmailConfirmed = true,
+                UserName = u.Email,
+                NormalizedUserName = u.NormalizedEmail
+            });
 
-        user.EmailConfirmed = true;
-        user.UserName = user.Email;
-        user.NormalizedUserName = user.NormalizedEmail;
-
-        await Context.SaveChangesAsync();
+        await CommitTransactionAsync();
     }
 
     public async Task ChangeEmailAsync(Guid userId, string newEmail, EmailConfirmationDto emailConfirmation)
     {
-        var user = await Context.Users.SingleAsync(u => u.Id == userId);
+        await BeginTransactionAsync();
 
-        var confirmation = await Context.EmailConfirmations.SingleAsync(c => c.Email == emailConfirmation.Email);
+        await Context.EmailConfirmations.Where(c => c.Email == emailConfirmation.Email)
+            .DeleteAsync();
 
-        Context.EmailConfirmations.Remove(confirmation);
-        
-        user.Email = newEmail;
-        user.EmailConfirmed = true;
-        user.NormalizedEmail = newEmail.NormalizeForDb();
-        user.UserName = newEmail;
-        user.NormalizedUserName = user.NormalizedEmail;
+        await Context.Users.Where(u => u.Id == userId)
+            .UpdateAsync(u => new AppUser
+            {
+                Email = newEmail,
+                EmailConfirmed = true,
+                NormalizedEmail = newEmail.NormalizeForDb(),
+                UserName = newEmail,
+                NormalizedUserName = newEmail.NormalizeForDb()
+            });
 
-        await Context.SaveChangesAsync();
+        await CommitTransactionAsync();
     }
 
-    public async Task ChangePhoneNumberAsync(Guid userId, string newPhoneNumber, PhoneNumberConfirmationDto phoneNumberConfirmation)
+    public async Task ChangePhoneNumberAsync(Guid userId, PhoneNumberConfirmationDto phoneNumberConfirmation)
     {
-        var user = await Context.Users.SingleAsync(u => u.Id == userId);
+        await BeginTransactionAsync();
 
-        var confirmation = await Context.PhoneNumberConfirmations
-            .SingleAsync(c => c.PhoneNumber == phoneNumberConfirmation.PhoneNumber.FormatPhoneNumberForDb());
+        await Context.PhoneNumberConfirmations
+            .Where(c => c.PhoneNumber == phoneNumberConfirmation.PhoneNumber)
+            .DeleteAsync();
 
-        Context.PhoneNumberConfirmations.Remove(confirmation);
-        
-        user.PhoneNumber = newPhoneNumber.FormatPhoneNumberForDb();
-        user.PhoneNumberConfirmed = true;
+        await Context.Users.Where(u => u.Id == userId)
+           .UpdateAsync(u => new AppUser
+           {
+               PhoneNumber = phoneNumberConfirmation.PhoneNumber,
+               PhoneNumberConfirmed = true
+           });
 
-        await Context.SaveChangesAsync();
+        await CommitTransactionAsync();
     }
 
     public async Task<bool> ChangePasswordAsync(Guid userId, string currentPassword, string newPassword)
@@ -286,12 +296,4 @@ public class UserRepository : RepositoryBase, IUserRepository
         Language = command.Language,
         InviterId = command.InviterId
     };
-
-    private async Task RemovePhoneNumberConfirmation(string phoneNumber)
-    {
-        var confirmation = await Context.PhoneNumberConfirmations
-            .SingleAsync(c => c.PhoneNumber == phoneNumber.FormatPhoneNumberForDb());
-
-        Context.PhoneNumberConfirmations.Remove(confirmation);
-    }
 }

@@ -15,6 +15,8 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser;
 
 public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, AuthenticationDataResponse>
 {
+    private readonly IRepository _repository;
+
     private readonly IUserRepository _userRepository;
     
     private readonly IPhoneNumberConfirmationRepository _phoneNumberConfirmationRepository;
@@ -27,12 +29,15 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
     private string? _error;
 
-    public RegisterUserCommandHandler(IUserRepository userRepository,
+    public RegisterUserCommandHandler(
+        IRepository repository,
+        IUserRepository userRepository,
         IPhoneNumberConfirmationRepository phoneNumberConfirmationRepository,
         ICodeConfirmationHelper codeConfirmationHelper,
         IMediator mediator,
         IExternalAuthServicesManager externalAuthServicesManager)
     {
+        _repository = repository;
         _userRepository = userRepository;
         _phoneNumberConfirmationRepository = phoneNumberConfirmationRepository;
         _codeConfirmationHelper = codeConfirmationHelper;
@@ -55,6 +60,8 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
         Guid? userId;
 
+        await _repository.BeginTransactionAsync();
+
         if (request.ExternalAuthService is not null && request.AuthorizationCode is not null)
         {
             userId = await CreateUserWithSocialLoginAsync(request, request.ExternalAuthService.Value, request.AuthorizationCode, confirmation!);
@@ -70,8 +77,11 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
         if (!userId.HasValue)
         {
+            await _repository.RollBackTransactionAsync();
             throw new BadRequestException(UserResources.CouldNotRegister);
         }
+
+        await _repository.CommitTransactionAsync();
 
         return await _mediator.Send(new CreateAuthTokensCommand
         {
@@ -118,7 +128,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         }
 
         command.Email = userInfo.Email ?? command.Email;
-        
+
         var userId = await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRole.User },null, userInfo.Email is not null);
 
         if (userId.HasValue && await CheckExternalLoginIsNotUsedAsync(externalAuthService, userInfo.Id))

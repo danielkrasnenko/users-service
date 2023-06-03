@@ -10,14 +10,18 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByPhoneNu
 
 public class LoginUserByPhoneNumberCommandHandler : IRequestHandler<LoginUserByPhoneNumberCommand, AuthenticationDataResponse>
 {
+    private readonly IRepository _repository;
+
     private readonly IUserRepository _userRepository;
 
     private readonly IMediator _mediator;
     
     private readonly IAppClock _appClock;
 
-    public LoginUserByPhoneNumberCommandHandler(IUserRepository userRepository, IMediator mediator, IAppClock appClock)
+    public LoginUserByPhoneNumberCommandHandler(IRepository repository,
+        IUserRepository userRepository, IMediator mediator, IAppClock appClock)
     {
+        _repository = repository;
         _userRepository = userRepository;
         _mediator = mediator;
         _appClock = appClock;
@@ -30,10 +34,12 @@ public class LoginUserByPhoneNumberCommandHandler : IRequestHandler<LoginUserByP
         var userId = await _userRepository.GetUserIdByConfirmedPhoneNumberAsync(request.PhoneNumber);
 
         await ValidateUserDataAsync(userId, request.Password);
-        
+
+        await _repository.BeginTransactionAsync();
+
         await _userRepository.UpdateAsync(userId, _appClock.CurrentTimestamp);
 
-        return await _mediator.Send(new CreateAuthTokensCommand
+        var response = await _mediator.Send(new CreateAuthTokensCommand
             {
                 UserId = userId,
                 DeviceId = request.DeviceId,
@@ -42,8 +48,12 @@ public class LoginUserByPhoneNumberCommandHandler : IRequestHandler<LoginUserByP
                 IpAddress = request.IpAddress
             },
             cancellationToken);
+
+        await _repository.CommitTransactionAsync();
+
+        return response;
     }
-    
+
     private async Task CheckPhoneNumberIsConfirmedAsync(string phoneNumber)
     {
         if (!await _userRepository.CheckIfPhoneNumberIsTaken(phoneNumber))

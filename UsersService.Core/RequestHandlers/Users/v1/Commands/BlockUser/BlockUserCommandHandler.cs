@@ -25,9 +25,9 @@ public class BlockUserCommandHandler : IRequestHandler<BlockUserCommand>
     public async Task<Unit> Handle(BlockUserCommand request, CancellationToken cancellationToken)
     {
         await _userHelper.CheckUserStatusAsync();
-        
+ 
         ValidateUserForBlocking(request.UserForBlockingId);
-        
+
         if (!await _userBlockRepository.ExistsAsync(_userAccessor.UserId, request.UserForBlockingId))
         {
             await _userBlockRepository.CreateAsync(_userAccessor.UserId, request.UserForBlockingId);
