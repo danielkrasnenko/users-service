@@ -9,6 +9,8 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
 {
     public void Configure(EntityTypeBuilder<AppUser> builder)
     {
+        builder.ToTable("asp_net_users");
+
         builder.HasIndex(u => u.PhoneNumber).IsUnique();
 
         builder.Property(u => u.Name)
@@ -31,18 +33,18 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
 
         builder.Property(u => u.LastLoggedInAt)
             .HasDefaultValueSql("now()");
-        
+
         builder.Property(u => u.RegisteredAt)
             .HasDefaultValueSql("now()");
-        
+
         builder.HasMany(u => u.InvitedUsers)
             .WithOne(u => u.Inviter)
             .HasForeignKey(u => u.InviterId);
-        
+
         builder.HasMany(u => u.InitiatedUserBlocks)
             .WithOne(b => b.Initiator)
             .HasForeignKey(b => b.InitiatorId);
-        
+
         builder.HasMany(u => u.ReceivedUserBlocks)
             .WithOne(b => b.BlockedUser)
             .HasForeignKey(b => b.BlockedUserId);
@@ -54,5 +56,9 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         // builder.HasMany(u => u.ReceivedUserReports)
         //     .WithOne(b => b.ReportedUser)
         //     .HasForeignKey(b => b.ReportedUserId);
+
+        builder.HasMany(u => u.Logins)
+            .WithOne(l => l.User)
+            .HasForeignKey(l => l.UserId);
     }
 }

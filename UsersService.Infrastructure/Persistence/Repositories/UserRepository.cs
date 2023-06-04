@@ -26,7 +26,7 @@ public class UserRepository : RepositoryBase, IUserRepository
         _userManager = userManager;
         _mapper = mapper;
     }
-    
+
     public Task<UserDto> GetAsync(Guid userId)
     {
         return Context.Users.ProjectTo<UserDto>(_mapper.ConfigurationProvider).SingleAsync(u => u.Id == userId);
@@ -205,9 +205,7 @@ public class UserRepository : RepositoryBase, IUserRepository
         await Context.Users.Where(u => u.Id == userId)
             .UpdateAsync(u => new AppUser
             {
-                EmailConfirmed = true,
-                UserName = u.Email,
-                NormalizedUserName = u.NormalizedEmail
+                EmailConfirmed = true
             });
 
         await CommitTransactionAsync();
@@ -225,9 +223,7 @@ public class UserRepository : RepositoryBase, IUserRepository
             {
                 Email = newEmail,
                 EmailConfirmed = true,
-                NormalizedEmail = newEmail.NormalizeForDb(),
-                UserName = newEmail,
-                NormalizedUserName = newEmail.NormalizeForDb()
+                NormalizedEmail = newEmail.NormalizeForDb()
             });
 
         await CommitTransactionAsync();

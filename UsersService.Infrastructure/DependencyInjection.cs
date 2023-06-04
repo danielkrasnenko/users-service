@@ -68,14 +68,16 @@ public static class DependencyInjection
         dataSourceBuilder.MapEnum<Language>();
         dataSourceBuilder.MapEnum<ExternalAuthService>();
     }
-    
+
     private static void AddAspIdentity(this IServiceCollection services)
     {
         services
-            .AddIdentity<AppUser, IdentityRole<Guid>>()
+            .AddIdentity<AppUser, AppRole>(opt =>
+                opt.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._")
+            .AddRoles<AppRole>()
             .AddEntityFrameworkStores<AppDbContext>()
-            .AddUserStore<UserStore<AppUser, IdentityRole<Guid>, AppDbContext, Guid>>()
-            .AddRoleStore<RoleStore<IdentityRole<Guid>, AppDbContext, Guid>>()
+            .AddUserStore<UserStore<AppUser, AppRole, AppDbContext, Guid>>()
+            .AddRoleStore<RoleStore<AppRole, AppDbContext, Guid>>()
             .AddDefaultTokenProviders();
     }
 

@@ -113,7 +113,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
     private Task<Guid?> CreateUserAsync(RegisterUserCommand command, string password, PhoneNumberConfirmationDto phoneNumberConfirmation)
     {
-        return _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRole.User }, password);
+        return _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRoleName.User }, password);
     }
 
     private async Task<Guid?> CreateUserWithSocialLoginAsync(RegisterUserCommand command, ExternalAuthService externalAuthService,
@@ -124,12 +124,12 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         if (userInfo is null)
         {
             _error = string.Format(UserResources.CouldNotAddExternalAuthService, externalAuthService.GetEnumDescription());
-            return await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRole.User });
+            return await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRoleName.User });
         }
 
         command.Email = userInfo.Email ?? command.Email;
 
-        var userId = await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRole.User },null, userInfo.Email is not null);
+        var userId = await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRoleName.User },null, userInfo.Email is not null);
 
         if (userId.HasValue && await CheckExternalLoginIsNotUsedAsync(externalAuthService, userInfo.Id))
         {

@@ -28,10 +28,10 @@ public class UserDto : IMapFrom<AppUser>
     public Guid? InviterId { get; set; }
 
     public List<string> Roles { get; set; } = null!;
-    
-    public void Configure(Profile profile)
+
+    public void Mapping(Profile profile)
     {
         profile.CreateMap<AppUser, UserDto>()
-            .ForMember(r => r.Roles, opt => opt.MapFrom(u => u.Roles.Select(r => r.Name)));
+            .ForMember(r => r.Roles, opt => opt.MapFrom(u => u.UserRoles.Select(r => r.Role.Name)));
     }
 }
