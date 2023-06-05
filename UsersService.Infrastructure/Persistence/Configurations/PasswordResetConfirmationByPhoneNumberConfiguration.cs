@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SharedKernel.EntityConfigurationConstants;
+using SharedKernel.Utils.Constants;
 using UsersService.Domain.Entities;
 using UsersService.Domain.EntityConfigurationConstants;
 
@@ -20,6 +21,6 @@ public class PasswordResetConfirmationByPhoneNumberConfiguration : IEntityTypeCo
             .HasMaxLength(CommonConfigurationConstants.PhoneNumberMaxLength);
         
         builder.Property(c => c.CreatedAt)
-            .HasDefaultValueSql("now()");
+            .HasDefaultValueSql(PostgresValues.Now);
     }
 }

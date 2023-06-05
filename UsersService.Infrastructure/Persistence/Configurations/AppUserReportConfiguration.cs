@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SharedKernel.Utils.Constants;
 using UsersService.Domain.Entities;
 using UsersService.Domain.EntityConfigurationConstants;
 
@@ -15,6 +16,6 @@ namespace UsersService.Infrastructure.Persistence.Configurations;
 //             .HasMaxLength(AppUserReportConfigurationConstants.ReasonMaxLength);
 //         
 //         builder.Property(r => r.CreatedAt)
-//             .HasDefaultValueSql("now()");
+//             .HasDefaultValueSql(PostgresValues.Now);
 //     }
 // }

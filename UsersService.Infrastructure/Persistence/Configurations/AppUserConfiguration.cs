@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SharedKernel.EntityConfigurationConstants;
+using SharedKernel.Utils.Constants;
 using UsersService.Domain.Entities;
 
 namespace UsersService.Infrastructure.Persistence.Configurations;
@@ -32,10 +33,10 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
             .HasMaxLength(CommonConfigurationConstants.PhoneNumberMaxLength);
 
         builder.Property(u => u.LastLoggedInAt)
-            .HasDefaultValueSql("now()");
+            .HasDefaultValueSql(PostgresValues.Now);
 
         builder.Property(u => u.RegisteredAt)
-            .HasDefaultValueSql("now()");
+            .HasDefaultValueSql(PostgresValues.Now);
 
         builder.HasMany(u => u.InvitedUsers)
             .WithOne(u => u.Inviter)

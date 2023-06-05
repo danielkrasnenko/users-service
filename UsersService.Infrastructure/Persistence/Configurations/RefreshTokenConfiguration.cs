@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SharedKernel.Utils.Constants;
 using UsersService.Domain.Entities;
 using UsersService.Domain.EntityConfigurationConstants;
 
@@ -26,6 +27,6 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
             .HasMaxLength(RefreshTokenConfigurationConstants.LocationNameMaxLength);
 
         builder.Property(t => t.CreatedAt)
-            .HasDefaultValueSql("now()");
+            .HasDefaultValueSql(PostgresValues.Now);
     }
 }
