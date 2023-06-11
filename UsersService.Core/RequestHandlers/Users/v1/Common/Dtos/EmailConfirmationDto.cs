@@ -8,7 +8,7 @@ public class EmailConfirmationDto : IMapFrom<EmailConfirmation>, IConfirmation
 {
     public string Email { get; set; } = string.Empty;
 
-    public bool EmailIsValid { get; set; }
+    public bool EmailValid { get; set; }
 
     public string Code { get; set; } = string.Empty;
 

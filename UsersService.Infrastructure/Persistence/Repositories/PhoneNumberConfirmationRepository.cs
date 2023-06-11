@@ -56,7 +56,7 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
     {
         return Context.PhoneNumberConfirmations
             .Where(c => c.PhoneNumber == phoneNumber.FormatPhoneNumberForDb())
-            .UpdateAsync(c => new PhoneNumberConfirmation { PhoneNumberIsValid = false });
+            .UpdateAsync(c => new PhoneNumberConfirmation { PhoneNumberValid = false });
     }
 
     public Task DeleteAsync(string phoneNumber)

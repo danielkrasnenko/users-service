@@ -365,9 +365,9 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
-                    b.Property<bool>("EmailIsValid")
+                    b.Property<bool>("EmailValid")
                         .HasColumnType("boolean")
-                        .HasColumnName("email_is_valid");
+                        .HasColumnName("email_valid");
 
                     b.HasKey("Email")
                         .HasName("pk_email_confirmations");
@@ -476,9 +476,9 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
-                    b.Property<bool>("PhoneNumberIsValid")
+                    b.Property<bool>("PhoneNumberValid")
                         .HasColumnType("boolean")
-                        .HasColumnName("phone_number_is_valid");
+                        .HasColumnName("phone_number_valid");
 
                     b.HasKey("PhoneNumber")
                         .HasName("pk_phone_number_confirmations");

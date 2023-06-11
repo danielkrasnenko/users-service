@@ -4,7 +4,7 @@ public class PhoneNumberConfirmation
 {
     public string PhoneNumber { get; set; } = string.Empty;
 
-    public bool PhoneNumberIsValid { get; set; } = true;
+    public bool PhoneNumberValid { get; set; } = true;
 
     public string Code { get; set; } = string.Empty;
 

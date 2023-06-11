@@ -15,8 +15,8 @@ using UsersService.Infrastructure.Persistence;
 namespace UsersService.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20230604140141_PopulateAppRoles")]
-    partial class PopulateAppRoles
+    [Migration("20230611151329_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -368,9 +368,9 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
-                    b.Property<bool>("EmailIsValid")
+                    b.Property<bool>("EmailValid")
                         .HasColumnType("boolean")
-                        .HasColumnName("email_is_valid");
+                        .HasColumnName("email_valid");
 
                     b.HasKey("Email")
                         .HasName("pk_email_confirmations");
@@ -479,9 +479,9 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at")
                         .HasDefaultValueSql("now()");
 
-                    b.Property<bool>("PhoneNumberIsValid")
+                    b.Property<bool>("PhoneNumberValid")
                         .HasColumnType("boolean")
-                        .HasColumnName("phone_number_is_valid");
+                        .HasColumnName("phone_number_valid");
 
                     b.HasKey("PhoneNumber")
                         .HasName("pk_phone_number_confirmations");

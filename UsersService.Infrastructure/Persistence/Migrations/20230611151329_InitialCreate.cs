@@ -75,7 +75,7 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
-                    email_is_valid = table.Column<bool>(type: "boolean", nullable: false),
+                    email_valid = table.Column<bool>(type: "boolean", nullable: false),
                     code = table.Column<string>(type: "char(6)", maxLength: 6, nullable: false),
                     code_generations_count = table.Column<int>(type: "integer", nullable: false),
                     code_generated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -123,7 +123,7 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     phone_number = table.Column<string>(type: "character varying(15)", maxLength: 15, nullable: false),
-                    phone_number_is_valid = table.Column<bool>(type: "boolean", nullable: false),
+                    phone_number_valid = table.Column<bool>(type: "boolean", nullable: false),
                     code = table.Column<string>(type: "char(6)", maxLength: 6, nullable: false),
                     code_generations_count = table.Column<int>(type: "integer", nullable: false),
                     code_generated_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),

@@ -65,7 +65,7 @@ public class SendEmailConfirmationCodeCommandHandler : IRequestHandler<SendEmail
 
     private void CheckEmailIsValid(EmailConfirmationDto? confirmation)
     {
-        if (confirmation is not null && !confirmation.EmailIsValid)
+        if (confirmation is not null && !confirmation.EmailValid)
         {
             throw new BadRequestException(UserResources.EmailIsInvalid);
         }

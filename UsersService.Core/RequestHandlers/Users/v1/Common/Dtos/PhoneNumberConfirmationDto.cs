@@ -8,7 +8,7 @@ public class PhoneNumberConfirmationDto : IMapFrom<PhoneNumberConfirmation>, ICo
 {
     public string PhoneNumber { get; set; } = string.Empty;
 
-    public bool PhoneNumberIsValid { get; set; }
+    public bool PhoneNumberValid { get; set; }
 
     public string Code { get; set; } = string.Empty;
 

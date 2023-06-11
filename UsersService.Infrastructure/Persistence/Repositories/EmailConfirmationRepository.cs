@@ -56,7 +56,7 @@ public class EmailConfirmationRepository : RepositoryBase, IEmailConfirmationRep
     {
         return Context.EmailConfirmations
             .Where(c => c.Email == email)
-            .UpdateAsync(c => new EmailConfirmation { EmailIsValid = false });
+            .UpdateAsync(c => new EmailConfirmation { EmailValid = false });
     }
 
     public Task DeleteAsync(string email)

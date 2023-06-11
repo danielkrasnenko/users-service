@@ -16,7 +16,7 @@ public class CheckPhoneNumberQueryHandler : IRequestHandler<CheckPhoneNumberQuer
     {
         return new CheckPhoneNumberResponse
         {
-            IsTaken = await _userRepository.CheckIfPhoneNumberIsTaken(request.PhoneNumber)
+            Taken = await _userRepository.CheckIfPhoneNumberIsTaken(request.PhoneNumber)
         };
     }
 }

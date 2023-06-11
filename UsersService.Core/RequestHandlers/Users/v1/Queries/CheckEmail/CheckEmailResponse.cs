@@ -2,5 +2,5 @@
 
 public class CheckEmailResponse
 {
-    public bool IsTaken { get; set; }
+    public bool Taken { get; set; }
 }

@@ -66,7 +66,7 @@ public class SendPhoneNumberConfirmationCodeCommandHandler : IRequestHandler<Sen
 
     private void CheckPhoneNumberIsValid(PhoneNumberConfirmationDto? confirmation)
     {
-        if (confirmation is not null && !confirmation.PhoneNumberIsValid)
+        if (confirmation is not null && !confirmation.PhoneNumberValid)
         {
             throw new BadRequestException(UserResources.PhoneNumberIsInvalid);
         }
