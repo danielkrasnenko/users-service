@@ -9,7 +9,7 @@ public enum ExternalAuthService : byte
 {
     [Description("Facebook")]
     Facebook = 1,
-    
+
     [Description("Google")]
     Google = 2,
 

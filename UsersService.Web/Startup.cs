@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Versioning;
@@ -18,7 +19,7 @@ public static class Startup
     private const string ResourcesPath = "Resources";
 
     private const string ApiVersionKey = "x-api-version";
-    
+
     private const string ApiVersionFormat = "'v'VVV";
 
     private const string ServiceName = "Users Service";
