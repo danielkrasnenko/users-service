@@ -14,22 +14,20 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
 
         builder.HasIndex(u => u.PhoneNumber).IsUnique();
 
+        builder.HasIndex(u => u.NormalizedUserName).IsUnique(false);
+
         builder.Property(u => u.Name)
             .HasMaxLength(CommonConfigurationConstants.NameMaxLength);
 
         builder.Property(u => u.UserName)
-            .HasMaxLength(CommonConfigurationConstants.EmailMaxLength);
-
-        builder.Property(u => u.NormalizedUserName)
-            .HasMaxLength(CommonConfigurationConstants.EmailMaxLength);
+            .HasMaxLength(CommonConfigurationConstants.UsernameMaxLength);
 
         builder.Property(u => u.Email)
-            .HasMaxLength(CommonConfigurationConstants.EmailMaxLength);
-
-        builder.Property(u => u.NormalizedEmail)
+            .IsRequired()
             .HasMaxLength(CommonConfigurationConstants.EmailMaxLength);
 
         builder.Property(u => u.PhoneNumber)
+            .IsRequired()
             .HasMaxLength(CommonConfigurationConstants.PhoneNumberMaxLength);
 
         builder.Property(u => u.LastLoggedInAt)

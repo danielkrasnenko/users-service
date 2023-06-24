@@ -285,6 +285,7 @@ public class UserRepository : RepositoryBase, IUserRepository
     private AppUser GenerateUser(RegisterUserCommand command, bool phoneNumberIsConfirmed, bool emailIsConfirmed) => new()
     {
         Name = command.Name,
+        UserName = command.Email,
         Email = command.Email,
         EmailConfirmed = emailIsConfirmed,
         PhoneNumber = command.PhoneNumber.FormatPhoneNumberForDb(),

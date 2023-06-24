@@ -15,8 +15,8 @@ using UsersService.Infrastructure.Persistence;
 namespace UsersService.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20230611151329_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20230624160800_PopulateAppRoles")]
+    partial class PopulateAppRoles
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -128,13 +128,15 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("concurrency_stamp");
 
                     b.Property<string>("Name")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
                         .HasColumnName("name");
 
                     b.Property<string>("NormalizedName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
                         .HasColumnName("normalized_name");
 
                     b.HasKey("Id")
@@ -164,6 +166,7 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("concurrency_stamp");
 
                     b.Property<string>("Email")
+                        .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)")
                         .HasColumnName("email");
@@ -215,6 +218,7 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("password_hash");
 
                     b.Property<string>("PhoneNumber")
+                        .IsRequired()
                         .HasMaxLength(15)
                         .HasColumnType("character varying(15)")
                         .HasColumnName("phone_number");
@@ -256,7 +260,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("EmailIndex");
 
                     b.HasIndex("NormalizedUserName")
-                        .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
                     b.HasIndex("PhoneNumber")
@@ -276,10 +279,10 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("blocked_user_id");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime>("BlockedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
+                        .HasColumnName("blocked_at")
                         .HasDefaultValueSql("now()");
 
                     b.HasKey("InitiatorId", "BlockedUserId")
@@ -523,9 +526,11 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnType("inet")
                         .HasColumnName("ip_address");
 
-                    b.Property<DateTime?>("LastModifiedAt")
+                    b.Property<DateTime>("LastModifiedAt")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("last_modified_at");
+                        .HasColumnName("last_modified_at")
+                        .HasDefaultValueSql("now()");
 
                     b.Property<string>("LocationName")
                         .IsRequired()

@@ -11,7 +11,7 @@ public class AppUserBlockConfiguration : IEntityTypeConfiguration<AppUserBlock>
     {
         builder.HasKey(b => new { b.InitiatorId, b.BlockedUserId });
 
-        builder.Property(b => b.CreatedAt)
+        builder.Property(b => b.BlockedAt)
             .HasDefaultValueSql(PostgresValues.Now);
     }
 }

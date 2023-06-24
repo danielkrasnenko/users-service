@@ -23,7 +23,7 @@ public class RefreshToken
 
     public DateTime CreatedAt { get; set; }
     
-    public DateTime? LastModifiedAt { get; set; }
+    public DateTime LastModifiedAt { get; set; }
 
     public Guid OwnerId { get; set; }
     public AppUser Owner { get; set; } = null!;

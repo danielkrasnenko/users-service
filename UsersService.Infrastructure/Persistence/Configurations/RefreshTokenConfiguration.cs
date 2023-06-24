@@ -28,5 +28,8 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
 
         builder.Property(t => t.CreatedAt)
             .HasDefaultValueSql(PostgresValues.Now);
+
+        builder.Property(t => t.LastModifiedAt)
+            .HasDefaultValueSql(PostgresValues.Now);
     }
 }

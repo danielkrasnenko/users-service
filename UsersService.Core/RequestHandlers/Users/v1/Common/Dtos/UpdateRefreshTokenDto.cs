@@ -6,5 +6,5 @@ public class UpdateRefreshTokenDto
 
     public DateTime ExpirationDate { get; set; }
 
-    public DateTime? LastModifiedAt { get; set; }
+    public DateTime LastModifiedAt { get; set; }
 }
