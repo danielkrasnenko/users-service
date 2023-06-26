@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel.Enums;
 using SharedKernel.Utils.Extensions;
+using UsersService.Core.Helpers;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.UpdateUser;

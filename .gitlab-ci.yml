@@ -6,18 +6,12 @@ stages:
   - deploy-image
   - push
 
-.inject_source: &inject_source
-  before_script:
-    - dotnet nuget add source "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/nuget/index.json" --name gitlab --username gitlab-ci-token --password $CI_JOB_TOKEN --store-password-in-clear-text
-
 variables:
   OBJECTS_DIRECTORY: 'obj'
   NUGET_PACKAGES_DIRECTORY: '.nuget'
   SOURCE_CODE_PATH: '*/*/'
-  NUGET_SOURCE: '"${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/nuget/index.json"'
-  NUGET_NAME: 'gitlab'
-  NUGET_USER: 'gitlab-ci-token'
-  NUGET_PASSWORD: '$CI_JOB_TOKEN'
+  NUGET_SOURCE: ${CI_API_V4_URL}/groups/27/-/packages/nuget/index.json
+  NUGET_NAME: gitlab
 
 cache:
   key: "$CI_JOB_STAGE-$CI_COMMIT_REF_SLUG"
@@ -27,21 +21,26 @@ cache:
     - '$NUGET_PACKAGES_DIRECTORY'
   policy: pull-push
 
+before_script:
+  - 'mkdir -p ../Common/nuget'
+  - 'echo Nuget is going to use "${CI_NUGET_USERNAME}" user.'
+  - 'dotnet nuget remove source $NUGET_NAME || echo Source is not added yet'
+  - 'dotnet nuget add source $NUGET_SOURCE --name $NUGET_NAME --username $CI_NUGET_USERNAME --password $CI_NUGET_PASSWD --store-password-in-clear-text'
+  - 'dotnet nuget update source $NUGET_NAME --username $CI_NUGET_USERNAME --password $CI_NUGET_PASSWD --store-password-in-clear-text'
+  - 'dotnet restore --packages $NUGET_PACKAGES_DIRECTORY'
+
 Build phase:
   stage: build
-  <<: *inject_source
   script:
-    - 'dotnet restore --packages $NUGET_PACKAGES_DIRECTORY'
     - 'dotnet build --no-restore'
 
 Test phase:
   stage: test
-  <<: *inject_source
   script:
-    - 'dotnet restore --packages $NUGET_PACKAGES_DIRECTORY'
     - 'dotnet test --no-restore'
 
 Docker build image:
+  before_script: []
   stage: deploy-image
   image: docker:20.10.16
   services:
@@ -51,6 +50,7 @@ Docker build image:
     - docker pull $CI_REGISTRY_IMAGE:latest || true
     - >
       docker build
+      -f UsersService.Web/Dockerfile
       --pull
       --cache-from $CI_REGISTRY_IMAGE:latest
       --label "org.opencontainers.image.title=$CI_PROJECT_TITLE"
@@ -61,8 +61,8 @@ Docker build image:
       --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
       --build-arg EXTERNAL_NUGET_SOURCE=$NUGET_SOURCE
       --build-arg EXTERNAL_NUGET_NAME=$NUGET_NAME
-      --build-arg EXTERNAL_NUGET_USER=$NUGET_USER
-      --build-arg EXTERNAL_NUGET_PASSWORD=$NUGET_PASSWORD
+      --build-arg EXTERNAL_NUGET_USER=$CI_NUGET_USERNAME
+      --build-arg EXTERNAL_NUGET_PASSWORD=$CI_NUGET_PASSWD
       .
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
 

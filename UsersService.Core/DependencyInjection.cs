@@ -16,14 +16,14 @@ namespace UsersService.Core;
 /// </summary>
 public static class DependencyInjection
 {
+    public static Assembly CurrentAssembly => Assembly.GetExecutingAssembly();
+
     public static void AddCore(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSingleton(GenerateMapper());
 
-        var currentAssembly = Assembly.GetExecutingAssembly();
-
-        services.AddMediatR(currentAssembly);
-        services.AddFluentValidation(new []{ currentAssembly });
+        services.AddMediatR(CurrentAssembly);
+        services.AddFluentValidation(new []{ CurrentAssembly });
         
         services.AddHelpers();
 
@@ -32,9 +32,8 @@ public static class DependencyInjection
 
     private static IMapper GenerateMapper()
     {
-        var mapperConfiguration = new MapperConfiguration(mc => mc.AddProfile(new MappingProfile()));
+        var mapperConfiguration = new MapperConfiguration(mc => mc.AddProfile(new MappingProfile(CurrentAssembly)));
         mapperConfiguration.AssertConfigurationIsValid();
-
         return mapperConfiguration.CreateMapper();
     }
     
