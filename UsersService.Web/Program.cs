@@ -3,7 +3,7 @@ using UsersService.Infrastructure.Persistence;
 using UsersService.Web;
 
 var builder = WebApplication.CreateBuilder(args);
-
+builder.Configuration.AddJsonFile("secrets.json", true);
 Startup.ConfigureServices(builder.Services, builder.Configuration, builder.Environment);
 builder.Host.UseSerilog((context, configuration) => configuration.ReadFrom.Configuration(context.Configuration));
 
