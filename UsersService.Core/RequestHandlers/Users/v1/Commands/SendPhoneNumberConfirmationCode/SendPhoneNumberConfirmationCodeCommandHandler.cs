@@ -32,6 +32,13 @@ public class SendPhoneNumberConfirmationCodeCommandHandler : IRequestHandler<Sen
 
         CheckPhoneNumberIsValid(confirmation);
         
+        // TODO Remake the flow
+        // code generated - lifetime 5min
+        // code can be resent with 1 min interval (old code will be sent if not expired)
+        // Limit on sending within a day (5 messages - sendCound)
+        // Count has to contain number of messages per day. Reset it if new code is generated on after 24 hours from the previous one
+        // If last generated at is not within 24 hours, then it is expired
+
         if (!_codeConfirmationHelper.GenerateCode(confirmation, out var confirmationCode,
                 out var confirmationCodeGeneratedAt, out var errorMessage))
         {
