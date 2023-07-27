@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Helpers.UserHelper;
-using UsersService.Core.Services.ExternalAuthServicesManager;
+using UsersService.Core.Utils.ExternalAuthServicesManager;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.UnlinkExternalAuthService;
 

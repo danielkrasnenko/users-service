@@ -21,11 +21,5 @@ public static class RepositoriesDependencyInjection
         services.AddScoped<IPhoneNumberConfirmationRepository, PhoneNumberConfirmationRepository>();
 
         services.AddScoped<IEmailConfirmationRepository, EmailConfirmationRepository>();
-
-        services.AddScoped<IPasswordResetByPhoneNumberConfirmationRepository,
-            PasswordResetByPhoneNumberConfirmationRepository>();
-
-        services.AddScoped<IPasswordResetByEmailConfirmationRepository,
-            PasswordResetByEmailConfirmationRepository>();
     }
 }

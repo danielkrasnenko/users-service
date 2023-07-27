@@ -6,6 +6,7 @@ riderModule.iml
 
 # Custom
 UsersService.Web/appsettings.Development.json
+UsersService.Web/UsersService.Web.xml
 
 # IDEs and editors
 /.idea

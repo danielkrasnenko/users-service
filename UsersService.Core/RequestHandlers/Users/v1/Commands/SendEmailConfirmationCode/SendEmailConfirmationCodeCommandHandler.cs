@@ -1,4 +1,7 @@
 ﻿using MediatR;
+using Microsoft.Extensions.Options;
+using SharedKernel.Services.AppClock;
+using UsersService.Core.AppSettings;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Repositories;
@@ -9,43 +12,75 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.SendEmailConfirmat
 
 public class SendEmailConfirmationCodeCommandHandler : IRequestHandler<SendEmailConfirmationCodeCommand>
 {
-    private readonly IUserRepository _userRepository;
-    
     private readonly IEmailConfirmationRepository _emailConfirmationRepository;
 
     private readonly ICodeConfirmationHelper _codeConfirmationHelper;
 
-    public SendEmailConfirmationCodeCommandHandler(IUserRepository userRepository,
+    private readonly IAppClock _appClock;
+
+    private readonly EmailConfirmationCodeSendingSettings _emailConfirmationCodeSendingSettings;
+
+    public SendEmailConfirmationCodeCommandHandler(
         IEmailConfirmationRepository emailConfirmationRepository,
-        ICodeConfirmationHelper codeConfirmationHelper)
+        ICodeConfirmationHelper codeConfirmationHelper,
+        IAppClock appClock,
+        IOptions<EmailConfirmationCodeSendingSettings> emailConfirmationCodeSendingSettings)
     {
-        _userRepository = userRepository;
         _emailConfirmationRepository = emailConfirmationRepository;
         _codeConfirmationHelper = codeConfirmationHelper;
+        _appClock = appClock;
+        _emailConfirmationCodeSendingSettings = emailConfirmationCodeSendingSettings.Value;
     }
 
     public async Task<Unit> Handle(SendEmailConfirmationCodeCommand request, CancellationToken cancellationToken)
     {
-        await CheckEmailIsNotTakenAsync(request.Email);
-
         var confirmation = await _emailConfirmationRepository.GetAsync(request.Email);
 
         CheckEmailIsValid(confirmation);
 
-        if (!_codeConfirmationHelper.GenerateCode(confirmation, out var confirmationCode, out var confirmationCodeGeneratedAt, out var errorMessage))
+        var now = _appClock.CurrentTimestamp;
+
+        if (confirmation is not null)
         {
-            throw new BadRequestException(errorMessage);
+            if ((now - confirmation.CodeLastSentAt).TotalHours < _emailConfirmationCodeSendingSettings.LimitIntervalInHours &&
+                confirmation.CodeSentCount >= _emailConfirmationCodeSendingSettings.IntervalSendingLimit)
+            {
+                throw new BadRequestException(string.Format(UserResources.CouldNotSentConfirmationCodeInLongInterval,
+                    _emailConfirmationCodeSendingSettings.LimitIntervalInHours - (now - confirmation.CodeLastSentAt).TotalHours));
+            }
+
+            if ((now - confirmation.CodeLastSentAt).TotalSeconds <
+                _emailConfirmationCodeSendingSettings.ShortIntervalInSecondsForResending)
+            {
+                throw new BadRequestException(string.Format(UserResources.CouldNotSentConfirmationCodeInShortInterval,
+                    _emailConfirmationCodeSendingSettings.ShortIntervalInSecondsForResending -
+                    (now - confirmation.CodeLastSentAt).TotalSeconds));
+            }
         }
+
+        _codeConfirmationHelper.GenerateCode(confirmation, out var confirmationCode,
+            out var confirmationCodeGeneratedAt);
 
         if (confirmation is null)
         {
-            await _emailConfirmationRepository.CreateAsync(request.Email, confirmationCode, confirmationCodeGeneratedAt);
+            await _emailConfirmationRepository.CreateAsync(request.Email, confirmationCode, confirmationCodeGeneratedAt,
+                now);
         }
         else
         {
-            await _emailConfirmationRepository.UpdateAsync(request.Email, confirmationCode, confirmationCodeGeneratedAt);
+            if ((now - confirmation.CodeLastSentAt).TotalHours <
+                _emailConfirmationCodeSendingSettings.LimitIntervalInHours)
+            {
+                await _emailConfirmationRepository.UpdateAsync(request.Email, confirmationCode,
+                    confirmationCodeGeneratedAt, now);
+            }
+            else
+            {
+                await _emailConfirmationRepository.UpdateAsync(request.Email, confirmationCode,
+                    confirmationCodeGeneratedAt, now, 1);
+            }
         }
-        
+
         // TODO Sending
         if (false)
         {
@@ -53,14 +88,6 @@ public class SendEmailConfirmationCodeCommandHandler : IRequestHandler<SendEmail
         }
         
         return Unit.Value;
-    }
-
-    private async Task CheckEmailIsNotTakenAsync(string email)
-    {
-        if (await _userRepository.CheckIfEmailIsTakenAsync(email))
-        {
-            throw new BadRequestException(UserResources.EmailIsTaken);
-        }
     }
 
     private void CheckEmailIsValid(EmailConfirmationDto? confirmation)

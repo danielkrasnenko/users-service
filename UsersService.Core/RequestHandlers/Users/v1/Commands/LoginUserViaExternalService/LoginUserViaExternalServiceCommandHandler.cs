@@ -5,7 +5,7 @@ using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Core.Resources.Users;
-using UsersService.Core.Services.ExternalAuthServicesManager;
+using UsersService.Core.Utils.ExternalAuthServicesManager;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserViaExternalService;
 

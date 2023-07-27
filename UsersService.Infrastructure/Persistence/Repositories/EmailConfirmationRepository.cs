@@ -16,7 +16,7 @@ public class EmailConfirmationRepository : RepositoryBase, IEmailConfirmationRep
     {
         _mapper = mapper;
     }
-    
+
     public Task<EmailConfirmationDto?> GetAsync(string email)
     {
         return Context.EmailConfirmations
@@ -25,13 +25,15 @@ public class EmailConfirmationRepository : RepositoryBase, IEmailConfirmationRep
             .SingleOrDefaultAsync();
     }
 
-    public async Task<EmailConfirmationDto> CreateAsync(string email, string code, DateTime codeGeneratedAt)
+    public async Task<EmailConfirmationDto> CreateAsync(string email, string code, DateTime codeGeneratedAt,
+        DateTime codeLastSentAt)
     {
         var confirmation = new EmailConfirmation
         {
             Email = email,
             Code = code,
-            CodeGeneratedAt = codeGeneratedAt
+            CodeGeneratedAt = codeGeneratedAt,
+            CodeLastSentAt = codeLastSentAt
         };
 
         await Context.SaveChangesAsync();
@@ -39,17 +41,30 @@ public class EmailConfirmationRepository : RepositoryBase, IEmailConfirmationRep
         return _mapper.Map<EmailConfirmationDto>(confirmation);
     }
 
-    public async Task<bool> UpdateAsync(string email, string code, DateTime codeGeneratedAt)
+    public async Task<bool> UpdateAsync(string email, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt)
     {
         return await Context.EmailConfirmations
                    .Where(c => c.Email == email)
                    .UpdateAsync(c => new EmailConfirmation
                    {
                        Code = code,
+                       CodeLastSentAt = codeLastSentAt,
                        CodeGeneratedAt = codeGeneratedAt,
-                       CodeGenerationsCount = c.CodeGenerationsCount + 1
-                   }) ==
-               1;
+                       CodeSentCount = c.CodeSentCount + 1
+                   }) == 1;
+    }
+
+    public async Task<bool> UpdateAsync(string email, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt, int codeSentCount)
+    {
+        return await Context.EmailConfirmations
+            .Where(c => c.Email == email)
+            .UpdateAsync(c => new EmailConfirmation
+            {
+                Code = code,
+                CodeLastSentAt = codeLastSentAt,
+                CodeGeneratedAt = codeGeneratedAt,
+                CodeSentCount = codeSentCount
+            }) == 1;
     }
 
     public Task MarkEmailAsInvalid(string email)

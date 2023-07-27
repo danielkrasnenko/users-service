@@ -17,5 +17,5 @@ public class LoginUserViaExternalServiceCommand : IRequest<AuthenticationDataRes
 
     public string LocationName { get; set; } = null!;
 
-    public JsonIPAddressInput IpAddress { get; set; } = null!;
+    public JsonIpAddressInput IpAddress { get; set; } = null!;
 }

@@ -1,4 +1,7 @@
 ﻿using MediatR;
+using Microsoft.Extensions.Options;
+using SharedKernel.Services.AppClock;
+using UsersService.Core.AppSettings;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Repositories;
@@ -9,49 +12,73 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.SendPhoneNumberCon
 
 public class SendPhoneNumberConfirmationCodeCommandHandler : IRequestHandler<SendPhoneNumberConfirmationCodeCommand>
 {
-    private readonly IUserRepository _userRepository;
-    
     private readonly IPhoneNumberConfirmationRepository _phoneNumberConfirmationRepository;
 
     private readonly ICodeConfirmationHelper _codeConfirmationHelper;
 
-    public SendPhoneNumberConfirmationCodeCommandHandler(IUserRepository userRepository,
+    private readonly IAppClock _appClock;
+
+    private readonly PhoneNumberConfirmationCodeSendingSettings _phoneNumberConfirmationCodeSendingSettings;
+
+    public SendPhoneNumberConfirmationCodeCommandHandler(
         IPhoneNumberConfirmationRepository phoneNumberConfirmationRepository,
-        ICodeConfirmationHelper codeConfirmationHelper)
+        ICodeConfirmationHelper codeConfirmationHelper,
+        IAppClock appClock,
+        IOptions<PhoneNumberConfirmationCodeSendingSettings> phoneNumberConfirmationCodeSendingSettings)
     {
-        _userRepository = userRepository;
         _phoneNumberConfirmationRepository = phoneNumberConfirmationRepository;
         _codeConfirmationHelper = codeConfirmationHelper;
+        _appClock = appClock;
+        _phoneNumberConfirmationCodeSendingSettings = phoneNumberConfirmationCodeSendingSettings.Value;
     }
 
     public async Task<Unit> Handle(SendPhoneNumberConfirmationCodeCommand request, CancellationToken cancellationToken)
     {
-        await CheckPhoneNumberIsNotTakenAsync(request.PhoneNumber);
-        
         var confirmation = await _phoneNumberConfirmationRepository.GetAsync(request.PhoneNumber);
 
         CheckPhoneNumberIsValid(confirmation);
-        
-        // TODO Remake the flow
-        // code generated - lifetime 5min
-        // code can be resent with 1 min interval (old code will be sent if not expired)
-        // Limit on sending within a day (5 messages - sendCound)
-        // Count has to contain number of messages per day. Reset it if new code is generated on after 24 hours from the previous one
-        // If last generated at is not within 24 hours, then it is expired
 
-        if (!_codeConfirmationHelper.GenerateCode(confirmation, out var confirmationCode,
-                out var confirmationCodeGeneratedAt, out var errorMessage))
+        var now = _appClock.CurrentTimestamp;
+
+        if (confirmation is not null)
         {
-            throw new BadRequestException(errorMessage);
+            if ((now - confirmation.CodeLastSentAt).TotalHours < _phoneNumberConfirmationCodeSendingSettings.LimitIntervalInHours &&
+                confirmation.CodeSentCount >= _phoneNumberConfirmationCodeSendingSettings.IntervalSendingLimit)
+            {
+                throw new BadRequestException(string.Format(UserResources.CouldNotSentConfirmationCodeInLongInterval,
+                    _phoneNumberConfirmationCodeSendingSettings.LimitIntervalInHours - (now - confirmation.CodeLastSentAt).TotalHours));
+            }
+
+            if ((now - confirmation.CodeLastSentAt).TotalSeconds <
+                _phoneNumberConfirmationCodeSendingSettings.ShortIntervalInSecondsForResending)
+            {
+                throw new BadRequestException(string.Format(UserResources.CouldNotSentConfirmationCodeInShortInterval,
+                    _phoneNumberConfirmationCodeSendingSettings.ShortIntervalInSecondsForResending -
+                    (now - confirmation.CodeLastSentAt).TotalSeconds));
+            }
         }
+
+        _codeConfirmationHelper.GenerateCode(confirmation, out var confirmationCode,
+            out var confirmationCodeGeneratedAt);
 
         if (confirmation is null)
         {
-            await _phoneNumberConfirmationRepository.CreateAsync(request.PhoneNumber, confirmationCode, confirmationCodeGeneratedAt);
+            await _phoneNumberConfirmationRepository.CreateAsync(request.PhoneNumber, confirmationCode,
+                confirmationCodeGeneratedAt, now);
         }
         else
         {
-            await _phoneNumberConfirmationRepository.UpdateAsync(request.PhoneNumber, confirmationCode, confirmationCodeGeneratedAt);
+            if ((now - confirmation.CodeLastSentAt).TotalHours <
+                _phoneNumberConfirmationCodeSendingSettings.LimitIntervalInHours)
+            {
+                await _phoneNumberConfirmationRepository.UpdateAsync(request.PhoneNumber, confirmationCode,
+                    confirmationCodeGeneratedAt, now);
+            }
+            else
+            {
+                await _phoneNumberConfirmationRepository.UpdateAsync(request.PhoneNumber, confirmationCode,
+                    confirmationCodeGeneratedAt, now, 1);
+            }
         }
         
         // TODO Sending
@@ -61,14 +88,6 @@ public class SendPhoneNumberConfirmationCodeCommandHandler : IRequestHandler<Sen
         }
         
         return Unit.Value;
-    }
-
-    private async Task CheckPhoneNumberIsNotTakenAsync(string phoneNumber)
-    {
-        if (await _userRepository.CheckIfPhoneNumberIsTaken(phoneNumber))
-        {
-            throw new BadRequestException(UserResources.PhoneNumberIsTaken);
-        }
     }
 
     private void CheckPhoneNumberIsValid(PhoneNumberConfirmationDto? confirmation)

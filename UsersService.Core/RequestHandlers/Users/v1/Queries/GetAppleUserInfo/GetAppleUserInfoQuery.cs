@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using UsersService.Core.Services.AppleAuthService;
+using UsersService.Core.Utils.AppleAuthService;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Queries.GetAppleUserInfo;
 

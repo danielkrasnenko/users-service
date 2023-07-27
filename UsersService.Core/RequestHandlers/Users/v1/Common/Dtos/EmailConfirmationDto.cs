@@ -12,7 +12,9 @@ public class EmailConfirmationDto : IMapFrom<EmailConfirmation>, IConfirmation
 
     public string Code { get; set; } = string.Empty;
 
-    public int CodeGenerationsCount { get; set; }
+    public int CodeSentCount { get; set; }
 
     public DateTime CodeGeneratedAt { get; set; }
+
+    public DateTime CodeLastSentAt { get; set; }
 }

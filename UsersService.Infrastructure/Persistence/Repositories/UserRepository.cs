@@ -98,10 +98,6 @@ public class UserRepository : RepositoryBase, IUserRepository
     {
         var user = GenerateUser(command, true, emailIsConfirmed);
 
-        await Context.PhoneNumberConfirmations
-            .Where(c => c.PhoneNumber == phoneNumberConfirmation.PhoneNumber.FormatPhoneNumberForDb())
-            .DeleteAsync();
-
         var result = password is null
             ? await _userManager.CreateAsync(user)
             : await _userManager.CreateAsync(user, password);
@@ -214,11 +210,6 @@ public class UserRepository : RepositoryBase, IUserRepository
 
     public async Task ChangeEmailAsync(Guid userId, string newEmail, EmailConfirmationDto emailConfirmation)
     {
-        await BeginTransactionAsync();
-
-        await Context.EmailConfirmations.Where(c => c.Email == emailConfirmation.Email)
-            .DeleteAsync();
-
         await Context.Users.Where(u => u.Id == userId)
             .UpdateAsync(u => new AppUser
             {
@@ -226,8 +217,6 @@ public class UserRepository : RepositoryBase, IUserRepository
                 EmailConfirmed = true,
                 NormalizedEmail = newEmail.NormalizeForDb()
             });
-
-        await CommitTransactionAsync();
     }
 
     public async Task ChangePhoneNumberAsync(Guid userId, PhoneNumberConfirmationDto phoneNumberConfirmation)

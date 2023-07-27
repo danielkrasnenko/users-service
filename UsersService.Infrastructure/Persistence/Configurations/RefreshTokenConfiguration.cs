@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SharedKernel.Utils.Constants;
 using UsersService.Domain.Entities;
 using UsersService.Domain.EntityConfigurationConstants;
+using UsersService.Infrastructure.Utils.Database;
 
 namespace UsersService.Infrastructure.Persistence.Configurations;
 
@@ -11,11 +12,7 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
     public void Configure(EntityTypeBuilder<RefreshToken> builder)
     {
         builder.Property(t => t.Id)
-            .UseIdentityAlwaysColumn();
-
-        builder.HasIndex(t => t.Value);
-
-        builder.HasIndex(t => t.DeviceId);
+            .HasValueGenerator<SequentialGuidGenerator>();
 
         builder.Property(t => t.Value)
             .HasMaxLength(RefreshTokenConfigurationConstants.ValueMaxLength);
@@ -31,5 +28,9 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
 
         builder.Property(t => t.LastModifiedAt)
             .HasDefaultValueSql(PostgresValues.Now);
+
+        builder.HasIndex(t => new { t.UserId, t.Value });
+
+        builder.HasIndex(t => new { t.UserId, t.DeviceId }).IsUnique();
     }
 }

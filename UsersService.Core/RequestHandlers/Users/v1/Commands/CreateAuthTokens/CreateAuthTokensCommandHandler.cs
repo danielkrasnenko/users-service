@@ -4,7 +4,7 @@ using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
-using UsersService.Core.Services.JwtAuthService;
+using UsersService.Core.Utils.JwtAuthService;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
 
@@ -71,8 +71,8 @@ public class CreateAuthTokensCommandHandler : IRequestHandler<CreateAuthTokensCo
             return await CreateRefreshTokenAsync(userId, command);
         }
 
-        var dto = _jwtAuthService.GenerateDataForRefreshTokenUpdate();
-        return (await _refreshTokenRepository.UpdateAsync(userId, command.DeviceId.Value, command, dto))!;
+        var refreshTokenData = _jwtAuthService.GenerateDataForRefreshTokenUpdate();
+        return (await _refreshTokenRepository.UpdateAsync(userId, command.DeviceId.Value, command, refreshTokenData))!;
     }
 
     private async Task<RefreshTokenResponse> CreateRefreshTokenAsync(Guid userId, CreateAuthTokensCommand command)

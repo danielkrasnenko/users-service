@@ -9,23 +9,24 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.ResetPasswordByPho
 public class ResetPasswordByPhoneNumberCommandHandler : IRequestHandler<ResetPasswordByPhoneNumberCommand>
 {
     private readonly IUserRepository _userRepository;
-    
-    private readonly IPasswordResetByPhoneNumberConfirmationRepository _passwordResetByPhoneNumberConfirmationRepository;
-    
+
+    private readonly IPhoneNumberConfirmationRepository _phoneNumberConfirmationRepository;
+
     private readonly IResetPasswordCommandHelper _resetPasswordCommandHelper;
 
-    public ResetPasswordByPhoneNumberCommandHandler(IUserRepository userRepository,
-        IPasswordResetByPhoneNumberConfirmationRepository passwordResetByPhoneNumberConfirmationRepository,
+    public ResetPasswordByPhoneNumberCommandHandler(
+        IUserRepository userRepository,
+        IPhoneNumberConfirmationRepository phoneNumberConfirmationRepository,
         IResetPasswordCommandHelper resetPasswordCommandHelper)
     {
         _userRepository = userRepository;
-        _passwordResetByPhoneNumberConfirmationRepository = passwordResetByPhoneNumberConfirmationRepository;
+        _phoneNumberConfirmationRepository = phoneNumberConfirmationRepository;
         _resetPasswordCommandHelper = resetPasswordCommandHelper;
     }
 
     public async Task<Unit> Handle(ResetPasswordByPhoneNumberCommand request, CancellationToken cancellationToken)
     {
-        var confirmation = await _passwordResetByPhoneNumberConfirmationRepository.GetByPhoneNumberAsync(request.PhoneNumber);
+        var confirmation = await _phoneNumberConfirmationRepository.GetAsync(request.PhoneNumber);
 
         if (!ResetPasswordCommandHelper.ValidateConfirmationCode(confirmation, request.ConfirmationCode,
                 out var errorMessage))
@@ -34,7 +35,7 @@ public class ResetPasswordByPhoneNumberCommandHandler : IRequestHandler<ResetPas
         }
 
         await CheckPhoneNumberIsConfirmedAsync(request.PhoneNumber);
-        
+
         var userId = await _userRepository.GetUserIdByConfirmedPhoneNumberAsync(request.PhoneNumber);
 
         await _resetPasswordCommandHelper.ResetPasswordAsync(userId, request.NewPassword);

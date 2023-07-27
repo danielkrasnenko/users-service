@@ -7,9 +7,9 @@ using SharedKernel.Utils.Extensions;
 using SharedKernel.Utils.Helpers;
 using UsersService.Core;
 using UsersService.Core.Helpers;
-using UsersService.Core.Services.HttpService;
+using UsersService.Core.Utils.HttpService;
 using UsersService.Infrastructure;
-using UsersService.Infrastructure.Services.HttpService;
+using UsersService.Infrastructure.Utils.HttpService;
 using UsersService.Web.Extensions;
 
 namespace UsersService.Web;
@@ -34,7 +34,7 @@ public static class Startup
             {
                 opt.JsonSerializerOptions.Converters.Add(new WhiteSpaceTrimStringConverter());
                 opt.JsonSerializerOptions.Converters.Add(new CustomDateTimeConverter());
-                opt.JsonSerializerOptions.Converters.Add(new IPAddressJsonConverter());
+                opt.JsonSerializerOptions.Converters.Add(new IpAddressJsonConverter());
             });
 
         services.AddApiVersioning(opt =>
@@ -54,7 +54,9 @@ public static class Startup
         });
 
         services.AddHttpClient<IHttpService, HttpService>();
-        
+
+        services.AddOptions();
+
         services.AddInfrastructure(configuration);
 
         services.AddCore(configuration);

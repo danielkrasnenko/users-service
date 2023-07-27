@@ -21,13 +21,9 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid, IdentityUs
 
     public DbSet<EmailConfirmation> EmailConfirmations { get; set; } = null!;
 
-    public DbSet<PasswordResetByEmailConfirmation> PasswordResetByEmailConfirmations { get; set; } = null!;
-
-    public DbSet<PasswordResetByPhoneNumberConfirmation> PasswordResetByPhoneNumberConfirmations { get; set; } = null!;
-
     public DbSet<AppUserBlock> UserBlocks { get; set; } = null!;
 
-    // public DbSet<AppUserReport> UserReports { get; set; } = null!;
+    public DbSet<AppUserReport> UserReports { get; set; } = null!;
 
     public Task LoadRelatedEntityAsync<TEntity, TRelatedEntity>(TEntity entity, Expression<Func<TEntity, TRelatedEntity?>> expression,
         CancellationToken cancellationToken) where TEntity : class where TRelatedEntity : class

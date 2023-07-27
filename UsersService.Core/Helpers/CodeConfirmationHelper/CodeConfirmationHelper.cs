@@ -1,17 +1,23 @@
-﻿using SharedKernel.Exceptions.Base;
+﻿using Microsoft.Extensions.Options;
+using SharedKernel.Services.AppClock;
+using UsersService.Core.AppSettings;
 using UsersService.Core.Resources.Users;
-using UsersService.Core.Services.CodeConfirmationService;
 using UsersService.Domain.Interfaces;
 
 namespace UsersService.Core.Helpers.CodeConfirmationHelper;
 
 public class CodeConfirmationHelper : ICodeConfirmationHelper
 {
-    private readonly ICodeConfirmationService _codeConfirmationService;
+    private readonly Random _random = new();
 
-    public CodeConfirmationHelper(ICodeConfirmationService codeConfirmationService)
+    private readonly IAppClock _appClock;
+
+    private readonly CodeConfirmationSettings _codeConfirmationSettings;
+
+    public CodeConfirmationHelper(IAppClock appClock, IOptions<CodeConfirmationSettings> codeConfirmationSettings)
     {
-        _codeConfirmationService = codeConfirmationService;
+        _appClock = appClock;
+        _codeConfirmationSettings = codeConfirmationSettings.Value;
     }
 
     public bool ValidateCodeConfirmation(IConfirmation? confirmation, string enteredCode, out string errorMessage)
@@ -22,7 +28,7 @@ public class CodeConfirmationHelper : ICodeConfirmationHelper
             return false;
         }
 
-        if (_codeConfirmationService.IsExpired(confirmation.CodeGeneratedAt))
+        if (IsExpired(confirmation.CodeLastSentAt))
         {
             errorMessage = UserResources.ConfirmationCodeHasExpired;
             return false;
@@ -37,28 +43,23 @@ public class CodeConfirmationHelper : ICodeConfirmationHelper
         errorMessage = string.Empty;
         return true;
     }
-    
-    public bool GenerateCode(IConfirmation? confirmation, out string confirmationCode,
-        out DateTime confirmationCodeGeneratedAt, out string errorMessage)
-    {
-        var (result, timeTillNextGeneration) = _codeConfirmationService.TryGenerate(confirmation?.CodeGeneratedAt,
-            confirmation?.CodeGenerationsCount ?? 0, out confirmationCode, out confirmationCodeGeneratedAt);
 
-        switch (result)
+    public void GenerateCode(IConfirmation? confirmation, out string confirmationCode, out DateTime confirmationCodeGeneratedAt)
+    {
+        if (confirmation is not null && (_appClock.CurrentTimestamp - confirmation.CodeGeneratedAt).TotalSeconds <
+            _codeConfirmationSettings.CodeLifeTimeInSeconds)
         {
-            case CodeGenerationResult.Ok:
-                errorMessage = string.Empty;
-                return true;
-            case CodeGenerationResult.ShortIntervalExceeded:
-                errorMessage = string.Format(UserResources.CouldNotGenerateConfirmationCodeInShortInterval,
-                    timeTillNextGeneration);
-                return false;
-            case CodeGenerationResult.LongIntervalExceeded:
-                errorMessage = string.Format(UserResources.CouldNotGenerateConfirmationCodeInLongInterval,
-                    timeTillNextGeneration);
-                return false;
-            default:
-                throw new BaseException();
+            confirmationCode = confirmation.Code;
+            confirmationCodeGeneratedAt = confirmation.CodeGeneratedAt;
+            return;
         }
+
+        confirmationCode = _random.Next(0, 1000000).ToString("D6");
+        confirmationCodeGeneratedAt = _appClock.CurrentTimestamp;
+    }
+
+    private bool IsExpired(DateTime generatedAt)
+    {
+        return (_appClock.CurrentTimestamp - generatedAt).Seconds > _codeConfirmationSettings.CodeLifeTimeInSeconds;
     }
 }

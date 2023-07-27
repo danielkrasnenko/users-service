@@ -105,29 +105,29 @@ namespace UsersService.Core.Resources.Users {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Limit has been exceeded. Next confirmation code can be generated in {0} hour(s).
-        /// </summary>
-        public static string CouldNotGenerateConfirmationCodeInLongInterval {
-            get {
-                return ResourceManager.GetString("CouldNotGenerateConfirmationCodeInLongInterval", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Next confirmation code can be generated in {0} second(s).
-        /// </summary>
-        public static string CouldNotGenerateConfirmationCodeInShortInterval {
-            get {
-                return ResourceManager.GetString("CouldNotGenerateConfirmationCodeInShortInterval", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Could not register you.
         /// </summary>
         public static string CouldNotRegister {
             get {
                 return ResourceManager.GetString("CouldNotRegister", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sending limit has been exceeded. Next confirmation code can be sent in {0} hour(s).
+        /// </summary>
+        public static string CouldNotSentConfirmationCodeInLongInterval {
+            get {
+                return ResourceManager.GetString("CouldNotSentConfirmationCodeInLongInterval", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next confirmation code can be sent in {0} second(s).
+        /// </summary>
+        public static string CouldNotSentConfirmationCodeInShortInterval {
+            get {
+                return ResourceManager.GetString("CouldNotSentConfirmationCodeInShortInterval", resourceCulture);
             }
         }
         

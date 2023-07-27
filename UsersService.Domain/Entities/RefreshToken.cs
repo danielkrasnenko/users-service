@@ -7,8 +7,8 @@ namespace UsersService.Domain.Entities;
 /// </summary>
 public class RefreshToken
 {
-    public long Id { get; set; }
-    
+    public Guid Id { get; set; }
+
     public string Value { get; set; } = null!;
 
     public Guid DeviceId { get; set; }
@@ -25,6 +25,6 @@ public class RefreshToken
     
     public DateTime LastModifiedAt { get; set; }
 
-    public Guid OwnerId { get; set; }
-    public AppUser Owner { get; set; } = null!;
+    public Guid UserId { get; set; }
+    public AppUser User { get; set; } = null!;
 }

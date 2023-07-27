@@ -5,6 +5,7 @@ using MediatR.Extensions.FluentValidation.AspNetCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SharedKernel.Mappings;
+using UsersService.Core.AppSettings;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Helpers.ResetPasswordCommandHelper;
 using UsersService.Core.Helpers.UserHelper;
@@ -20,6 +21,8 @@ public static class DependencyInjection
 
     public static void AddCore(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddAppSettings(configuration);
+
         services.AddSingleton(GenerateMapper());
 
         services.AddMediatR(CurrentAssembly);
@@ -44,5 +47,18 @@ public static class DependencyInjection
         services.AddScoped<ICodeConfirmationHelper, CodeConfirmationHelper>();
 
         services.AddScoped<IResetPasswordCommandHelper, ResetPasswordCommandHelper>();
+    }
+
+    private static void AddAppSettings(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<CodeConfirmationSettings>(
+            configuration.GetSection(CodeConfirmationSettings.CodeConfirmation));
+
+        services.Configure<EmailConfirmationCodeSendingSettings>(
+            configuration.GetSection(EmailConfirmationCodeSendingSettings.EmailConfirmationCodeSending));
+
+        services.Configure<PhoneNumberConfirmationCodeSendingSettings>(configuration.GetSection(
+            PhoneNumberConfirmationCodeSendingSettings
+                .PhoneNumberConfirmationCodeSending));
     }
 }

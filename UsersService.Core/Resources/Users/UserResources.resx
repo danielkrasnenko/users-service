@@ -45,11 +45,11 @@
     <data name="ConfirmationCodeHasExpired" xml:space="preserve">
         <value>Confirmation code has expired</value>
     </data>
-    <data name="CouldNotGenerateConfirmationCodeInShortInterval" xml:space="preserve">
-        <value>Next confirmation code can be generated in {0} second(s)</value>
+    <data name="CouldNotSentConfirmationCodeInShortInterval" xml:space="preserve">
+        <value>Next confirmation code can be sent in {0} second(s)</value>
     </data>
-    <data name="CouldNotGenerateConfirmationCodeInLongInterval" xml:space="preserve">
-        <value>Limit has been exceeded. Next confirmation code can be generated in {0} hour(s)</value>
+    <data name="CouldNotSentConfirmationCodeInLongInterval" xml:space="preserve">
+        <value>Sending limit has been exceeded. Next confirmation code can be sent in {0} hour(s)</value>
     </data>
     <data name="PasswordIsInvalid" xml:space="preserve">
         <value>The given password is not valid</value>

@@ -7,15 +7,16 @@ namespace UsersService.Core.Repositories;
 
 public interface IRefreshTokenRepository : IRepository
 {
-    Task<RefreshTokenResponse?> GetAsync(Guid ownerId, Guid deviceId);
+    Task<RefreshTokenResponse?> GetAsync(Guid userId, Guid deviceId);
 
-    Task<RefreshTokenResponse?> GetAsync(Guid ownerId, string value);
+    Task<RefreshTokenResponse?> GetAsync(Guid userId, string value);
 
-    Task<RefreshTokenWithOwnerResponse?> GetWithOwnerAsync(string value, Guid ownerId);
+    Task<RefreshTokenWithUserResponse?> GetWithOwnerAsync(string value, Guid userId);
 
-    Task<bool> ExistsAsync(Guid ownerId, Guid deviceId);
+    Task<bool> ExistsAsync(Guid userId, Guid deviceId);
 
     Task<RefreshTokenResponse> SaveAsync(RefreshToken refreshToken);
 
-    Task<RefreshTokenResponse> UpdateAsync(Guid ownerId, Guid deviceId, CreateAuthTokensCommand command, UpdateRefreshTokenDto updateRefreshTokenDto);
+    Task<RefreshTokenResponse> UpdateAsync(Guid userId, Guid deviceId, CreateAuthTokensCommand command,
+        UpdateRefreshTokenDto updateRefreshTokenDto);
 }

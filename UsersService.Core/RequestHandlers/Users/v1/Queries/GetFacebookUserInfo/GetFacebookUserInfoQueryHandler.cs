@@ -1,6 +1,6 @@
 ﻿using MediatR;
-using UsersService.Core.Services.ExternalAuthServicesManager;
-using UsersService.Core.Services.FacebookAuthService;
+using UsersService.Core.Utils.ExternalAuthServicesManager;
+using UsersService.Core.Utils.FacebookAuthService;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Queries.GetFacebookUserInfo;
 

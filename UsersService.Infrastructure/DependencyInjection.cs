@@ -13,7 +13,7 @@ using UsersService.Domain.Entities;
 using UsersService.Domain.Enums;
 using UsersService.Infrastructure.AppSettings;
 using UsersService.Infrastructure.Persistence;
-using UsersService.Infrastructure.Services;
+using UsersService.Infrastructure.Utils;
 
 namespace UsersService.Infrastructure;
 
@@ -48,14 +48,9 @@ public static class DependencyInjection
 
     private static void AddAppSettings(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions();
-
         services.Configure<JwtAuthSettings>(configuration.GetSection(JwtAuthSettings.JwtAuth));
 
         services.Configure<RabbitMqSettings>(configuration.GetSection(RabbitMqSettings.RabbitMq));
-
-        services.Configure<CodeConfirmationSettings>(
-            configuration.GetSection(CodeConfirmationSettings.CodeConfirmation));
 
         services.Configure<GoogleSettings>(configuration.GetSection(GoogleSettings.Google));
 

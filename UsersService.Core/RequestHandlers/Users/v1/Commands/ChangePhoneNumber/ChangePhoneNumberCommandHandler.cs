@@ -5,24 +5,26 @@ using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.Repositories;
 using UsersService.Core.Resources.Users;
-using UsersService.Core.Services.CodeConfirmationService;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.ChangePhoneNumber;
 
 public class ChangePhoneNumberCommandHandler : IRequestHandler<ChangePhoneNumberCommand>
 {
     private readonly IUserRepository _userRepository;
-    
+
     private readonly IPhoneNumberConfirmationRepository _phoneNumberConfirmationRepository;
 
     private readonly IUserAccessor _userAccessor;
-    
+
     private readonly IUserHelper _userHelper;
 
     private readonly ICodeConfirmationHelper _codeConfirmationHelper;
-    
-    public ChangePhoneNumberCommandHandler(IUserRepository userRepository, ICodeConfirmationService codeConfirmationService,
-        IPhoneNumberConfirmationRepository phoneNumberConfirmationRepository, IUserAccessor userAccessor, IUserHelper userHelper, ICodeConfirmationHelper codeConfirmationHelper)
+
+    public ChangePhoneNumberCommandHandler(
+        IUserRepository userRepository,
+        IPhoneNumberConfirmationRepository phoneNumberConfirmationRepository,
+        IUserAccessor userAccessor, IUserHelper userHelper,
+        ICodeConfirmationHelper codeConfirmationHelper)
     {
         _userRepository = userRepository;
         _phoneNumberConfirmationRepository = phoneNumberConfirmationRepository;
@@ -45,16 +47,14 @@ public class ChangePhoneNumberCommandHandler : IRequestHandler<ChangePhoneNumber
         await CheckPhoneNumberIsNotTakenAsync(request.NewPhoneNumber);
 
         await _userRepository.ChangePhoneNumberAsync(_userAccessor.UserId, confirmation!);
-        
+
         return Unit.Value;
     }
-    
+
     private async Task CheckPhoneNumberIsNotTakenAsync(string phoneNumber)
     {
         if (await _userRepository.CheckIfPhoneNumberIsTaken(phoneNumber))
         {
-            await _phoneNumberConfirmationRepository.DeleteAsync(phoneNumber);
-            
             throw new BadRequestException(UserResources.PhoneNumberIsTaken);
         }
     }

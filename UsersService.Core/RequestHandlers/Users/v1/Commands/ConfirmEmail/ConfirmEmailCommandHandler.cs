@@ -11,11 +11,11 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.ConfirmEmail;
 public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
 {
     private readonly IUserRepository _userRepository;
-    
+
     private readonly IEmailConfirmationRepository _emailConfirmationRepository;
-    
+
     private readonly IUserAccessor _userAccessor;
-    
+
     private readonly IUserHelper _userHelper;
 
     private readonly ICodeConfirmationHelper _codeConfirmationHelper;
@@ -59,8 +59,6 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
     {
         if (await _userRepository.CheckIfEmailIsTakenAsync(email))
         {
-            await _emailConfirmationRepository.DeleteAsync(email);
-            
             throw new BadRequestException(UserResources.EmailIsTaken);
         }
     }

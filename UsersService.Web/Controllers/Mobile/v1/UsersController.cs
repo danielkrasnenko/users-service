@@ -17,8 +17,6 @@ using UsersService.Core.RequestHandlers.Users.v1.Commands.ReportUser;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.ResetPasswordByEmail;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.ResetPasswordByPhoneNumber;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.SendEmailConfirmationCode;
-using UsersService.Core.RequestHandlers.Users.v1.Commands.SendPasswordResetCodeToEmail;
-using UsersService.Core.RequestHandlers.Users.v1.Commands.SendPasswordResetCodeToPhoneNumber;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.SendPhoneNumberConfirmationCode;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.UnblockUser;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.UnlinkExternalAuthService;
@@ -35,9 +33,9 @@ using UsersService.Core.RequestHandlers.Users.v1.Queries.GetExternalAuthServiceU
 using UsersService.Core.RequestHandlers.Users.v1.Queries.GetFacebookUserInfo;
 using UsersService.Core.RequestHandlers.Users.v1.Queries.GetGoogleUserInfo;
 using UsersService.Core.RequestHandlers.Users.v1.Queries.GetUser;
-using UsersService.Core.Services.AppleAuthService;
-using UsersService.Core.Services.FacebookAuthService;
-using UsersService.Core.Services.GoogleAuthService;
+using UsersService.Core.Utils.AppleAuthService;
+using UsersService.Core.Utils.FacebookAuthService;
+using UsersService.Core.Utils.GoogleAuthService;
 
 namespace UsersService.Web.Controllers.Mobile.v1;
 
@@ -155,14 +153,13 @@ public class UsersController : ApiController
     /// </summary>
     /// <param name="userForReportingId">User ID to report</param>
     /// <param name="command">Reason of the report</param>
-    [Obsolete("Will be transferred to Reporting Service")]
     [HttpPost("{userForReportingId:guid}/report")]
     public Task ReportUser([FromRoute] Guid userForReportingId, [FromBody] ReportUserCommand command)
     {
         command.UserForReportingId = userForReportingId;
         return Sender.Send(command);
     }
-    
+
     /// <summary>
     /// Add an inviter
     /// </summary>
@@ -239,7 +236,7 @@ public class UsersController : ApiController
     /// <param name="command">Confirmation code</param>
     [HttpPatch("auth/confirm-email")]
     public Task ConfirmEmail([FromBody] ConfirmEmailCommand command) => Sender.Send(command);
-    
+
     /// <summary>
     /// Change email
     /// </summary>
@@ -260,23 +257,7 @@ public class UsersController : ApiController
     /// <param name="command">Data for changing password</param>
     [HttpPatch("auth/password")]
     public Task ChangePassword([FromBody] ChangePasswordCommand command) => Sender.Send(command);
-    
-    /// <summary>
-    /// Send code to email for resetting the password
-    /// </summary>
-    /// <param name="command">Email to send code to</param>
-    [HttpPost("auth/password-reset-code/email/send")]
-    [AllowAnonymous]
-    public Task SendPasswordResetCodeToEmail([FromBody] SendPasswordResetCodeToEmailCommand command) => Sender.Send(command);
-    
-    /// <summary>
-    /// Send code to phone number for resetting the password
-    /// </summary>
-    /// <param name="command">Phone Number to send code to</param>
-    [HttpPost("auth/password-reset-code/phone-number/send")]
-    [AllowAnonymous]
-    public Task SendPasswordResetCodeToPhoneNumber([FromBody] SendPasswordResetCodeToPhoneNumberCommand command) => Sender.Send(command);
-    
+
     /// <summary>
     /// Reset the password by email
     /// </summary>

@@ -6,7 +6,7 @@ using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.Resources.Users;
-using UsersService.Core.Services.JwtAuthService;
+using UsersService.Core.Utils.JwtAuthService;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.RefreshAccessToken;
 
@@ -31,7 +31,7 @@ public class RefreshAccessTokenCommandHandler : IRequestHandler<RefreshAccessTok
     public async Task<RefreshAccessTokenResponse> Handle(RefreshAccessTokenCommand request, CancellationToken cancellationToken)
     {
         var userId = ExtractUserIdFromAccessToken(request.AccessToken);
-        
+
         var refreshToken = await _refreshTokenRepository.GetWithOwnerAsync(request.RefreshTokenValue, userId);
 
         if (refreshToken is null || refreshToken.ExpirationDate < _appClock.CurrentTimestamp)
@@ -39,7 +39,7 @@ public class RefreshAccessTokenCommandHandler : IRequestHandler<RefreshAccessTok
             throw new BadRequestException(UserResources.RefreshTokenWasNotFoundOrExpired);
         }
 
-        var (accessToken, accessTokenExpirationDate) = TryCreateAccessTokenAsync(refreshToken.Owner);
+        var (accessToken, accessTokenExpirationDate) = TryCreateAccessTokenAsync(refreshToken.User);
 
         return new RefreshAccessTokenResponse
         {

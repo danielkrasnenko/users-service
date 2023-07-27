@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SharedKernel.EntityConfigurationConstants;
 using SharedKernel.Utils.Constants;
+using SharedKernel.Utils.Extensions;
 using UsersService.Domain.Entities;
+using UsersService.Infrastructure.Utils.Database;
 
 namespace UsersService.Infrastructure.Persistence.Configurations;
 
@@ -12,9 +14,8 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
     {
         builder.ToTable("asp_net_users");
 
-        builder.HasIndex(u => u.PhoneNumber).IsUnique();
-
-        builder.HasIndex(u => u.NormalizedUserName).IsUnique(false);
+        builder.Property(u => u.Id)
+            .HasValueGenerator<SequentialGuidGenerator>();
 
         builder.Property(u => u.Name)
             .HasMaxLength(CommonConfigurationConstants.NameMaxLength);
@@ -48,16 +49,24 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
             .WithOne(b => b.BlockedUser)
             .HasForeignKey(b => b.BlockedUserId);
 
-        // builder.HasMany(u => u.InitiatedUserReports)
-        //     .WithOne(b => b.Initiator)
-        //     .HasForeignKey(b => b.InitiatorId);
-        //
-        // builder.HasMany(u => u.ReceivedUserReports)
-        //     .WithOne(b => b.ReportedUser)
-        //     .HasForeignKey(b => b.ReportedUserId);
+        builder.HasMany(u => u.InitiatedUserReports)
+            .WithOne(b => b.Initiator)
+            .HasForeignKey(b => b.InitiatorId);
+
+        builder.HasMany(u => u.ReceivedUserReports)
+            .WithOne(b => b.ReportedUser)
+            .HasForeignKey(b => b.ReportedUserId);
 
         builder.HasMany(u => u.Logins)
             .WithOne(l => l.User)
             .HasForeignKey(l => l.UserId);
+
+        builder.HasIndex(u => u.PhoneNumber).IsUnique();
+
+        builder.HasIndex(u => u.NormalizedEmail)
+            .IsUnique()
+            .HasFilter($"{nameof(AppUser.EmailConfirmed).ToSnakeCase()}");
+
+        builder.HasIndex(u => u.NormalizedUserName).IsUnique(false);
     }
 }

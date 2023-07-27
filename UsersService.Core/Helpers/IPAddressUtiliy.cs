@@ -5,9 +5,8 @@ using System.Text.Json;
 
 namespace UsersService.Core.Helpers;
 
-
-[TypeConverter(typeof(IPAddressTypeConverter))]
-public class JsonIPAddressInput : IPAddress
+[TypeConverter(typeof(IpAddressTypeConverter))]
+public class JsonIpAddressInput : IPAddress
 {
     private static IPAddress ParseOrThrow(string address)
     {
@@ -19,57 +18,57 @@ public class JsonIPAddressInput : IPAddress
         return ipAddress;
     }
 
-    public JsonIPAddressInput(string address) : base(ParseOrThrow(address).GetAddressBytes())
+    public JsonIpAddressInput(string address) : base(ParseOrThrow(address).GetAddressBytes())
     {
     }
 
-    public JsonIPAddressInput(byte[] address) : base(address)
+    public JsonIpAddressInput(byte[] address) : base(address)
     {
     }
 
-    public JsonIPAddressInput(long newAddress) : base(newAddress)
+    public JsonIpAddressInput(long newAddress) : base(newAddress)
     {
     }
 
-    public JsonIPAddressInput(ReadOnlySpan<byte> address) : base(address)
+    public JsonIpAddressInput(ReadOnlySpan<byte> address) : base(address)
     {
     }
 
-    public JsonIPAddressInput(byte[] address, long scopeId) : base(address, scopeId)
+    public JsonIpAddressInput(byte[] address, long scopeId) : base(address, scopeId)
     {
     }
 
-    public JsonIPAddressInput(ReadOnlySpan<byte> address, long scopeId) : base(address, scopeId)
+    public JsonIpAddressInput(ReadOnlySpan<byte> address, long scopeId) : base(address, scopeId)
     {
     }
 }
 
-public class IPAddressTypeConverter : TypeConverter
+public class IpAddressTypeConverter : TypeConverter
 {
-    public override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)
+    public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType)
     {
         return sourceType == typeof(string) || base.CanConvertFrom(context, sourceType);
     }
 
-    public override object? ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+    public override object? ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object value)
     {
         var casted = value as string;
-        return casted != null ? new JsonIPAddressInput(casted) : base.ConvertFrom(context, culture, value);
+        return casted != null ? new JsonIpAddressInput(casted) : base.ConvertFrom(context, culture, value);
     }
-    public override object? ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+
+    public override object? ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
-        var casted = value as IPAddress;
-        return destinationType == typeof(string) && casted != null
-            ? String.Join("", casted.ToString())
+        return destinationType == typeof(string) && value is IPAddress casted
+            ? string.Join("", casted.ToString())
             : base.ConvertTo(context, culture, value, destinationType);
     }
 }
 
-public class IPAddressJsonConverter : System.Text.Json.Serialization.JsonConverter<IPAddress>
+public class IpAddressJsonConverter : System.Text.Json.Serialization.JsonConverter<IPAddress>
 {
     public override bool CanConvert(Type typeToConvert)
     {
-        return typeof(JsonIPAddressInput) == typeToConvert
+        return typeof(JsonIpAddressInput) == typeToConvert
             || typeof(IPAddress) == typeToConvert
             || base.CanConvert(typeToConvert);
     }
@@ -83,7 +82,7 @@ public class IPAddressJsonConverter : System.Text.Json.Serialization.JsonConvert
         }
         try
         {
-            return new JsonIPAddressInput(stringValue);
+            return new JsonIpAddressInput(stringValue);
         }
         catch
         {

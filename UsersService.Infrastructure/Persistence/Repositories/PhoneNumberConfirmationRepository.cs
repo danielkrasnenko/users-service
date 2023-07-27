@@ -26,13 +26,15 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
             .SingleOrDefaultAsync();
     }
 
-    public async Task<PhoneNumberConfirmationDto> CreateAsync(string phoneNumber, string code, DateTime codeGeneratedAt)
+    public async Task<PhoneNumberConfirmationDto> CreateAsync(string phoneNumber, string code, DateTime codeGeneratedAt,
+        DateTime codeLastSentAt)
     {
         var confirmation = new PhoneNumberConfirmation
         {
             PhoneNumber = phoneNumber.FormatPhoneNumberForDb(),
             Code = code,
-            CodeGeneratedAt = codeGeneratedAt
+            CodeGeneratedAt = codeGeneratedAt,
+            CodeLastSentAt = codeLastSentAt
         };
 
         Context.PhoneNumberConfirmations.Add(confirmation);
@@ -42,7 +44,7 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
         return _mapper.Map<PhoneNumberConfirmationDto>(confirmation);
     }
 
-    public async Task<bool> UpdateAsync(string phoneNumber, string code, DateTime codeGeneratedAt)
+    public async Task<bool> UpdateAsync(string phoneNumber, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt)
     {
         return await Context.PhoneNumberConfirmations
             .Where(c => c.PhoneNumber == phoneNumber.FormatPhoneNumberForDb())
@@ -50,7 +52,21 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
             {
                 Code = code,
                 CodeGeneratedAt = codeGeneratedAt,
-                CodeGenerationsCount = c.CodeGenerationsCount + 1
+                CodeLastSentAt = codeLastSentAt,
+                CodeSentCount = c.CodeSentCount + 1
+            }) > 0;
+    }
+
+    public async Task<bool> UpdateAsync(string phoneNumber, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt, int codeSentCount)
+    {
+        return await Context.PhoneNumberConfirmations
+            .Where(c => c.PhoneNumber == phoneNumber.FormatPhoneNumberForDb())
+            .UpdateAsync(c => new PhoneNumberConfirmation
+            {
+                Code = code,
+                CodeGeneratedAt = codeGeneratedAt,
+                CodeLastSentAt = codeLastSentAt,
+                CodeSentCount = codeSentCount
             }) > 0;
     }
 

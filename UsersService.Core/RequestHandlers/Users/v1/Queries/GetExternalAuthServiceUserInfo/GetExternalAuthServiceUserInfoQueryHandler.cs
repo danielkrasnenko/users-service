@@ -1,6 +1,6 @@
 using AutoMapper;
 using MediatR;
-using UsersService.Core.Services.ExternalAuthServicesManager;
+using UsersService.Core.Utils.ExternalAuthServicesManager;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Queries.GetExternalAuthServiceUserInfo;
 

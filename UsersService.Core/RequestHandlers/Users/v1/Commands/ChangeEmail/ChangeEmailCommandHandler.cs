@@ -13,9 +13,9 @@ public class ChangeEmailCommandHandler : IRequestHandler<ChangeEmailCommand>
     private readonly IUserRepository _userRepository;
 
     private readonly IEmailConfirmationRepository _emailConfirmationRepository;
-    
+
     private readonly IUserAccessor _userAccessor;
-    
+
     private readonly IUserHelper _userHelper;
 
     private readonly ICodeConfirmationHelper _codeConfirmationHelper;
@@ -34,7 +34,7 @@ public class ChangeEmailCommandHandler : IRequestHandler<ChangeEmailCommand>
     public async Task<Unit> Handle(ChangeEmailCommand request, CancellationToken cancellationToken)
     {
         await _userHelper.CheckUserStatusAsync();
-        
+
         var confirmation = await _emailConfirmationRepository.GetAsync(request.NewEmail);
 
         if (!_codeConfirmationHelper.ValidateCodeConfirmation(confirmation, request.ConfirmationCode,
@@ -46,16 +46,14 @@ public class ChangeEmailCommandHandler : IRequestHandler<ChangeEmailCommand>
         await CheckEmailIsNotTakenAsync(request.NewEmail);
 
         await _userRepository.ChangeEmailAsync(_userAccessor.UserId, request.NewEmail, confirmation!);
-        
+
         return Unit.Value;
     }
-    
+
     private async Task CheckEmailIsNotTakenAsync(string email)
     {
         if (await _userRepository.CheckIfEmailIsTakenAsync(email))
         {
-            await _emailConfirmationRepository.DeleteAsync(email);
-            
             throw new BadRequestException(UserResources.EmailIsTaken);
         }
     }

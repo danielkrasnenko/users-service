@@ -8,7 +8,7 @@ using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Core.Resources.Users;
-using UsersService.Core.Services.ExternalAuthServicesManager;
+using UsersService.Core.Utils.ExternalAuthServicesManager;
 using UsersService.Domain.Enums;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser;
@@ -54,6 +54,8 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
             throw new BadRequestException(errorMessage);
         }
 
+        await CheckPhoneNumberIsNotTakenAsync(request.PhoneNumber);
+
         await CheckEmailIsNotTakenAsync(request.Email);
 
         await PrepareCommandAsync(request);
@@ -92,6 +94,14 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
             IpAddress = request.IpAddress,
             ExternalAuthServiceError = _error
         }, cancellationToken);
+    }
+
+    private async Task CheckPhoneNumberIsNotTakenAsync(string phoneNumber)
+    {
+        if (await _userRepository.CheckIfPhoneNumberIsTaken(phoneNumber))
+        {
+            throw new BadRequestException(UserResources.PhoneNumberIsTaken);
+        }
     }
 
     private async Task CheckEmailIsNotTakenAsync(string email)
@@ -150,7 +160,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
             return null;
         }
     }
-    
+
     private async Task<bool> CheckExternalLoginIsNotUsedAsync(ExternalAuthService externalAuthService, string providerKey)
     {
         var userId = await _userRepository.GetUserIdByLoginAsync(externalAuthService, providerKey);

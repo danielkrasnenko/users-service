@@ -1,6 +1,6 @@
 ﻿using MediatR;
-using UsersService.Core.Services.AppleAuthService;
-using UsersService.Core.Services.ExternalAuthServicesManager;
+using UsersService.Core.Utils.AppleAuthService;
+using UsersService.Core.Utils.ExternalAuthServicesManager;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Queries.GetAppleUserInfo;
 
