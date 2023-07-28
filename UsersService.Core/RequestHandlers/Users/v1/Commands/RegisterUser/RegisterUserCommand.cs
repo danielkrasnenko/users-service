@@ -33,7 +33,7 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     /// Has to be confirmed upon registration.
     /// Has to be unique.
     /// </remarks>
-    /// <example>+194885735573</example>
+    /// <example>+14156665555</example>
     public string PhoneNumber { get; set; } = string.Empty;
 
     /// <summary>
