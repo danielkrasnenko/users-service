@@ -23,12 +23,6 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
         builder.Property(t => t.LocationName)
             .HasMaxLength(RefreshTokenConfigurationConstants.LocationNameMaxLength);
 
-        builder.Property(t => t.CreatedAt)
-            .HasDefaultValueSql(PostgresValues.Now);
-
-        builder.Property(t => t.LastModifiedAt)
-            .HasDefaultValueSql(PostgresValues.Now);
-
         builder.HasIndex(t => new { t.UserId, t.Value });
 
         builder.HasIndex(t => new { t.UserId, t.DeviceId }).IsUnique();

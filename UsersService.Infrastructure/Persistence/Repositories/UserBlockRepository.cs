@@ -16,9 +16,14 @@ public class UserBlockRepository : RepositoryBase, IUserBlockRepository
         return Context.UserBlocks.AnyAsync(b => b.InitiatorId == initiatorId && b.BlockedUserId == blockedUserId);
     }
 
-    public async Task CreateAsync(Guid initiatorId, Guid blockedUserId)
+    public async Task CreateAsync(Guid initiatorId, Guid blockedUserId, DateTime blockedAt)
     {
-        var block = new AppUserBlock { InitiatorId = initiatorId, BlockedUserId = blockedUserId };
+        var block = new AppUserBlock
+        {
+            BlockedAt = blockedAt,
+            InitiatorId = initiatorId,
+            BlockedUserId = blockedUserId
+        };
 
         Context.UserBlocks.Add(block);
 

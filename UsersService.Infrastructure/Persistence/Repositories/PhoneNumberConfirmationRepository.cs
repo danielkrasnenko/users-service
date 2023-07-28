@@ -27,14 +27,15 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
     }
 
     public async Task<PhoneNumberConfirmationDto> CreateAsync(string phoneNumber, string code, DateTime codeGeneratedAt,
-        DateTime codeLastSentAt)
+        DateTime createdAt, DateTime codeLastSentAt)
     {
         var confirmation = new PhoneNumberConfirmation
         {
             PhoneNumber = phoneNumber.FormatPhoneNumberForDb(),
             Code = code,
             CodeGeneratedAt = codeGeneratedAt,
-            CodeLastSentAt = codeLastSentAt
+            CodeLastSentAt = codeLastSentAt,
+            CreatedAt = createdAt
         };
 
         Context.PhoneNumberConfirmations.Add(confirmation);
@@ -57,7 +58,8 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
             }) > 0;
     }
 
-    public async Task<bool> UpdateAsync(string phoneNumber, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt, int codeSentCount)
+    public async Task<bool> UpdateAsync(string phoneNumber, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt,
+        int codeSentCount)
     {
         return await Context.PhoneNumberConfirmations
             .Where(c => c.PhoneNumber == phoneNumber.FormatPhoneNumberForDb())

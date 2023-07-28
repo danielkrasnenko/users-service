@@ -15,6 +15,6 @@ public class GetFacebookUserInfoQueryHandler : IRequestHandler<GetFacebookUserIn
 
     public Task<IFacebookUserInfo> Handle(GetFacebookUserInfoQuery request, CancellationToken cancellationToken)
     {
-        return _externalAuthServicesManager.GetFacebookUserInfoAsync(request.AuthenticationCode);
+        return _externalAuthServicesManager.GetFacebookUserInfoAsync(request.AuthorizationCode);
     }
 }

@@ -64,7 +64,7 @@ public class SendEmailConfirmationCodeCommandHandler : IRequestHandler<SendEmail
         if (confirmation is null)
         {
             await _emailConfirmationRepository.CreateAsync(request.Email, confirmationCode, confirmationCodeGeneratedAt,
-                now);
+                now, now);
         }
         else
         {

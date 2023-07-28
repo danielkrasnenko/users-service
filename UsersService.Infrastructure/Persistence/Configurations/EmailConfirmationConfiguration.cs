@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SharedKernel.EntityConfigurationConstants;
-using SharedKernel.Utils.Constants;
 using UsersService.Domain.Entities;
 using UsersService.Domain.EntityConfigurationConstants;
 
@@ -19,8 +18,5 @@ public class EmailConfirmationConfiguration : IEntityTypeConfiguration<EmailConf
 
         builder.Property(c => c.Email)
             .HasMaxLength(CommonConfigurationConstants.EmailMaxLength);
-        
-        builder.Property(c => c.CreatedAt)
-            .HasDefaultValueSql(PostgresValues.Now);
     }
 }

@@ -1,4 +1,5 @@
 using MediatR;
+using SharedKernel.Services.AppClock;
 using SharedKernel.Types;
 using SharedKernel.Utils.Extensions;
 using UsersService.Core.Exceptions.Web;
@@ -27,6 +28,8 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
     private readonly IExternalAuthServicesManager _externalAuthServicesManager;
 
+    private readonly IAppClock _appClock;
+
     private string? _error;
 
     public RegisterUserCommandHandler(
@@ -35,7 +38,8 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         IPhoneNumberConfirmationRepository phoneNumberConfirmationRepository,
         ICodeConfirmationHelper codeConfirmationHelper,
         IMediator mediator,
-        IExternalAuthServicesManager externalAuthServicesManager)
+        IExternalAuthServicesManager externalAuthServicesManager,
+        IAppClock appClock)
     {
         _repository = repository;
         _userRepository = userRepository;
@@ -43,6 +47,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         _codeConfirmationHelper = codeConfirmationHelper;
         _mediator = mediator;
         _externalAuthServicesManager = externalAuthServicesManager;
+        _appClock = appClock;
     }
 
     public async Task<AuthenticationDataResponse> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
@@ -61,6 +66,10 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         await PrepareCommandAsync(request);
 
         Guid? userId;
+
+        var now = _appClock.CurrentTimestamp;
+        request.RegisteredAt = now;
+        request.LastLoggedInAt = now;
 
         await _repository.BeginTransactionAsync();
 

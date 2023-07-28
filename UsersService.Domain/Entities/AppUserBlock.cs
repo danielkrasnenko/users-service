@@ -3,7 +3,7 @@
 public class AppUserBlock
 {
     public DateTime BlockedAt { get; set; }
-    
+
     public Guid InitiatorId { get; set; }
     public AppUser Initiator { get; set; } = null!;
 

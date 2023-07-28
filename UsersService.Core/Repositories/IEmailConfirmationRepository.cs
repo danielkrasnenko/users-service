@@ -7,7 +7,7 @@ public interface IEmailConfirmationRepository : IRepository
     Task<EmailConfirmationDto?> GetAsync(string email);
 
     Task<EmailConfirmationDto> CreateAsync(string email, string code, DateTime codeGeneratedAt,
-        DateTime codeLastSentAt);
+        DateTime createdAt, DateTime codeLastSentAt);
 
     Task<bool> UpdateAsync(string email, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt);
 

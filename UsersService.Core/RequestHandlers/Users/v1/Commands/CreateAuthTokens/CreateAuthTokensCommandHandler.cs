@@ -28,9 +28,7 @@ public class CreateAuthTokensCommandHandler : IRequestHandler<CreateAuthTokensCo
     {
         var user = await _userRepository.GetAsync(request.UserId);
         var (accessToken, accessTokenExpirationDate) = TryCreateAccessToken(user);
-        // TODO FUTURE: Change approach to store different IP addresses, maybe add Longitude and Latitude
-        // Frontend has to send geo data of the user weekly or monthly
-        // Maybe to another service (User Statistics)
+
         var refreshToken = await GetRefreshTokenAsync(user.Id, request);
 
         return new AuthenticationDataResponse
@@ -80,6 +78,6 @@ public class CreateAuthTokensCommandHandler : IRequestHandler<CreateAuthTokensCo
         var newRefreshToken = _jwtAuthService.GenerateRefreshToken(userId, Guid.NewGuid(), command.DeviceName,
             command.LocationName, command.IpAddress);
 
-        return await _refreshTokenRepository.SaveAsync(newRefreshToken);
+        return await _refreshTokenRepository.CreateAsync(newRefreshToken);
     }
 }

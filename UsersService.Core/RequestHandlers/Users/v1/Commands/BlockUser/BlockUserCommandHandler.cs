@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using SharedKernel.Services.AppClock;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.UserHelper;
@@ -15,11 +16,18 @@ public class BlockUserCommandHandler : IRequestHandler<BlockUserCommand>
     
     private readonly IUserHelper _userHelper;
 
-    public BlockUserCommandHandler(IUserBlockRepository userBlockRepository, IUserAccessor userAccessor, IUserHelper userHelper)
+    private readonly IAppClock _appClock;
+
+    public BlockUserCommandHandler(
+        IUserBlockRepository userBlockRepository,
+        IUserAccessor userAccessor,
+        IUserHelper userHelper,
+        IAppClock appClock)
     {
         _userBlockRepository = userBlockRepository;
         _userAccessor = userAccessor;
         _userHelper = userHelper;
+        _appClock = appClock;
     }
 
     public async Task<Unit> Handle(BlockUserCommand request, CancellationToken cancellationToken)
@@ -30,7 +38,8 @@ public class BlockUserCommandHandler : IRequestHandler<BlockUserCommand>
 
         if (!await _userBlockRepository.ExistsAsync(_userAccessor.UserId, request.UserForBlockingId))
         {
-            await _userBlockRepository.CreateAsync(_userAccessor.UserId, request.UserForBlockingId);
+            await _userBlockRepository.CreateAsync(_userAccessor.UserId, request.UserForBlockingId,
+                _appClock.CurrentTimestamp);
         }
 
         return Unit.Value;

@@ -15,6 +15,6 @@ public class GetAppleUserInfoQueryHandler : IRequestHandler<GetAppleUserInfoQuer
 
     public Task<IAppleUserInfo> Handle(GetAppleUserInfoQuery request, CancellationToken cancellationToken)
     {
-        return _externalAuthServicesManager.GetAppleUserInfoAsync(request.AuthenticationCode);
+        return _externalAuthServicesManager.GetAppleUserInfoAsync(request.AuthorizationCode);
     }
 }

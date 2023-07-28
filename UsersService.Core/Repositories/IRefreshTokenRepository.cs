@@ -1,7 +1,7 @@
+using UsersService.Core.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
-using UsersService.Domain.Entities;
 
 namespace UsersService.Core.Repositories;
 
@@ -15,7 +15,7 @@ public interface IRefreshTokenRepository : IRepository
 
     Task<bool> ExistsAsync(Guid userId, Guid deviceId);
 
-    Task<RefreshTokenResponse> SaveAsync(RefreshToken refreshToken);
+    Task<RefreshTokenResponse> CreateAsync(CreateRefreshTokenDto refreshTokenDto);
 
     Task<RefreshTokenResponse> UpdateAsync(Guid userId, Guid deviceId, CreateAuthTokensCommand command,
         UpdateRefreshTokenDto updateRefreshTokenDto);

@@ -56,13 +56,14 @@ public class UsersController : ApiController
     /// <returns>User info</returns>
     [HttpGet("user/info")]
     public Task<UserDto> GetUser() => Sender.Send(new GetUserQuery());
-    
+
     /// <summary>
     /// Get user information from specified external authentication service
     /// </summary>
     /// <param name="query">External authentication service and access token to it</param>
     /// <returns>User info from specified external authentication service</returns>
     [HttpGet("user/info/external-service")]
+    [AllowAnonymous]
     public Task<GetExternalAuthServiceUserInfoResponse> GetExternalAuthServiceUserInfo(
         [FromQuery] GetExternalAuthServiceUserInfoQuery query) => Sender.Send(query);
 
@@ -72,14 +73,16 @@ public class UsersController : ApiController
     /// <param name="query">Authorization Code</param>
     /// <returns>User data</returns>
     [HttpGet("user/info/apple")]
+    [AllowAnonymous]
     public Task<IAppleUserInfo> GetAppleUserInfo([FromQuery] GetAppleUserInfoQuery query) => Sender.Send(query);
-    
+
     /// <summary>
     /// Get user information from Google
     /// </summary>
     /// <param name="query">Authorization Code</param>
     /// <returns>User data</returns>
     [HttpGet("user/info/google")]
+    [AllowAnonymous]
     public Task<IGoogleUserInfo> GetGoogleUserInfo([FromQuery] GetGoogleUserInfoQuery query) => Sender.Send(query);
     
     /// <summary>
@@ -88,8 +91,10 @@ public class UsersController : ApiController
     /// <param name="query">Authorization Code</param>
     /// <returns>User data</returns>
     [HttpGet("user/info/facebook")]
+    [AllowAnonymous]
     public Task<IFacebookUserInfo> GetFacebookUserInfo([FromQuery] GetFacebookUserInfoQuery query) => Sender.Send(query);
 
+    // TODO Is it okay to allow to check it?
     /// <summary>
     /// Check if an email is already taken
     /// </summary>
@@ -99,6 +104,7 @@ public class UsersController : ApiController
     [AllowAnonymous]
     public Task<CheckEmailResponse> CheckEmail([FromQuery] CheckEmailQuery query) => Sender.Send(query);
 
+    // TODO Is it okay to allow to check it?
     /// <summary>
     /// Check if a phone number is already taken
     /// </summary>
@@ -144,7 +150,6 @@ public class UsersController : ApiController
     /// </summary>
     /// <param name="query">Reported user ID</param>
     /// <returns>Result of the check request</returns>
-    [Obsolete("Will be transferred to Reporting Service")]
     [HttpGet("{reportedUserId:guid}/report/check")]
     public Task<CheckUserReportResponse> CheckUserReport([FromRoute] CheckUserReportQuery query) => Sender.Send(query);
 
@@ -160,11 +165,13 @@ public class UsersController : ApiController
         return Sender.Send(command);
     }
 
+    // TODO Likely will be removed
     /// <summary>
     /// Add an inviter
     /// </summary>
     /// <param name="command">Inviter ID</param>
     [HttpPut("user/inviter")]
+    [Obsolete("WIll be removed, since allowed to add an inviter only upon registration")]
     public Task AddInviter([FromBody] AddInviterCommand command) => Sender.Send(command);
 
     /// <summary>
@@ -175,7 +182,7 @@ public class UsersController : ApiController
     [HttpPost("auth/register")]
     [AllowAnonymous]
     public Task<AuthenticationDataResponse> RegisterUser([FromBody] RegisterUserCommand command) => Sender.Send(command);
-    
+
     /// <summary>
     /// Login by email
     /// </summary>
@@ -193,7 +200,7 @@ public class UsersController : ApiController
     [HttpPost("auth/login/phone-number")]
     [AllowAnonymous]
     public Task<AuthenticationDataResponse> LoginUserByPhoneNumber([FromBody] LoginUserByPhoneNumberCommand command) => Sender.Send(command);
-    
+
     /// <summary>
     /// Login a user via a supported external authentication service
     /// </summary>
@@ -203,7 +210,7 @@ public class UsersController : ApiController
     [AllowAnonymous]
     public Task<AuthenticationDataResponse> LoginUserViaExternalAuthService([FromBody] LoginUserViaExternalServiceCommand command) =>
         Sender.Send(command);
-    
+
     /// <summary>
     /// Refresh access token using refresh token for further access to guarded endpoints
     /// </summary>
@@ -221,7 +228,7 @@ public class UsersController : ApiController
     [HttpPost("auth/email-confirmation-code/send")]
     [AllowAnonymous]
     public Task SendEmailConfirmationCode([FromBody] SendEmailConfirmationCodeCommand command) => Sender.Send(command);
-    
+
     /// <summary>
     /// Send phone number confirmation code
     /// </summary>
@@ -265,7 +272,7 @@ public class UsersController : ApiController
     [HttpPatch("auth/reset-password/email")]
     [AllowAnonymous]
     public Task ResetPasswordByEmail([FromBody] ResetPasswordByEmailCommand command) => Sender.Send(command);
-    
+
     /// <summary>
     /// Reset the password by phone number
     /// </summary>

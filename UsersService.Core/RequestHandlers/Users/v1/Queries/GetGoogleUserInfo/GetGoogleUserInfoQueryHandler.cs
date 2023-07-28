@@ -15,6 +15,6 @@ public class GetGoogleUserInfoQueryHandler : IRequestHandler<GetGoogleUserInfoQu
 
     public Task<IGoogleUserInfo> Handle(GetGoogleUserInfoQuery request, CancellationToken cancellationToken)
     {
-        return _externalAuthServicesManager.GetGoogleUserInfoAsync(request.AuthenticationCode);
+        return _externalAuthServicesManager.GetGoogleUserInfoAsync(request.AuthorizationCode);
     }
 }

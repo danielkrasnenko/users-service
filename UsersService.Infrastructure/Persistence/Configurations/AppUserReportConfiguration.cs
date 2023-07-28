@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using SharedKernel.Utils.Constants;
 using UsersService.Domain.Entities;
 using UsersService.Domain.EntityConfigurationConstants;
 
@@ -14,8 +13,5 @@ public class AppUserReportConfiguration : IEntityTypeConfiguration<AppUserReport
 
         builder.Property(r => r.Reason)
             .HasMaxLength(AppUserReportConfigurationConstants.ReasonMaxLength);
-        
-        builder.Property(r => r.CreatedAt)
-            .HasDefaultValueSql(PostgresValues.Now);
     }
 }

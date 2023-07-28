@@ -5,5 +5,5 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Queries.GetAppleUserInfo;
 
 public class GetAppleUserInfoQuery : IRequest<IAppleUserInfo>
 {
-    public string AuthenticationCode { get; set; } = string.Empty;
+    public string AuthorizationCode { get; set; } = string.Empty;
 }

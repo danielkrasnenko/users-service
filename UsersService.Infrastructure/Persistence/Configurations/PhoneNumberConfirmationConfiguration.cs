@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SharedKernel.EntityConfigurationConstants;
-using SharedKernel.Utils.Constants;
 using UsersService.Domain.Entities;
 using UsersService.Domain.EntityConfigurationConstants;
 
@@ -19,8 +18,5 @@ public class PhoneNumberConfirmationConfiguration : IEntityTypeConfiguration<Pho
 
         builder.Property(c => c.PhoneNumber)
             .HasMaxLength(CommonConfigurationConstants.PhoneNumberMaxLength);
-
-        builder.Property(c => c.CreatedAt)
-            .HasDefaultValueSql(PostgresValues.Now);
     }
 }

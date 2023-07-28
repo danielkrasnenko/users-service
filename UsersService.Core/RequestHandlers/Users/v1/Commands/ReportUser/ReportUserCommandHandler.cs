@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using SharedKernel.Services.AppClock;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.UserHelper;
@@ -15,11 +16,18 @@ public class ReportUserCommandHandler : IRequestHandler<ReportUserCommand>
     
     private readonly IUserHelper _userHelper;
 
-    public ReportUserCommandHandler(IUserReportRepository userReportRepository, IUserAccessor userAccessor, IUserHelper userHelper)
+    private readonly IAppClock _appClock;
+
+    public ReportUserCommandHandler(
+        IUserReportRepository userReportRepository,
+        IUserAccessor userAccessor,
+        IUserHelper userHelper,
+        IAppClock appClock)
     {
         _userReportRepository = userReportRepository;
         _userAccessor = userAccessor;
         _userHelper = userHelper;
+        _appClock = appClock;
     }
 
     public async Task<Unit> Handle(ReportUserCommand request, CancellationToken cancellationToken)
@@ -30,7 +38,9 @@ public class ReportUserCommandHandler : IRequestHandler<ReportUserCommand>
 
         await CheckReportAsync(_userAccessor.UserId, request.UserForReportingId);
 
-        await _userReportRepository.CreateAsync(_userAccessor.UserId, request.UserForReportingId, request.Reason);
+        await _userReportRepository.CreateAsync(_userAccessor.UserId, request.UserForReportingId, request.Reason,
+            _appClock.CurrentTimestamp);
+
         return Unit.Value;
     }
 

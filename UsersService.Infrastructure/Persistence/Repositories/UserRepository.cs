@@ -281,6 +281,8 @@ public class UserRepository : RepositoryBase, IUserRepository
         PhoneNumber = command.PhoneNumber.FormatPhoneNumberForDb(),
         PhoneNumberConfirmed = phoneNumberIsConfirmed,
         Language = command.Language,
-        InviterId = command.InviterId
+        InviterId = command.InviterId,
+        RegisteredAt = command.RegisteredAt,
+        LastLoggedInAt = command.LastLoggedInAt
     };
 }

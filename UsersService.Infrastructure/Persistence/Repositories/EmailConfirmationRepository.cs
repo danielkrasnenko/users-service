@@ -26,14 +26,15 @@ public class EmailConfirmationRepository : RepositoryBase, IEmailConfirmationRep
     }
 
     public async Task<EmailConfirmationDto> CreateAsync(string email, string code, DateTime codeGeneratedAt,
-        DateTime codeLastSentAt)
+        DateTime createdAt, DateTime codeLastSentAt)
     {
         var confirmation = new EmailConfirmation
         {
             Email = email,
             Code = code,
             CodeGeneratedAt = codeGeneratedAt,
-            CodeLastSentAt = codeLastSentAt
+            CodeLastSentAt = codeLastSentAt,
+            CreatedAt = createdAt
         };
 
         await Context.SaveChangesAsync();
@@ -54,7 +55,8 @@ public class EmailConfirmationRepository : RepositoryBase, IEmailConfirmationRep
                    }) == 1;
     }
 
-    public async Task<bool> UpdateAsync(string email, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt, int codeSentCount)
+    public async Task<bool> UpdateAsync(string email, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt,
+        int codeSentCount)
     {
         return await Context.EmailConfirmations
             .Where(c => c.Email == email)

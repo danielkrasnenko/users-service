@@ -64,7 +64,7 @@ public class SendPhoneNumberConfirmationCodeCommandHandler : IRequestHandler<Sen
         if (confirmation is null)
         {
             await _phoneNumberConfirmationRepository.CreateAsync(request.PhoneNumber, confirmationCode,
-                confirmationCodeGeneratedAt, now);
+                confirmationCodeGeneratedAt, now, now);
         }
         else
         {

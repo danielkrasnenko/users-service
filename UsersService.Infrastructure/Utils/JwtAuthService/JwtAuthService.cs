@@ -9,6 +9,7 @@ using SharedKernel.AppSettings;
 using SharedKernel.Exceptions.Base;
 using SharedKernel.Services.AppClock;
 using SharedKernel.Services.BasicJwtAuthService;
+using UsersService.Core.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.Utils.JwtAuthService;
 using UsersService.Domain.Entities;
@@ -66,17 +67,24 @@ public class JwtAuthService : IJwtAuthService
     /// <param name="locationName">User location name</param>
     /// <param name="ipAddress">User IP address</param>
     /// <returns>New refresh token</returns>
-    public RefreshToken GenerateRefreshToken(Guid userId, Guid deviceId, string deviceName, string locationName,
-        IPAddress ipAddress) => new()
+    public CreateRefreshTokenDto GenerateRefreshToken(Guid userId, Guid deviceId, string deviceName,
+        string locationName, IPAddress ipAddress)
     {
-        Value = GenerateRefreshTokenValue(),
-        ExpirationDate = _appClock.CurrentTimestamp.AddMinutes(_authSettings.RefreshTokenExpirationInMin),
-        UserId = userId,
-        DeviceId = deviceId,
-        DeviceName = deviceName,
-        LocationName = locationName,
-        IpAddress = ipAddress
-    };
+        var timestamp = _appClock.CurrentTimestamp;
+
+        return new CreateRefreshTokenDto
+        {
+            Value = GenerateRefreshTokenValue(),
+            ExpirationDate = _appClock.CurrentTimestamp.AddMinutes(_authSettings.RefreshTokenExpirationInMin),
+            DeviceId = deviceId,
+            DeviceName = deviceName,
+            LocationName = locationName,
+            IpAddress = ipAddress,
+            UserId = userId,
+            CreatedAt = timestamp,
+            LastModifiedAt = timestamp
+        };
+    }
 
     /// <summary>
     /// Generates an update refresh token DTO
