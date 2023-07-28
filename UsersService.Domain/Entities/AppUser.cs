@@ -10,10 +10,6 @@ public class AppUser : IdentityUser<Guid>
 {
     public string Name { get; set; } = string.Empty;
 
-    public override string? UserName { get; set; }
-
-    public override string? NormalizedUserName { get; set; }
-
     public AppUserStatus Status { get; set; } = AppUserStatus.Active;
 
     public Language Language { get; set; } = Language.English;

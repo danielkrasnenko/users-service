@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel.Enums;
 using SharedKernel.Utils.Extensions;
-using UsersService.Core.Helpers;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.UpdateUser;
@@ -49,7 +48,7 @@ public class UserRepository : RepositoryBase, IUserRepository
     public async Task<Guid?> GetUserIdByConfirmedEmailAsync(string email)
     {
         return await Context.Users
-            .Where(u => u.NormalizedEmail == email.NormalizeForDb() && u.EmailConfirmed)
+            .Where(u => u.NormalizedEmail == email.NormalizeForDb(true) && u.EmailConfirmed)
             .Select(u => u.Id)
             .SingleOrDefaultAsync();
     }
@@ -215,7 +214,7 @@ public class UserRepository : RepositoryBase, IUserRepository
             {
                 Email = newEmail,
                 EmailConfirmed = true,
-                NormalizedEmail = newEmail.NormalizeForDb()
+                NormalizedEmail = newEmail.NormalizeForDb(true)
             });
     }
 
@@ -253,7 +252,7 @@ public class UserRepository : RepositoryBase, IUserRepository
 
     public Task<bool> CheckIfEmailIsTakenAsync(string email)
     {
-        return Context.Users.AnyAsync(u => u.NormalizedEmail == email.NormalizeForDb() && u.EmailConfirmed);
+        return Context.Users.AnyAsync(u => u.NormalizedEmail == email.NormalizeForDb(true) && u.EmailConfirmed);
     }
 
     public Task<bool> CheckIfPhoneNumberIsTaken(string phoneNumber)

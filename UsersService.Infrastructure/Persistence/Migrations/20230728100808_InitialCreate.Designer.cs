@@ -15,7 +15,7 @@ using UsersService.Infrastructure.Persistence;
 namespace UsersService.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20230624160722_InitialCreate")]
+    [Migration("20230728100808_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -167,8 +167,8 @@ namespace UsersService.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
                         .HasColumnName("email");
 
                     b.Property<bool>("EmailConfirmed")
@@ -184,10 +184,8 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("language");
 
                     b.Property<DateTime>("LastLoggedInAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("last_logged_in_at")
-                        .HasDefaultValueSql("now()");
+                        .HasColumnName("last_logged_in_at");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean")
@@ -219,8 +217,8 @@ namespace UsersService.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("PhoneNumber")
                         .IsRequired()
-                        .HasMaxLength(15)
-                        .HasColumnType("character varying(15)")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
                         .HasColumnName("phone_number");
 
                     b.Property<bool>("PhoneNumberConfirmed")
@@ -228,10 +226,8 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("phone_number_confirmed");
 
                     b.Property<DateTime>("RegisteredAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("registered_at")
-                        .HasDefaultValueSql("now()");
+                        .HasColumnName("registered_at");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text")
@@ -246,8 +242,8 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("two_factor_enabled");
 
                     b.Property<string>("UserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
                         .HasColumnName("user_name");
 
                     b.HasKey("Id")
@@ -257,7 +253,9 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_asp_net_users_inviter_id");
 
                     b.HasIndex("NormalizedEmail")
-                        .HasDatabaseName("EmailIndex");
+                        .IsUnique()
+                        .HasDatabaseName("EmailIndex")
+                        .HasFilter("email_confirmed");
 
                     b.HasIndex("NormalizedUserName")
                         .HasDatabaseName("UserNameIndex");
@@ -280,10 +278,8 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("blocked_user_id");
 
                     b.Property<DateTime>("BlockedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("blocked_at")
-                        .HasDefaultValueSql("now()");
+                        .HasColumnName("blocked_at");
 
                     b.HasKey("InitiatorId", "BlockedUserId")
                         .HasName("pk_user_blocks");
@@ -325,6 +321,35 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.ToTable("asp_net_user_logins", (string)null);
                 });
 
+            modelBuilder.Entity("UsersService.Domain.Entities.AppUserReport", b =>
+                {
+                    b.Property<Guid>("InitiatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("initiator_id");
+
+                    b.Property<Guid>("ReportedUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reported_user_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("reason");
+
+                    b.HasKey("InitiatorId", "ReportedUserId")
+                        .HasName("pk_user_reports");
+
+                    b.HasIndex("ReportedUserId")
+                        .HasDatabaseName("ix_user_reports_reported_user_id");
+
+                    b.ToTable("user_reports", (string)null);
+                });
+
             modelBuilder.Entity("UsersService.Domain.Entities.AppUserRole", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -347,8 +372,8 @@ namespace UsersService.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("UsersService.Domain.Entities.EmailConfirmation", b =>
                 {
                     b.Property<string>("Email")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
                         .HasColumnName("email");
 
                     b.Property<string>("Code")
@@ -361,15 +386,17 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("code_generated_at");
 
-                    b.Property<int>("CodeGenerationsCount")
+                    b.Property<DateTime>("CodeLastSentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("code_last_sent_at");
+
+                    b.Property<int>("CodeSentCount")
                         .HasColumnType("integer")
-                        .HasColumnName("code_generations_count");
+                        .HasColumnName("code_sent_count");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("now()");
+                        .HasColumnName("created_at");
 
                     b.Property<bool>("EmailValid")
                         .HasColumnType("boolean")
@@ -381,85 +408,11 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.ToTable("email_confirmations", (string)null);
                 });
 
-            modelBuilder.Entity("UsersService.Domain.Entities.PasswordResetByEmailConfirmation", b =>
-                {
-                    b.Property<string>("Email")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)")
-                        .HasColumnName("email");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(6)
-                        .HasColumnType("char")
-                        .HasColumnName("code");
-
-                    b.Property<DateTime>("CodeGeneratedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("code_generated_at");
-
-                    b.Property<int>("CodeGenerationsCount")
-                        .HasColumnType("integer")
-                        .HasColumnName("code_generations_count");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("now()");
-
-                    b.Property<long>("Id")
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    b.HasKey("Email")
-                        .HasName("pk_password_reset_by_email_confirmations");
-
-                    b.ToTable("password_reset_by_email_confirmations", (string)null);
-                });
-
-            modelBuilder.Entity("UsersService.Domain.Entities.PasswordResetByPhoneNumberConfirmation", b =>
-                {
-                    b.Property<string>("PhoneNumber")
-                        .HasMaxLength(15)
-                        .HasColumnType("character varying(15)")
-                        .HasColumnName("phone_number");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasMaxLength(6)
-                        .HasColumnType("char")
-                        .HasColumnName("code");
-
-                    b.Property<DateTime>("CodeGeneratedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("code_generated_at");
-
-                    b.Property<int>("CodeGenerationsCount")
-                        .HasColumnType("integer")
-                        .HasColumnName("code_generations_count");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("now()");
-
-                    b.Property<long>("Id")
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    b.HasKey("PhoneNumber")
-                        .HasName("pk_password_reset_by_phone_number_confirmations");
-
-                    b.ToTable("password_reset_by_phone_number_confirmations", (string)null);
-                });
-
             modelBuilder.Entity("UsersService.Domain.Entities.PhoneNumberConfirmation", b =>
                 {
                     b.Property<string>("PhoneNumber")
-                        .HasMaxLength(15)
-                        .HasColumnType("character varying(15)")
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
                         .HasColumnName("phone_number");
 
                     b.Property<string>("Code")
@@ -472,15 +425,17 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("code_generated_at");
 
-                    b.Property<int>("CodeGenerationsCount")
+                    b.Property<DateTime>("CodeLastSentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("code_last_sent_at");
+
+                    b.Property<int>("CodeSentCount")
                         .HasColumnType("integer")
-                        .HasColumnName("code_generations_count");
+                        .HasColumnName("code_sent_count");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("now()");
+                        .HasColumnName("created_at");
 
                     b.Property<bool>("PhoneNumberValid")
                         .HasColumnType("boolean")
@@ -494,18 +449,14 @@ namespace UsersService.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("UsersService.Domain.Entities.RefreshToken", b =>
                 {
-                    b.Property<long>("Id")
+                    b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
+                        .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
-
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("now()");
+                        .HasColumnName("created_at");
 
                     b.Property<Guid>("DeviceId")
                         .HasColumnType("uuid")
@@ -527,10 +478,8 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("ip_address");
 
                     b.Property<DateTime>("LastModifiedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("last_modified_at")
-                        .HasDefaultValueSql("now()");
+                        .HasColumnName("last_modified_at");
 
                     b.Property<string>("LocationName")
                         .IsRequired()
@@ -538,9 +487,9 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(255)")
                         .HasColumnName("location_name");
 
-                    b.Property<Guid>("OwnerId")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
-                        .HasColumnName("owner_id");
+                        .HasColumnName("user_id");
 
                     b.Property<string>("Value")
                         .IsRequired()
@@ -551,14 +500,12 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_refresh_tokens");
 
-                    b.HasIndex("DeviceId")
-                        .HasDatabaseName("ix_refresh_tokens_device_id");
+                    b.HasIndex("UserId", "DeviceId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_refresh_tokens_user_id_device_id");
 
-                    b.HasIndex("OwnerId")
-                        .HasDatabaseName("ix_refresh_tokens_owner_id");
-
-                    b.HasIndex("Value")
-                        .HasDatabaseName("ix_refresh_tokens_value");
+                    b.HasIndex("UserId", "Value")
+                        .HasDatabaseName("ix_refresh_tokens_user_id_value");
 
                     b.ToTable("refresh_tokens", (string)null);
                 });
@@ -636,6 +583,27 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("UsersService.Domain.Entities.AppUserReport", b =>
+                {
+                    b.HasOne("UsersService.Domain.Entities.AppUser", "Initiator")
+                        .WithMany("InitiatedUserReports")
+                        .HasForeignKey("InitiatorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_reports_asp_net_users_app_user_id");
+
+                    b.HasOne("UsersService.Domain.Entities.AppUser", "ReportedUser")
+                        .WithMany("ReceivedUserReports")
+                        .HasForeignKey("ReportedUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_reports_asp_net_users_reported_user_id");
+
+                    b.Navigation("Initiator");
+
+                    b.Navigation("ReportedUser");
+                });
+
             modelBuilder.Entity("UsersService.Domain.Entities.AppUserRole", b =>
                 {
                     b.HasOne("UsersService.Domain.Entities.AppRole", "Role")
@@ -659,14 +627,14 @@ namespace UsersService.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("UsersService.Domain.Entities.RefreshToken", b =>
                 {
-                    b.HasOne("UsersService.Domain.Entities.AppUser", "Owner")
+                    b.HasOne("UsersService.Domain.Entities.AppUser", "User")
                         .WithMany("RefreshTokens")
-                        .HasForeignKey("OwnerId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_refresh_tokens_users_owner_id");
+                        .HasConstraintName("fk_refresh_tokens_users_user_id");
 
-                    b.Navigation("Owner");
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("UsersService.Domain.Entities.AppRole", b =>
@@ -678,11 +646,15 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("InitiatedUserBlocks");
 
+                    b.Navigation("InitiatedUserReports");
+
                     b.Navigation("InvitedUsers");
 
                     b.Navigation("Logins");
 
                     b.Navigation("ReceivedUserBlocks");
+
+                    b.Navigation("ReceivedUserReports");
 
                     b.Navigation("RefreshTokens");
 

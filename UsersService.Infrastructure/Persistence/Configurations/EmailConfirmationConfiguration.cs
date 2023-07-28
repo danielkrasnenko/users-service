@@ -11,7 +11,7 @@ public class EmailConfirmationConfiguration : IEntityTypeConfiguration<EmailConf
     public void Configure(EntityTypeBuilder<EmailConfirmation> builder)
     {
         builder.HasKey(c => c.Email);
-        
+
         builder.Property(c => c.Code)
             .HasColumnType("char")
             .HasMaxLength(ConfirmationConfigurationConstants.CodeLength);
