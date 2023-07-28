@@ -12,7 +12,6 @@ using SharedKernel.Services.BasicJwtAuthService;
 using UsersService.Core.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.Utils.JwtAuthService;
-using UsersService.Domain.Entities;
 
 namespace UsersService.Infrastructure.Utils.JwtAuthService;
 
