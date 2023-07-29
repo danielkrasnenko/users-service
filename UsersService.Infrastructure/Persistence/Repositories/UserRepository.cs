@@ -134,8 +134,10 @@ public class UserRepository : RepositoryBase, IUserRepository
 
     public async Task<UserDto?> UpdateAsync(Guid userId, UpdateUserCommand command)
     {
-        var result = await Context.Users.Where(u => u.Id == userId).UpdateAsync(u =>
-            new AppUser { Name = command.Name, Language = command.Language });
+        var result = await Context.Users.Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(c => c
+                .SetProperty(u => u.Name, command.Name)
+                .SetProperty(u => u.Language, command.Language));
 
         if (result == 0)
         {
@@ -158,10 +160,8 @@ public class UserRepository : RepositoryBase, IUserRepository
 
     public Task UpdateAsync(Guid userId, AppUserStatus status)
     {
-        return Context.Users.Where(u => u.Id == userId).UpdateAsync(u => new AppUser
-        {
-            Status = status
-        });
+        return Context.Users.Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(c => c.SetProperty(u => u.Status, status));
     }
 
     public async Task<bool> RemoveLoginAsync(Guid userId, ExternalAuthService externalAuthService)
