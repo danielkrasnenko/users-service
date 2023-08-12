@@ -13,6 +13,6 @@ Startup.Configure(app);
 
 app.MapControllers();
 
-// await AppDbInitializer.InitializeAsync(app.Services);
+await AppDbInitializer.InitializeAsync(app.Services);
 
 app.Run();
