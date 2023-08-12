@@ -3,12 +3,10 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
 using Npgsql;
 using Npgsql.TypeMapping;
 using SharedKernel.AppSettings;
 using SharedKernel.Enums;
-using UsersService.Core.Helpers;
 using UsersService.Domain.Entities;
 using UsersService.Domain.Enums;
 using UsersService.Infrastructure.AppSettings;
@@ -59,6 +57,33 @@ public static class DependencyInjection
         services.Configure<FacebookSettings>(configuration.GetSection(FacebookSettings.Facebook));
     }
 
+    private static string BuildDbConnectionString(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString(DatabaseSettings.DefaultConnection);
+        var postgresStringBuilder = new NpgsqlConnectionStringBuilder(connectionString).TryLoadPasswordIfNotSpecified(configuration);
+
+        return postgresStringBuilder.ConnectionString;
+    }
+
+    private static NpgsqlConnectionStringBuilder TryLoadPasswordIfNotSpecified(this NpgsqlConnectionStringBuilder builder, IConfiguration configuration)
+    {
+        if (!string.IsNullOrWhiteSpace(builder.Password))
+        {
+            return builder;
+        }
+
+        var passwordFromSecrets = configuration[UserSecrets.UserSecrets.DatabasePassword];
+
+        if (string.IsNullOrWhiteSpace(passwordFromSecrets))
+        {
+            throw new ApplicationException("Database password was not provided");
+        }
+
+        builder.Password = passwordFromSecrets;
+
+        return builder;
+    }
+    
     private static void MapEnums(this INpgsqlTypeMapper dataSourceBuilder)
     {
         dataSourceBuilder.MapEnum<AppUserStatus>();
@@ -77,22 +102,5 @@ public static class DependencyInjection
             .AddUserStore<UserStore<AppUser, AppRole, AppDbContext, Guid>>()
             .AddRoleStore<RoleStore<AppRole, AppDbContext, Guid>>()
             .AddDefaultTokenProviders();
-    }
-
-    private static string BuildDbConnectionString(IConfiguration configuration)
-    {
-        var connectionString = configuration.GetConnectionString(DatabaseSettings.DefaultConnection);
-        var postgresStringBuilder = new NpgsqlConnectionStringBuilder(connectionString).HydrateDbConnectionStringPasswordIfNotSet(configuration);
-        return postgresStringBuilder.ConnectionString;
-    }
-
-    private static NpgsqlConnectionStringBuilder HydrateDbConnectionStringPasswordIfNotSet(this NpgsqlConnectionStringBuilder builder, IConfiguration configuration)
-    {
-        var passwordFromSecrets = configuration[UserSecrets.UserSecrets.DatabasePassword];
-        if (builder.Password.IsNullOrEmpty() && !passwordFromSecrets.IsNullOrEmpty())
-        {
-            builder.Password = passwordFromSecrets;
-        };
-        return builder;
     }
 }

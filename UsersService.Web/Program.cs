@@ -11,6 +11,8 @@ var app = builder.Build();
 
 Startup.Configure(app);
 
-await AppDbInitializer.InitializeAsync(app.Services);
+app.MapControllers();
+
+// await AppDbInitializer.InitializeAsync(app.Services);
 
 app.Run();

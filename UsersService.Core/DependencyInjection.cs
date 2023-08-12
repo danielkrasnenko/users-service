@@ -39,7 +39,7 @@ public static class DependencyInjection
         mapperConfiguration.AssertConfigurationIsValid();
         return mapperConfiguration.CreateMapper();
     }
-    
+
     private static void AddHelpers(this IServiceCollection services)
     {
         services.AddScoped<IUserHelper, UserHelper>();
