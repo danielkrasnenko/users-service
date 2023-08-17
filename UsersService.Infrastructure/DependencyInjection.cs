@@ -55,6 +55,8 @@ public static class DependencyInjection
         services.Configure<AppleSettings>(configuration.GetSection(AppleSettings.Apple));
 
         services.Configure<FacebookSettings>(configuration.GetSection(FacebookSettings.Facebook));
+
+        services.Configure<DeploymentSettings>(configuration.GetSection(DeploymentSettings.SectionName));
     }
 
     private static string BuildDbConnectionString(IConfiguration configuration)

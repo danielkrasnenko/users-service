@@ -15,6 +15,7 @@ public static class CustomCorsServiceCollectionExtensions
         {
             opt.AddPolicy(CorsPolicyName, builder =>
             {
+                // TODO: set domain from env or config (deployment-level settings)
                 builder.WithOrigins(environment.IsDevelopment()
                     ? "http://localhost:5000"
                     : OriginConstants.MainDomain);
