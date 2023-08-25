@@ -22,6 +22,7 @@
 
     <ItemGroup>
         <Folder Include="Persistence\Migrations" />
+        <Folder Include="Utils\MessageBus\" />
     </ItemGroup>
 
     <ItemGroup>

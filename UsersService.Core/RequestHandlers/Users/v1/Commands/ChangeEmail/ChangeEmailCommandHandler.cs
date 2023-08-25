@@ -1,8 +1,10 @@
 ﻿using MediatR;
+using SharedKernel.Messages.User;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Helpers.UserHelper;
+using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
 using UsersService.Core.Resources.Users;
 
@@ -20,15 +22,22 @@ public class ChangeEmailCommandHandler : IRequestHandler<ChangeEmailCommand>
 
     private readonly ICodeConfirmationHelper _codeConfirmationHelper;
 
-    public ChangeEmailCommandHandler(IUserRepository userRepository,
-        IEmailConfirmationRepository emailConfirmationRepository, IUserAccessor userAccessor,
-        IUserHelper userHelper, ICodeConfirmationHelper codeConfirmationHelper)
+    private readonly IMessagePublisher _messagePublisher;
+
+    public ChangeEmailCommandHandler(
+        IUserRepository userRepository,
+        IEmailConfirmationRepository emailConfirmationRepository,
+        IUserAccessor userAccessor,
+        IUserHelper userHelper,
+        ICodeConfirmationHelper codeConfirmationHelper,
+        IMessagePublisher messagePublisher)
     {
         _userRepository = userRepository;
         _emailConfirmationRepository = emailConfirmationRepository;
         _userAccessor = userAccessor;
         _userHelper = userHelper;
         _codeConfirmationHelper = codeConfirmationHelper;
+        _messagePublisher = messagePublisher;
     }
 
     public async Task<Unit> Handle(ChangeEmailCommand request, CancellationToken cancellationToken)
@@ -46,6 +55,12 @@ public class ChangeEmailCommandHandler : IRequestHandler<ChangeEmailCommand>
         await CheckEmailIsNotTakenAsync(request.NewEmail);
 
         await _userRepository.ChangeEmailAsync(_userAccessor.UserId, request.NewEmail, confirmation!);
+
+        await _messagePublisher.PublishAsync(new UserEmailChangedMessage
+        {
+            UserId = _userAccessor.UserId,
+            NewEmail = request.NewEmail
+        });
 
         return Unit.Value;
     }

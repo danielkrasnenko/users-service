@@ -1,7 +1,9 @@
 ﻿using MediatR;
+using SharedKernel.Messages.User;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.UserHelper;
+using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.Resources.Users;
@@ -16,12 +18,15 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, UserD
 
     private readonly IUserHelper _userHelper;
 
+    private readonly IMessagePublisher _messagePublisher;
+
     public UpdateUserCommandHandler(IUserRepository userRepository,
-        IUserAccessor userAccessor, IUserHelper userHelper)
+        IUserAccessor userAccessor, IUserHelper userHelper, IMessagePublisher messagePublisher)
     {
         _userRepository = userRepository;
         _userAccessor = userAccessor;
         _userHelper = userHelper;
+        _messagePublisher = messagePublisher;
     }
 
     public async Task<UserDto> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
@@ -34,6 +39,12 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, UserD
         {
             throw new BadRequestException(UserResources.UserWasNotFound);
         }
+
+        await _messagePublisher.PublishAsync(new UserNameChangedMessage
+        {
+            UserId = _userAccessor.UserId,
+            NewName = request.Name
+        });
 
         return response;
     }

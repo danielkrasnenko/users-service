@@ -1,7 +1,6 @@
 ﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
-using SharedKernel.Utils.Extensions;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Domain.Entities;
@@ -21,7 +20,7 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
     public Task<PhoneNumberConfirmationDto?> GetAsync(string phoneNumber)
     {
         return Context.PhoneNumberConfirmations
-            .Where(c => c.PhoneNumber == phoneNumber.FormatPhoneNumberForDb())
+            .Where(c => c.PhoneNumber == phoneNumber)
             .ProjectTo<PhoneNumberConfirmationDto>(_mapper.ConfigurationProvider)
             .SingleOrDefaultAsync();
     }
@@ -31,7 +30,7 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
     {
         var confirmation = new PhoneNumberConfirmation
         {
-            PhoneNumber = phoneNumber.FormatPhoneNumberForDb(),
+            PhoneNumber = phoneNumber,
             Code = code,
             CodeGeneratedAt = codeGeneratedAt,
             CodeLastSentAt = codeLastSentAt,
@@ -48,7 +47,7 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
     public async Task<bool> UpdateAsync(string phoneNumber, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt)
     {
         return await Context.PhoneNumberConfirmations
-            .Where(c => c.PhoneNumber == phoneNumber.FormatPhoneNumberForDb())
+            .Where(c => c.PhoneNumber == phoneNumber)
             .UpdateAsync(c => new PhoneNumberConfirmation
             {
                 Code = code,
@@ -62,7 +61,7 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
         int codeSentCount)
     {
         return await Context.PhoneNumberConfirmations
-            .Where(c => c.PhoneNumber == phoneNumber.FormatPhoneNumberForDb())
+            .Where(c => c.PhoneNumber == phoneNumber)
             .UpdateAsync(c => new PhoneNumberConfirmation
             {
                 Code = code,
@@ -75,14 +74,14 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
     public Task MarkPhoneNumberAsInvalid(string phoneNumber)
     {
         return Context.PhoneNumberConfirmations
-            .Where(c => c.PhoneNumber == phoneNumber.FormatPhoneNumberForDb())
+            .Where(c => c.PhoneNumber == phoneNumber)
             .UpdateAsync(c => new PhoneNumberConfirmation { PhoneNumberValid = false });
     }
 
     public Task DeleteAsync(string phoneNumber)
     {
         return Context.PhoneNumberConfirmations
-            .Where(c => c.PhoneNumber == phoneNumber.FormatPhoneNumberForDb())
+            .Where(c => c.PhoneNumber == phoneNumber)
             .DeleteAsync();
     }
 }

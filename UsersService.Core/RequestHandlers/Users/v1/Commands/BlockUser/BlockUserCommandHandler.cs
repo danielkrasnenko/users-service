@@ -1,8 +1,10 @@
 ﻿using MediatR;
+using SharedKernel.Messages.User;
 using SharedKernel.Services.AppClock;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.UserHelper;
+using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
 using UsersService.Core.Resources.Users;
 
@@ -18,16 +20,20 @@ public class BlockUserCommandHandler : IRequestHandler<BlockUserCommand>
 
     private readonly IAppClock _appClock;
 
+    private readonly IMessagePublisher _messagePublisher;
+
     public BlockUserCommandHandler(
         IUserBlockRepository userBlockRepository,
         IUserAccessor userAccessor,
         IUserHelper userHelper,
-        IAppClock appClock)
+        IAppClock appClock,
+        IMessagePublisher messagePublisher)
     {
         _userBlockRepository = userBlockRepository;
         _userAccessor = userAccessor;
         _userHelper = userHelper;
         _appClock = appClock;
+        _messagePublisher = messagePublisher;
     }
 
     public async Task<Unit> Handle(BlockUserCommand request, CancellationToken cancellationToken)
@@ -41,6 +47,12 @@ public class BlockUserCommandHandler : IRequestHandler<BlockUserCommand>
             await _userBlockRepository.CreateAsync(_userAccessor.UserId, request.UserForBlockingId,
                 _appClock.CurrentTimestamp);
         }
+
+        await _messagePublisher.PublishAsync(new UserBlockedMessage
+        {
+            InitiatorId = _userAccessor.UserId,
+            BlockedUserId = request.UserForBlockingId
+        });
 
         return Unit.Value;
     }

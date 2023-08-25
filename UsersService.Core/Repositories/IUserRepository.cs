@@ -11,7 +11,7 @@ public interface IUserRepository : IRepository
 {
     Task<UserDto> GetAsync(Guid userId);
     
-    Task<string> GetEmailAsync(Guid userId);
+    Task<string?> GetEmailAsync(Guid userId, AppUserStatus status);
     
     Task<bool> CheckStatusAsync(Guid userId, AppUserStatus status);
     
@@ -32,7 +32,7 @@ public interface IUserRepository : IRepository
     Task<UserLoginDto?> GetLoginAsync(Guid usedId, ExternalAuthService externalAuthService);
     
     Task<Guid?> CreateAsync(RegisterUserCommand command, PhoneNumberConfirmationDto phoneNumberConfirmation,
-        IEnumerable<string> roles, string? password = null, bool emailIsConfirmed = false);
+        IEnumerable<string> roles, string? password = null, bool emailConfirmed = false);
 
     Task AddLoginAsync(Guid userId, ExternalAuthService externalAuthService, string providerKey);
 

@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using MediatR;
 using SharedKernel.Enums;
+using SharedKernel.Utils.Extensions;
 using UsersService.Core.Helpers;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Domain.Enums;
@@ -23,7 +24,12 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     /// Can be duplicated until it's not confirmed.
     /// Max length is 255 characters
     /// </remarks>
-    public string Email { get; set; } = string.Empty;
+    private string _email = string.Empty;
+    public string Email
+    {
+        get => _email;
+        set => _email = value.NormalizeForDb(false);
+    }
 
     /// <summary>
     /// Phone number
@@ -34,7 +40,12 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     /// Has to be unique.
     /// </remarks>
     /// <example>+14156665555</example>
-    public string PhoneNumber { get; set; } = string.Empty;
+    private string _phoneNumber = string.Empty;
+    public string PhoneNumber
+    {
+        get => _phoneNumber;
+        set => _phoneNumber = value.FormatPhoneNumberForDb();
+    }
 
     /// <summary>
     /// Language of the app

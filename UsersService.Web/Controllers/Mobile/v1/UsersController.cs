@@ -1,7 +1,6 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using UsersService.Core.RequestHandlers.Users.v1.Commands.AddInviter;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.BlockUser;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.ChangeEmail;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.ChangePassword;
@@ -164,15 +163,6 @@ public class UsersController : ApiController
         command.UserForReportingId = userForReportingId;
         return Sender.Send(command);
     }
-
-    // TODO Likely will be removed
-    /// <summary>
-    /// Add an inviter
-    /// </summary>
-    /// <param name="command">Inviter ID</param>
-    [HttpPut("user/inviter")]
-    [Obsolete("WIll be removed, since allowed to add an inviter only upon registration")]
-    public Task AddInviter([FromBody] AddInviterCommand command) => Sender.Send(command);
 
     /// <summary>
     /// Register a user in the app, optionally via an external authentication

@@ -1,5 +1,6 @@
 using MediatR;
 using SharedKernel.Services.AppClock;
+using SharedKernel.Utils.Extensions;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
@@ -47,7 +48,7 @@ public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUs
         }
 
         var userId = userInfo.Email is not null
-            ? await _userRepository.GetUserIdByConfirmedEmailAsync(userInfo.Email)
+            ? await _userRepository.GetUserIdByConfirmedEmailAsync(userInfo.Email.NormalizeForDb(false))
             : null;
 
         if (!userId.HasValue)

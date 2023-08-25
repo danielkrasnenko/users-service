@@ -8,7 +8,11 @@ namespace UsersService.Domain.Entities;
 /// </summary>
 public class AppUser : IdentityUser<Guid>
 {
-    public string Name { get; set; } = string.Empty;
+    public override string Email { get; set; } = null!;
+
+    public override string PhoneNumber { get; set; } = null!;
+
+    public string Name { get; set; } = null!;
 
     public AppUserStatus Status { get; set; } = AppUserStatus.Active;
 

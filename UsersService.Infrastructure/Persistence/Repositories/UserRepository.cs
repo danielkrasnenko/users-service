@@ -18,9 +18,9 @@ namespace UsersService.Infrastructure.Persistence.Repositories;
 public class UserRepository : RepositoryBase, IUserRepository
 {
     private readonly UserManager<AppUser> _userManager;
-    
+
     private readonly IMapper _mapper;
-    
+
     public UserRepository(AppDbContext context, UserManager<AppUser> userManager, IMapper mapper) : base(context)
     {
         _userManager = userManager;
@@ -32,9 +32,10 @@ public class UserRepository : RepositoryBase, IUserRepository
         return Context.Users.ProjectTo<UserDto>(_mapper.ConfigurationProvider).SingleAsync(u => u.Id == userId);
     }
 
-    public Task<string> GetEmailAsync(Guid userId)
+    public Task<string?> GetEmailAsync(Guid userId, AppUserStatus status)
     {
-        return Context.Users.Where(u => u.Id == userId).Select(u => u.Email).SingleAsync();
+        return Context.Users.Where(u => u.Id == userId && u.Status == status).Select(u => u.Email)
+            .FirstOrDefaultAsync();
     }
 
     public Task<bool> CheckStatusAsync(Guid userId, AppUserStatus status)
@@ -48,7 +49,7 @@ public class UserRepository : RepositoryBase, IUserRepository
     public async Task<Guid?> GetUserIdByConfirmedEmailAsync(string email)
     {
         return await Context.Users
-            .Where(u => u.NormalizedEmail == email.NormalizeForDb(true) && u.EmailConfirmed)
+            .Where(u => u.NormalizedEmail == email && u.EmailConfirmed)
             .Select(u => u.Id)
             .SingleOrDefaultAsync();
     }
@@ -56,7 +57,7 @@ public class UserRepository : RepositoryBase, IUserRepository
     public Task<Guid> GetUserIdByConfirmedPhoneNumberAsync(string phoneNumber)
     {
         return Context.Users
-            .Where(u => u.PhoneNumber == phoneNumber.FormatPhoneNumberForDb())
+            .Where(u => u.PhoneNumber == phoneNumber)
             .Select(u => u.Id)
             .SingleAsync();
     }
@@ -93,9 +94,9 @@ public class UserRepository : RepositoryBase, IUserRepository
     }
 
     public async Task<Guid?> CreateAsync(RegisterUserCommand command, PhoneNumberConfirmationDto phoneNumberConfirmation,
-        IEnumerable<string> roles, string? password = null, bool emailIsConfirmed = false)
+        IEnumerable<string> roles, string? password = null, bool emailConfirmed = false)
     {
-        var user = GenerateUser(command, true, emailIsConfirmed);
+        var user = GenerateUser(command, true, emailConfirmed);
 
         var result = password is null
             ? await _userManager.CreateAsync(user)
@@ -213,8 +214,7 @@ public class UserRepository : RepositoryBase, IUserRepository
             .UpdateAsync(u => new AppUser
             {
                 Email = newEmail,
-                EmailConfirmed = true,
-                NormalizedEmail = newEmail.NormalizeForDb(true)
+                EmailConfirmed = true
             });
     }
 
@@ -252,13 +252,12 @@ public class UserRepository : RepositoryBase, IUserRepository
 
     public Task<bool> CheckIfEmailIsTakenAsync(string email)
     {
-        return Context.Users.AnyAsync(u => u.NormalizedEmail == email.NormalizeForDb(true) && u.EmailConfirmed);
+        return Context.Users.AnyAsync(u => u.Email == email && u.EmailConfirmed);
     }
 
     public Task<bool> CheckIfPhoneNumberIsTaken(string phoneNumber)
     {
-        return Context.Users.AnyAsync(u =>
-            u.PhoneNumber == phoneNumber.FormatPhoneNumberForDb() && u.PhoneNumberConfirmed);
+        return Context.Users.AnyAsync(u => u.PhoneNumber == phoneNumber && u.PhoneNumberConfirmed);
     }
 
     public Task<bool> Exists(Guid userId)
@@ -277,7 +276,7 @@ public class UserRepository : RepositoryBase, IUserRepository
         UserName = command.Email,
         Email = command.Email,
         EmailConfirmed = emailIsConfirmed,
-        PhoneNumber = command.PhoneNumber.FormatPhoneNumberForDb(),
+        PhoneNumber = command.PhoneNumber,
         PhoneNumberConfirmed = phoneNumberIsConfirmed,
         Language = command.Language,
         InviterId = command.InviterId,

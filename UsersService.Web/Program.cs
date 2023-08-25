@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 using UsersService.Infrastructure.Persistence;
 using UsersService.Web;
@@ -12,6 +13,11 @@ var app = builder.Build();
 Startup.Configure(app);
 
 app.MapControllers();
+app.MapHealthChecks("/health/bus/ready", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+});
+app.MapHealthChecks("/health/bus/live", new HealthCheckOptions());
 
 await AppDbInitializer.InitializeAsync(app.Services);
 

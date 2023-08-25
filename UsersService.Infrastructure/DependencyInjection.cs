@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using MassTransit;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -36,6 +37,30 @@ public static class DependencyInjection
                 })
                 .UseSnakeCaseNamingConvention()
         );
+
+        services.AddMassTransit(busCfg =>
+        {
+            busCfg.SetSnakeCaseEndpointNameFormatter();
+
+            // busCfg.AddEntityFrameworkOutbox<AppDbContext>(cfg =>
+            // {
+            //     cfg.UsePostgres();
+            //
+            //     cfg.UseBusOutbox();
+            // });
+
+            busCfg.UsingRabbitMq((_, cfg) =>
+            {
+                var rabbitMqSettings = configuration.GetValue<RabbitMqSettings>(RabbitMqSettings.RabbitMq);
+                cfg.Host(new Uri(rabbitMqSettings!.Uri), h =>
+                {
+                    h.Username(rabbitMqSettings.Username);
+                    h.Password(rabbitMqSettings.Password);
+                });
+
+                cfg.UseInMemoryOutbox();
+            });
+        });
 
         services.AddAspIdentity();
 

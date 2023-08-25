@@ -1,9 +1,13 @@
 using MediatR;
+using SharedKernel.Enums;
+using SharedKernel.Messages.Account;
+using SharedKernel.Messages.User;
 using SharedKernel.Services.AppClock;
 using SharedKernel.Types;
 using SharedKernel.Utils.Extensions;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
+using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
@@ -30,6 +34,10 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
     private readonly IAppClock _appClock;
 
+    private readonly IMessageRequester _messageRequester;
+
+    private readonly IMessagePublisher _messagePublisher;
+
     private string? _error;
 
     public RegisterUserCommandHandler(
@@ -39,7 +47,8 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         ICodeConfirmationHelper codeConfirmationHelper,
         IMediator mediator,
         IExternalAuthServicesManager externalAuthServicesManager,
-        IAppClock appClock)
+        IAppClock appClock, IMessageRequester messageRequester,
+        IMessagePublisher messagePublisher)
     {
         _repository = repository;
         _userRepository = userRepository;
@@ -48,6 +57,8 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         _mediator = mediator;
         _externalAuthServicesManager = externalAuthServicesManager;
         _appClock = appClock;
+        _messageRequester = messageRequester;
+        _messagePublisher = messagePublisher;
     }
 
     public async Task<AuthenticationDataResponse> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
@@ -65,17 +76,17 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
         await PrepareCommandAsync(request);
 
-        Guid? userId;
-
         var now = _appClock.CurrentTimestamp;
         request.RegisteredAt = now;
         request.LastLoggedInAt = now;
+        Guid? userId;
+        var emailConfirmed = false;
 
         await _repository.BeginTransactionAsync();
 
         if (request.ExternalAuthService is not null && request.AuthorizationCode is not null)
         {
-            userId = await CreateUserWithSocialLoginAsync(request, request.ExternalAuthService.Value, request.AuthorizationCode, confirmation!);
+            (userId, emailConfirmed) = await CreateUserWithSocialLoginAsync(request, request.ExternalAuthService.Value, request.AuthorizationCode, confirmation!);
         }
         else if (request.Password is not null)
         {
@@ -92,7 +103,34 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
             throw new BadRequestException(UserResources.CouldNotRegister);
         }
 
+        // TODO Wrap in Try/Catch. Make as Sending, not Publishing
+        // Create Account in AccountsService
+        var response = await _messageRequester.RequestAsync<CreateAccountMessage, AccountCreatedMessage>(
+            new CreateAccountMessage
+            {
+                UserId = userId.Value,
+                UserName = request.Name,
+                UserPhoneNumber = request.PhoneNumber,
+                UserEmail = request.Email,
+                UserEmailConfirmed = emailConfirmed,
+                UserInviterId = request.InviterId,
+                UserStatus = AppUserStatus.Active
+            });
+
         await _repository.CommitTransactionAsync();
+
+        // Notify others about creates User, Account and Customer
+        await _messagePublisher.PublishAsync(new UserRegisteredMessage
+        {
+            UserId = userId.Value,
+            PhoneNumber = request.PhoneNumber,
+            Email = request.Email,
+            EmailConfirmed = emailConfirmed,
+            InviterId = request.InviterId,
+            Status = AppUserStatus.Active,
+            SubscriptionType = response.SubscriptionType,
+            Customer = response.UserCustomer
+        });
 
         return await _mediator.Send(new CreateAuthTokensCommand
         {
@@ -135,27 +173,35 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         return _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRoleName.User }, password);
     }
 
-    private async Task<Guid?> CreateUserWithSocialLoginAsync(RegisterUserCommand command, ExternalAuthService externalAuthService,
+    private async Task<(Guid? UserId, bool EmailConfirmed)> CreateUserWithSocialLoginAsync(RegisterUserCommand command, ExternalAuthService externalAuthService,
         string authCode, PhoneNumberConfirmationDto phoneNumberConfirmation)
     {
         var userInfo = await TryGetUserInfoAsync(externalAuthService, authCode);
+        Guid? userId;
+        var emailConfirmed = false;
 
         if (userInfo is null)
         {
             _error = string.Format(UserResources.CouldNotAddExternalAuthService, externalAuthService.GetEnumDescription());
-            return await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRoleName.User });
+            userId = await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRoleName.User });
+
+            return (userId, emailConfirmed);
         }
 
-        command.Email = userInfo.Email ?? command.Email;
+        if (userInfo.Email is not null)
+        {
+            command.Email = userInfo.Email;
+            emailConfirmed = true;
+        }
 
-        var userId = await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRoleName.User },null, userInfo.Email is not null);
+        userId = await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRoleName.User },null, emailConfirmed);
 
         if (userId.HasValue && await CheckExternalLoginIsNotUsedAsync(externalAuthService, userInfo.Id))
         {
             await _externalAuthServicesManager.LinkAsync(userId.Value, externalAuthService, userInfo);
         }
 
-        return userId;
+        return (userId, emailConfirmed);
     }
 
     private async Task<IExternalAuthServiceUserInfo?> TryGetUserInfoAsync(ExternalAuthService externalAuthService, string authCode)

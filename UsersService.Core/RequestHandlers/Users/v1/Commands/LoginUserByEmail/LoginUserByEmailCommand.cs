@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using SharedKernel.Utils.Extensions;
 using UsersService.Core.Helpers;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 
@@ -6,7 +7,12 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByEmail;
 
 public class LoginUserByEmailCommand : IRequest<AuthenticationDataResponse>
 {
-    public string Email { get; set; } = string.Empty;
+    private string _email = string.Empty;
+    public string Email
+    {
+        get => _email;
+        set => _email = value.NormalizeForDb(false);
+    }
     
     public string Password { get; set; } = string.Empty;
 

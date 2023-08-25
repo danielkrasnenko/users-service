@@ -19,16 +19,30 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         builder.Property(u => u.Name)
             .HasMaxLength(CommonConfigurationConstants.NameMaxLength);
 
-        builder.Property(u => u.UserName)
-            .HasMaxLength(CommonConfigurationConstants.UsernameMaxLength);
+        // builder.Property(u => u.UserName)
+        //     .HasMaxLength(CommonConfigurationConstants.UsernameMaxLength);
 
         builder.Property(u => u.Email)
-            .IsRequired()
+            // .IsRequired()
             .HasMaxLength(CommonConfigurationConstants.EmailMaxLength);
 
         builder.Property(u => u.PhoneNumber)
-            .IsRequired()
+            // .IsRequired()
             .HasMaxLength(CommonConfigurationConstants.PhoneNumberMaxLength);
+        
+        builder.Ignore(u => u.NormalizedEmail);
+
+        builder.Ignore(u => u.UserName);
+
+        builder.Ignore(u => u.NormalizedUserName);
+
+        builder.Ignore(u => u.SecurityStamp);
+
+        builder.Ignore(u => u.ConcurrencyStamp);
+
+        builder.Ignore(u => u.LockoutEnd);
+
+        builder.Ignore(u => u.LockoutEnabled);
 
         builder.HasMany(u => u.InvitedUsers)
             .WithOne(u => u.Inviter)
@@ -56,10 +70,10 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
 
         builder.HasIndex(u => u.PhoneNumber).IsUnique();
 
-        builder.HasIndex(u => u.NormalizedEmail)
+        builder.HasIndex(u => u.Email)
             .IsUnique()
             .HasFilter($"{nameof(AppUser.EmailConfirmed).ToSnakeCase()}");
 
-        builder.HasIndex(u => u.NormalizedUserName).IsUnique(false);
+        // builder.HasIndex(u => u.NormalizedUserName).IsUnique(false);
     }
 }
