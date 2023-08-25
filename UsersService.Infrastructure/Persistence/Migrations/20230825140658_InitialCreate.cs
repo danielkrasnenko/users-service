@@ -26,8 +26,7 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     name = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
-                    normalized_name = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
-                    concurrency_stamp = table.Column<string>(type: "text", nullable: true)
+                    normalized_name = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -40,24 +39,17 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     name = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
+                    email = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    phone_number = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     status = table.Column<AppUserStatus>(type: "app_user_status", nullable: false),
                     language = table.Column<Language>(type: "language", nullable: false),
                     last_logged_in_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     registered_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     inviter_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    user_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: true),
-                    normalized_user_name = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
-                    email = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    normalized_email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: true),
                     email_confirmed = table.Column<bool>(type: "boolean", nullable: false),
                     password_hash = table.Column<string>(type: "text", nullable: true),
-                    security_stamp = table.Column<string>(type: "text", nullable: true),
-                    concurrency_stamp = table.Column<string>(type: "text", nullable: true),
-                    phone_number = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     phone_number_confirmed = table.Column<bool>(type: "boolean", nullable: false),
                     two_factor_enabled = table.Column<bool>(type: "boolean", nullable: false),
-                    lockout_end = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    lockout_enabled = table.Column<bool>(type: "boolean", nullable: false),
                     access_failed_count = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
@@ -315,9 +307,9 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 column: "role_id");
 
             migrationBuilder.CreateIndex(
-                name: "EmailIndex",
+                name: "ix_asp_net_users_email",
                 table: "asp_net_users",
-                column: "normalized_email",
+                column: "email",
                 unique: true,
                 filter: "email_confirmed");
 
@@ -331,11 +323,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 table: "asp_net_users",
                 column: "phone_number",
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "UserNameIndex",
-                table: "asp_net_users",
-                column: "normalized_user_name");
 
             migrationBuilder.CreateIndex(
                 name: "ix_refresh_tokens_user_id_device_id",

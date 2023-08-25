@@ -11,7 +11,7 @@ public class LoginUserByPhoneNumberCommand : IRequest<AuthenticationDataResponse
     public string PhoneNumber
     {
         get => _phoneNumber;
-        set => _phoneNumber = value.FormatPhoneNumberForDb();
+        set => _phoneNumber = value.FormatPhoneNumber();
     }
 
     public string Password { get; set; } = string.Empty;

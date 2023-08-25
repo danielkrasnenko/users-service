@@ -9,7 +9,7 @@ public class ResetPasswordByEmailCommand : IRequest
     public string Email
     {
         get => _email;
-        set => _email = value.NormalizeForDb(false);
+        set => _email = value.NormalizeEmail();
     }
 
     public string ConfirmationCode { get; set; } = string.Empty;

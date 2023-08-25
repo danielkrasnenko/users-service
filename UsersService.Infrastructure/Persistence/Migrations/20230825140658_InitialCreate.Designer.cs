@@ -15,7 +15,7 @@ using UsersService.Infrastructure.Persistence;
 namespace UsersService.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20230728100808_InitialCreate")]
+    [Migration("20230825140658_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -122,11 +122,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasColumnType("text")
-                        .HasColumnName("concurrency_stamp");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -160,11 +155,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("access_failed_count");
 
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasColumnType("text")
-                        .HasColumnName("concurrency_stamp");
-
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -187,29 +177,11 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_logged_in_at");
 
-                    b.Property<bool>("LockoutEnabled")
-                        .HasColumnType("boolean")
-                        .HasColumnName("lockout_enabled");
-
-                    b.Property<DateTimeOffset?>("LockoutEnd")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("lockout_end");
-
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)")
                         .HasColumnName("name");
-
-                    b.Property<string>("NormalizedEmail")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)")
-                        .HasColumnName("normalized_email");
-
-                    b.Property<string>("NormalizedUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)")
-                        .HasColumnName("normalized_user_name");
 
                     b.Property<string>("PasswordHash")
                         .HasColumnType("text")
@@ -229,10 +201,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("registered_at");
 
-                    b.Property<string>("SecurityStamp")
-                        .HasColumnType("text")
-                        .HasColumnName("security_stamp");
-
                     b.Property<AppUserStatus>("Status")
                         .HasColumnType("app_user_status")
                         .HasColumnName("status");
@@ -241,24 +209,16 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("two_factor_enabled");
 
-                    b.Property<string>("UserName")
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("user_name");
-
                     b.HasKey("Id")
                         .HasName("pk_asp_net_users");
 
-                    b.HasIndex("InviterId")
-                        .HasDatabaseName("ix_asp_net_users_inviter_id");
-
-                    b.HasIndex("NormalizedEmail")
+                    b.HasIndex("Email")
                         .IsUnique()
-                        .HasDatabaseName("EmailIndex")
+                        .HasDatabaseName("ix_asp_net_users_email")
                         .HasFilter("email_confirmed");
 
-                    b.HasIndex("NormalizedUserName")
-                        .HasDatabaseName("UserNameIndex");
+                    b.HasIndex("InviterId")
+                        .HasDatabaseName("ix_asp_net_users_inviter_id");
 
                     b.HasIndex("PhoneNumber")
                         .IsUnique()

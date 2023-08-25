@@ -9,6 +9,6 @@ public class CheckPhoneNumberQuery : IRequest<CheckPhoneNumberResponse>
     public string PhoneNumber
     {
         get => _phoneNumber;
-        set => _phoneNumber = value.FormatPhoneNumberForDb();
+        set => _phoneNumber = value.FormatPhoneNumber();
     }
 }

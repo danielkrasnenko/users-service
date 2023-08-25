@@ -9,6 +9,6 @@ public class SendEmailConfirmationCodeCommand : IRequest
     public string Email
     {
         get => _email;
-        set => _email = value.NormalizeForDb(false);
+        set => _email = value.NormalizeEmail();
     }
 }

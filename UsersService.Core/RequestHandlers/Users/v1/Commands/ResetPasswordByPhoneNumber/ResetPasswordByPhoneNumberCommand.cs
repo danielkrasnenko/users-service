@@ -9,7 +9,7 @@ public class ResetPasswordByPhoneNumberCommand : IRequest
     public string PhoneNumber
     {
         get => _phoneNumber;
-        set => _phoneNumber = value.FormatPhoneNumberForDb();
+        set => _phoneNumber = value.FormatPhoneNumber();
     }
 
     public string ConfirmationCode { get; set; } = string.Empty;

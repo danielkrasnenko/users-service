@@ -28,7 +28,7 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     public string Email
     {
         get => _email;
-        set => _email = value.NormalizeForDb(false);
+        set => _email = value.NormalizeEmail();
     }
 
     /// <summary>
@@ -44,7 +44,7 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     public string PhoneNumber
     {
         get => _phoneNumber;
-        set => _phoneNumber = value.FormatPhoneNumberForDb();
+        set => _phoneNumber = value.FormatPhoneNumber();
     }
 
     /// <summary>

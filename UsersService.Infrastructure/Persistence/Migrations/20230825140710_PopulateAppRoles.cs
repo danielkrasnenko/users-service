@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore.Migrations;
 using SharedKernel.Types;
+using SharedKernel.Utils.Extensions;
 
 #nullable disable
 
@@ -14,10 +15,10 @@ namespace UsersService.Infrastructure.Persistence.Migrations
             migrationBuilder.Sql($@"
             INSERT INTO asp_net_roles
                 (id, name, normalized_name, concurrency_stamp) VALUES
-                ('00000000-0000-0000-0000-000000000001', '{AppUserRoleName.SuperAdmin}', '{AppUserRoleName.SuperAdmin.Normalize().ToUpper()}', '{Guid.NewGuid()}'),
-                ('00000000-0000-0000-0000-000000000002', '{AppUserRoleName.Admin}', '{AppUserRoleName.Admin.Normalize().ToUpper()}', '{Guid.NewGuid()}'),
-                ('00000000-0000-0000-0000-000000000003', '{AppUserRoleName.User}', '{AppUserRoleName.User.Normalize().ToUpper()}', '{Guid.NewGuid()}'),
-                ('00000000-0000-0000-0000-000000000004', '{AppUserRoleName.Influencer}', '{AppUserRoleName.Influencer.Normalize().ToUpper()}', '{Guid.NewGuid()}');
+                ('00000000-0000-0000-0000-000000000001', '{AppUserRoleName.SuperAdmin}', '{AppUserRoleName.SuperAdmin.Normalize(false)}', '{Guid.NewGuid()}'),
+                ('00000000-0000-0000-0000-000000000002', '{AppUserRoleName.Admin}', '{AppUserRoleName.Admin.Normalize(false)}', '{Guid.NewGuid()}'),
+                ('00000000-0000-0000-0000-000000000003', '{AppUserRoleName.User}', '{AppUserRoleName.User.Normalize(false)}', '{Guid.NewGuid()}'),
+                ('00000000-0000-0000-0000-000000000004', '{AppUserRoleName.Influencer}', '{AppUserRoleName.Influencer.Normalize(false)}', '{Guid.NewGuid()}');
             ");
         }
 

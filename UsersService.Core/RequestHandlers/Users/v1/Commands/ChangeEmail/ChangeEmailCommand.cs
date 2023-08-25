@@ -9,7 +9,7 @@ public class ChangeEmailCommand : IRequest
     public string NewEmail
     {
         get => _newEmail;
-        set => _newEmail = value.NormalizeForDb(false);
+        set => _newEmail = value.NormalizeEmail();
     }
 
     public string ConfirmationCode { get; set; } = string.Empty;

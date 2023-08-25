@@ -48,7 +48,7 @@ public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUs
         }
 
         var userId = userInfo.Email is not null
-            ? await _userRepository.GetUserIdByConfirmedEmailAsync(userInfo.Email.NormalizeForDb(false))
+            ? await _userRepository.GetUserIdByConfirmedEmailAsync(userInfo.Email.NormalizeEmail())
             : null;
 
         if (!userId.HasValue)

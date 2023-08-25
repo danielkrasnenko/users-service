@@ -9,7 +9,7 @@ public class ChangePhoneNumberCommand : IRequest
     public string NewPhoneNumber
     {
         get => _newPhoneNumber;
-        set => _newPhoneNumber = value.FormatPhoneNumberForDb();
+        set => _newPhoneNumber = value.FormatPhoneNumber();
     }
     
     public string ConfirmationCode { get; set; } = string.Empty;

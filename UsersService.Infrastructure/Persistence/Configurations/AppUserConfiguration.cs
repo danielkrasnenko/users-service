@@ -19,17 +19,12 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         builder.Property(u => u.Name)
             .HasMaxLength(CommonConfigurationConstants.NameMaxLength);
 
-        // builder.Property(u => u.UserName)
-        //     .HasMaxLength(CommonConfigurationConstants.UsernameMaxLength);
-
         builder.Property(u => u.Email)
-            // .IsRequired()
             .HasMaxLength(CommonConfigurationConstants.EmailMaxLength);
 
         builder.Property(u => u.PhoneNumber)
-            // .IsRequired()
             .HasMaxLength(CommonConfigurationConstants.PhoneNumberMaxLength);
-        
+
         builder.Ignore(u => u.NormalizedEmail);
 
         builder.Ignore(u => u.UserName);
@@ -68,12 +63,12 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
             .WithOne(l => l.User)
             .HasForeignKey(l => l.UserId);
 
+        builder.HasIndex(u => u.Email);
+
         builder.HasIndex(u => u.PhoneNumber).IsUnique();
 
         builder.HasIndex(u => u.Email)
             .IsUnique()
             .HasFilter($"{nameof(AppUser.EmailConfirmed).ToSnakeCase()}");
-
-        // builder.HasIndex(u => u.NormalizedUserName).IsUnique(false);
     }
 }
