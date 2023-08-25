@@ -210,9 +210,7 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasName("pk_asp_net_users");
 
                     b.HasIndex("Email")
-                        .IsUnique()
-                        .HasDatabaseName("ix_asp_net_users_email")
-                        .HasFilter("email_confirmed");
+                        .HasDatabaseName("ix_asp_net_users_email");
 
                     b.HasIndex("InviterId")
                         .HasDatabaseName("ix_asp_net_users_inviter_id");
@@ -220,6 +218,11 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.HasIndex("PhoneNumber")
                         .IsUnique()
                         .HasDatabaseName("ix_asp_net_users_phone_number");
+
+                    b.HasIndex(new[] { "Email" }, "unique confirmed email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_asp_net_users_email1")
+                        .HasFilter("email_confirmed");
 
                     b.ToTable("asp_net_users", (string)null);
                 });

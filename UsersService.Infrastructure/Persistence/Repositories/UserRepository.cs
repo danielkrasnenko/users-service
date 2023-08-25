@@ -270,14 +270,13 @@ public class UserRepository : RepositoryBase, IUserRepository
         return Context.Users.AnyAsync(u => u.Id == userId && u.InviterId.HasValue);
     }
 
-    private AppUser GenerateUser(RegisterUserCommand command, bool phoneNumberIsConfirmed, bool emailIsConfirmed) => new()
+    private AppUser GenerateUser(RegisterUserCommand command, bool phoneNumberConfirmed, bool emailConfirmed) => new()
     {
         Name = command.Name,
-        UserName = command.Email,
         Email = command.Email,
-        EmailConfirmed = emailIsConfirmed,
+        EmailConfirmed = emailConfirmed,
         PhoneNumber = command.PhoneNumber,
-        PhoneNumberConfirmed = phoneNumberIsConfirmed,
+        PhoneNumberConfirmed = phoneNumberConfirmed,
         Language = command.Language,
         InviterId = command.InviterId,
         RegisteredAt = command.RegisteredAt,

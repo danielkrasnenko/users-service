@@ -309,6 +309,11 @@ namespace UsersService.Infrastructure.Persistence.Migrations
             migrationBuilder.CreateIndex(
                 name: "ix_asp_net_users_email",
                 table: "asp_net_users",
+                column: "email");
+
+            migrationBuilder.CreateIndex(
+                name: "ix_asp_net_users_email1",
+                table: "asp_net_users",
                 column: "email",
                 unique: true,
                 filter: "email_confirmed");

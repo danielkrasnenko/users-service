@@ -15,8 +15,8 @@ using UsersService.Infrastructure.Persistence;
 namespace UsersService.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20230825140658_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20230825165800_PopulateAppRoles")]
+    partial class PopulateAppRoles
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -213,9 +213,7 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasName("pk_asp_net_users");
 
                     b.HasIndex("Email")
-                        .IsUnique()
-                        .HasDatabaseName("ix_asp_net_users_email")
-                        .HasFilter("email_confirmed");
+                        .HasDatabaseName("ix_asp_net_users_email");
 
                     b.HasIndex("InviterId")
                         .HasDatabaseName("ix_asp_net_users_inviter_id");
@@ -223,6 +221,11 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.HasIndex("PhoneNumber")
                         .IsUnique()
                         .HasDatabaseName("ix_asp_net_users_phone_number");
+
+                    b.HasIndex(new[] { "Email" }, "unique confirmed email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_asp_net_users_email1")
+                        .HasFilter("email_confirmed");
 
                     b.ToTable("asp_net_users", (string)null);
                 });

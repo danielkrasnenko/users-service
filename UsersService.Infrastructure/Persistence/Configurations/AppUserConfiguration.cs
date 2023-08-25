@@ -67,7 +67,7 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
 
         builder.HasIndex(u => u.PhoneNumber).IsUnique();
 
-        builder.HasIndex(u => u.Email)
+        builder.HasIndex(u => u.Email, "unique confirmed email")
             .IsUnique()
             .HasFilter($"{nameof(AppUser.EmailConfirmed).ToSnakeCase()}");
     }
