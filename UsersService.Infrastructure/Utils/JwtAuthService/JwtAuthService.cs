@@ -33,13 +33,14 @@ public class JwtAuthService : IJwtAuthService
     /// <summary>
     /// Generates an access token for a user and his/her role
     /// </summary>
-    /// <param name="user">The user to generate access token for</param>
+    /// <param name="userId">The user ID to generate access token for</param>
+    /// <param name="userRoles">User roles in the app</param>
     /// <returns>The Task that represents the asynchronous operation,
     /// containing a Tuple of new encrypted access token and its expiration date</returns>
     /// <exception cref="BaseArgumentException">User does not have a role</exception>
-    public (string token, DateTime expirationDate) GenerateAccessToken(UserDto user)
+    public (string token, DateTime expirationDate) GenerateAccessToken(Guid userId, List<string> userRoles)
     {
-        var claims = BuildUserClaims(user);
+        var claims = BuildUserClaims(userId, userRoles);
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
@@ -145,18 +146,16 @@ public class JwtAuthService : IJwtAuthService
 
     private SigningCredentials SigningCredentials => new (BasicJwtAuthService.GetSymmetricSecurityKey(_authSettings.Secret), JwtAuthSettings.SecurityAlgorithm);
 
-    private List<Claim> BuildUserClaims(UserDto user)
+    private List<Claim> BuildUserClaims(Guid userId, List<string> userRoles)
     {
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(JwtRegisteredClaimNames.AuthTime, _appClock.CurrentTimestamp.ToString(CultureInfo.InvariantCulture)),
-            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new(ClaimTypes.Email, user.Email),
-            new(ClaimTypes.Name, user.Name)
+            new(ClaimTypes.NameIdentifier, userId.ToString())
         };
-        
-        foreach (var role in user.Roles)
+
+        foreach (var role in userRoles)
         {
             claims.Add(new Claim(ClaimTypes.Role, role));
         }

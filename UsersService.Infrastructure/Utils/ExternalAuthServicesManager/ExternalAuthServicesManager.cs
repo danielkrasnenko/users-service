@@ -25,7 +25,7 @@ public class ExternalAuthServicesManager : IExternalAuthServicesManager
         _googleAuthService = googleAuthService;
         _facebookAuthService = facebookAuthService;
     }
-    
+
     public async Task<IExternalAuthServiceUserInfo> GetUserInfoAsync(ExternalAuthService externalAuthService, string authCode) => externalAuthService switch
     {
         ExternalAuthService.Apple => await _appleAuthService.GetUserInfoAsync(authCode),

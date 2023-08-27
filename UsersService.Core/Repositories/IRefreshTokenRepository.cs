@@ -11,7 +11,7 @@ public interface IRefreshTokenRepository : IRepository
 
     Task<RefreshTokenResponse?> GetAsync(Guid userId, string value);
 
-    Task<RefreshTokenWithUserResponse?> GetWithOwnerAsync(string value, Guid userId);
+    Task<RefreshTokenData?> GetDataAsync(string value, Guid userId);
 
     Task<bool> ExistsAsync(Guid userId, Guid deviceId);
 

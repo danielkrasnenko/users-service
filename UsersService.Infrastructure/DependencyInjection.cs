@@ -51,7 +51,8 @@ public static class DependencyInjection
 
             busCfg.UsingRabbitMq((_, cfg) =>
             {
-                var rabbitMqSettings = configuration.GetValue<RabbitMqSettings>(RabbitMqSettings.RabbitMq);
+                var rabbitMqSettings = configuration.GetSection(RabbitMqSettings.RabbitMq).Get<RabbitMqSettings>();
+
                 cfg.Host(new Uri(rabbitMqSettings!.Uri), h =>
                 {
                     h.Username(rabbitMqSettings.Username);
@@ -108,7 +109,7 @@ public static class DependencyInjection
 
         return builder;
     }
-    
+
     private static void MapEnums(this INpgsqlTypeMapper dataSourceBuilder)
     {
         dataSourceBuilder.MapEnum<AppUserStatus>();
@@ -124,8 +125,8 @@ public static class DependencyInjection
             .AddIdentity<AppUser, AppRole>(opt => opt.User.AllowedUserNameCharacters = string.Empty)
             .AddRoles<AppRole>()
             .AddEntityFrameworkStores<AppDbContext>()
-            .AddUserStore<UserStore<AppUser, AppRole, AppDbContext, Guid>>()
-            .AddRoleStore<RoleStore<AppRole, AppDbContext, Guid>>()
+            .AddUserStore<UserStore<AppUser, AppRole, AppDbContext, Guid, IdentityUserClaim<Guid>, AppUserRole, AppUserLogin, IdentityUserToken<Guid>, IdentityRoleClaim<Guid>>>()
+            .AddRoleStore<RoleStore<AppRole, AppDbContext, Guid, AppUserRole, IdentityRoleClaim<Guid>>>()
             .AddDefaultTokenProviders();
     }
 }

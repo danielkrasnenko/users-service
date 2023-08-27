@@ -19,8 +19,6 @@ public static class Startup
 {
     private const string ResourcesPath = "Resources";
 
-    private const string ApiVersionKey = "x-api-version";
-
     private const string ApiVersionFormat = "'v'VVV";
 
     private const string ServiceName = "Users Service";
@@ -44,9 +42,7 @@ public static class Startup
             opt.DefaultApiVersion = new ApiVersion(1, 0);
             opt.AssumeDefaultVersionWhenUnspecified = true;
             opt.ReportApiVersions = true;
-            opt.ApiVersionReader = ApiVersionReader.Combine(new UrlSegmentApiVersionReader(),
-                new HeaderApiVersionReader(ApiVersionKey),
-                new MediaTypeApiVersionReader(ApiVersionKey));
+            opt.ApiVersionReader = new UrlSegmentApiVersionReader();
         });
 
         services.AddVersionedApiExplorer(opt =>
@@ -94,9 +90,9 @@ public static class Startup
             SupportedUICultures = supportedCultures,
             ApplyCurrentCultureToResponseHeaders = true
         });
-        
+
         app.UseCustomExceptionHandler();
-        
+
         app.UseRouting();
         app.UseAuthentication();
         app.UseAuthorization();

@@ -75,8 +75,8 @@ public class CustomExceptionHandlerMiddleware
 
     private Task HandleInternalServerException(Exception exception, HttpContext httpContext)
     {
-        httpContext = SetStatusCode( httpContext, HttpStatusCode.InternalServerError);
-        
+        httpContext = SetStatusCode(httpContext, HttpStatusCode.InternalServerError);
+
         _logger.LogError(exception, "{Message}", exception.Message);
 
         return WriteResponseAsync(httpContext, exception);

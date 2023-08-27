@@ -36,12 +36,22 @@ public class RefreshTokenRepository : RepositoryBase, IRefreshTokenRepository
             .FirstOrDefaultAsync();
     }
 
-    public Task<RefreshTokenWithUserResponse?> GetWithOwnerAsync(string value, Guid userId)
+    public Task<RefreshTokenData?> GetDataAsync(string value, Guid userId)
     {
         return Context.RefreshTokens
             .Where(rt => rt.Value == value && rt.UserId == userId)
             .Include(rt => rt.User)
-            .ProjectTo<RefreshTokenWithUserResponse>(_mapper.ConfigurationProvider)
+            .Select(rt => new RefreshTokenData
+            {
+                Id = rt.Id,
+                Value = rt.Value,
+                DeviceId = rt.DeviceId,
+                ExpirationDate = rt.ExpirationDate,
+                CreatedAt = rt.CreatedAt,
+                LastModifiedAt = rt.LastModifiedAt,
+                UserId = rt.UserId,
+                UserRoles = rt.User.UserRoles.Select(r => r.Role.Name).ToList()
+            })
             .FirstOrDefaultAsync();
     }
 

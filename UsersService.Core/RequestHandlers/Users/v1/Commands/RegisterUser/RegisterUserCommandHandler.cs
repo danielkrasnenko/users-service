@@ -1,5 +1,6 @@
 using MediatR;
 using SharedKernel.Enums;
+using SharedKernel.Exceptions.Base;
 using SharedKernel.Messages.Account;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.AppClock;
@@ -103,34 +104,42 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
             throw new BadRequestException(UserResources.CouldNotRegister);
         }
 
-        // TODO Wrap in Try/Catch. Make as Sending, not Publishing
-        // Create Account in AccountsService
-        var response = await _messageRequester.RequestAsync<CreateAccountMessage, AccountCreatedMessage>(
-            new CreateAccountMessage
+        // Create Account in AccountsService and initiate Customer creation in ProfilesService
+        try
+        {
+            var response = await _messageRequester.RequestAsync<CreateAccountMessage, AccountCreatedMessage>(
+                new CreateAccountMessage
+                {
+                    UserId = userId.Value,
+                    UserName = request.Name,
+                    UserPhoneNumber = request.PhoneNumber,
+                    UserEmail = request.Email,
+                    UserEmailConfirmed = emailConfirmed,
+                    UserInviterId = request.InviterId,
+                    UserStatus = AppUserStatus.Active
+                });
+
+            // Notify others about creates User, Account and Customer
+            await _messagePublisher.PublishAsync(new UserRegisteredMessage
             {
                 UserId = userId.Value,
-                UserName = request.Name,
-                UserPhoneNumber = request.PhoneNumber,
-                UserEmail = request.Email,
-                UserEmailConfirmed = emailConfirmed,
-                UserInviterId = request.InviterId,
-                UserStatus = AppUserStatus.Active
+                PhoneNumber = request.PhoneNumber,
+                Email = request.Email,
+                EmailConfirmed = emailConfirmed,
+                InviterId = request.InviterId,
+                Status = AppUserStatus.Active,
+                SubscriptionType = response.SubscriptionType,
+                Customer = response.UserCustomer
             });
 
-        await _repository.CommitTransactionAsync();
-
-        // Notify others about creates User, Account and Customer
-        await _messagePublisher.PublishAsync(new UserRegisteredMessage
+            await _repository.CommitTransactionAsync();
+        }
+        catch (Exception)
         {
-            UserId = userId.Value,
-            PhoneNumber = request.PhoneNumber,
-            Email = request.Email,
-            EmailConfirmed = emailConfirmed,
-            InviterId = request.InviterId,
-            Status = AppUserStatus.Active,
-            SubscriptionType = response.SubscriptionType,
-            Customer = response.UserCustomer
-        });
+            await _repository.RollBackTransactionAsync();
+
+            throw new InvalidAppStateException("Could not initiate Account creation");
+        }
 
         return await _mediator.Send(new CreateAuthTokensCommand
         {

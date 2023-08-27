@@ -2,7 +2,6 @@ using System.Net;
 using System.Security.Claims;
 using UsersService.Core.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
-using UsersService.Domain.Entities;
 
 namespace UsersService.Core.Utils.JwtAuthService;
 
@@ -11,7 +10,7 @@ namespace UsersService.Core.Utils.JwtAuthService;
 /// </summary>
 public interface IJwtAuthService
 {
-    public (string token, DateTime expirationDate) GenerateAccessToken(UserDto user);
+    public (string token, DateTime expirationDate) GenerateAccessToken(Guid userId, List<string> userRoles);
 
     public CreateRefreshTokenDto GenerateRefreshToken(Guid userId, Guid deviceId, string deviceName, string locationName,
         IPAddress ipAddress);

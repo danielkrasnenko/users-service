@@ -28,12 +28,12 @@ public class CodeConfirmationHelper : ICodeConfirmationHelper
             return false;
         }
 
-        if (IsExpired(confirmation.CodeLastSentAt))
+        if (IsExpired(confirmation.CodeGeneratedAt))
         {
             errorMessage = UserResources.ConfirmationCodeHasExpired;
             return false;
         }
-        
+
         if (confirmation.Code != enteredCode)
         {
             errorMessage = UserResources.ConfirmationCodeIsInvalid;
@@ -60,6 +60,6 @@ public class CodeConfirmationHelper : ICodeConfirmationHelper
 
     private bool IsExpired(DateTime generatedAt)
     {
-        return (_appClock.CurrentTimestamp - generatedAt).Seconds > _codeConfirmationSettings.CodeLifeTimeInSeconds;
+        return (_appClock.CurrentTimestamp - generatedAt).TotalSeconds > _codeConfirmationSettings.CodeLifeTimeInSeconds;
     }
 }

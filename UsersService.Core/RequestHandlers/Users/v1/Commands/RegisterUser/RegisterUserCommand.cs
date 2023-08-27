@@ -108,9 +108,9 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     /// </summary>
     public JsonIpAddressInput IpAddress { get; set; } = null!;
 
-    [JsonInclude]
+    [JsonIgnore]
     public DateTime LastLoggedInAt { get; set; }
 
-    [JsonInclude]
+    [JsonIgnore]
     public DateTime RegisteredAt { get; set; }
 }

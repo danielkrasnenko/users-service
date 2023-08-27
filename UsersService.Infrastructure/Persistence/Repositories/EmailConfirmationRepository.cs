@@ -37,6 +37,8 @@ public class EmailConfirmationRepository : RepositoryBase, IEmailConfirmationRep
             CreatedAt = createdAt
         };
 
+        Context.EmailConfirmations.Add(confirmation);
+
         await Context.SaveChangesAsync();
 
         return _mapper.Map<EmailConfirmationDto>(confirmation);

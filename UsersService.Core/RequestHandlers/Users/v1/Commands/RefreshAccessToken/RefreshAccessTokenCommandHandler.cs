@@ -4,7 +4,7 @@ using SharedKernel.Exceptions.Base;
 using SharedKernel.Services.AppClock;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Repositories;
-using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Core.Resources.Users;
 using UsersService.Core.Utils.JwtAuthService;
 
@@ -32,14 +32,14 @@ public class RefreshAccessTokenCommandHandler : IRequestHandler<RefreshAccessTok
     {
         var userId = ExtractUserIdFromAccessToken(request.AccessToken);
 
-        var refreshToken = await _refreshTokenRepository.GetWithOwnerAsync(request.RefreshTokenValue, userId);
+        var refreshTokenData = await _refreshTokenRepository.GetDataAsync(request.RefreshTokenValue, userId);
 
-        if (refreshToken is null || refreshToken.ExpirationDate < _appClock.CurrentTimestamp)
+        if (refreshTokenData is null || refreshTokenData.ExpirationDate < _appClock.CurrentTimestamp)
         {
             throw new BadRequestException(UserResources.RefreshTokenWasNotFoundOrExpired);
         }
 
-        var (accessToken, accessTokenExpirationDate) = TryCreateAccessTokenAsync(refreshToken.User);
+        var (accessToken, accessTokenExpirationDate) = TryCreateAccessTokenAsync(refreshTokenData);
 
         return new RefreshAccessTokenResponse
         {
@@ -70,12 +70,12 @@ public class RefreshAccessTokenCommandHandler : IRequestHandler<RefreshAccessTok
 
         return userId;
     }
-    
-    private (string token, DateTime expirationDate) TryCreateAccessTokenAsync(UserDto user)
+
+    private (string token, DateTime expirationDate) TryCreateAccessTokenAsync(RefreshTokenData refreshTokenData)
     {
         try
         {
-            return _jwtAuthService.GenerateAccessToken(user);
+            return _jwtAuthService.GenerateAccessToken(refreshTokenData.UserId, refreshTokenData.UserRoles);
         }
         catch (BaseArgumentException exception)
         {

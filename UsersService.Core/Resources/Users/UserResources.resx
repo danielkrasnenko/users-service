@@ -61,7 +61,7 @@
         <value>Invalid JWT claims</value>
     </data>
     <data name="RefreshTokenWasNotFoundOrExpired" xml:space="preserve">
-        <value>Refresh token was not found or expired</value>
+        <value>Refresh token was not found or expired. You need to log in again.</value>
     </data>
     <data name="DataIsInvalid" xml:space="preserve">
         <value>Provided data is invalid</value>

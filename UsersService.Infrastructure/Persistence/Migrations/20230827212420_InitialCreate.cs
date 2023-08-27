@@ -25,8 +25,9 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    name = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
-                    normalized_name = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false)
+                    name = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                    normalized_name = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
+                    concurrency_stamp = table.Column<string>(type: "text", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -46,10 +47,17 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     last_logged_in_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     registered_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     inviter_id = table.Column<Guid>(type: "uuid", nullable: true),
+                    user_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    normalized_user_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    normalized_email = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     email_confirmed = table.Column<bool>(type: "boolean", nullable: false),
                     password_hash = table.Column<string>(type: "text", nullable: true),
+                    security_stamp = table.Column<string>(type: "text", nullable: true),
+                    concurrency_stamp = table.Column<string>(type: "text", nullable: true),
                     phone_number_confirmed = table.Column<bool>(type: "boolean", nullable: false),
                     two_factor_enabled = table.Column<bool>(type: "boolean", nullable: false),
+                    lockout_end = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    lockout_enabled = table.Column<bool>(type: "boolean", nullable: false),
                     access_failed_count = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
@@ -307,6 +315,11 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 column: "role_id");
 
             migrationBuilder.CreateIndex(
+                name: "EmailIndex",
+                table: "asp_net_users",
+                column: "normalized_email");
+
+            migrationBuilder.CreateIndex(
                 name: "ix_asp_net_users_email",
                 table: "asp_net_users",
                 column: "email");
@@ -327,6 +340,12 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 name: "ix_asp_net_users_phone_number",
                 table: "asp_net_users",
                 column: "phone_number",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "UserNameIndex",
+                table: "asp_net_users",
+                column: "normalized_user_name",
                 unique: true);
 
             migrationBuilder.CreateIndex(

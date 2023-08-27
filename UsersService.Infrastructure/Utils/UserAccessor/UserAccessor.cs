@@ -65,7 +65,7 @@ public class UserAccessor : IUserAccessor
     private Guid RetrieveUserId()
     {
         var retrievedStringId = ClaimsPrincipal.FindFirst(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
-        
+
         if (retrievedStringId is null)
         {
             throw new ApplicationException();

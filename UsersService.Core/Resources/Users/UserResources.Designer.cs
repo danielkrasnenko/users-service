@@ -222,7 +222,7 @@ namespace UsersService.Core.Resources.Users {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Refresh token was not found or expired.
+        ///   Looks up a localized string similar to Refresh token was not found or expired. You need to log in again..
         /// </summary>
         public static string RefreshTokenWasNotFoundOrExpired {
             get {

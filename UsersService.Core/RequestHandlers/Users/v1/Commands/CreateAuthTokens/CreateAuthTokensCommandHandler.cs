@@ -26,14 +26,13 @@ public class CreateAuthTokensCommandHandler : IRequestHandler<CreateAuthTokensCo
 
     public async Task<AuthenticationDataResponse> Handle(CreateAuthTokensCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userRepository.GetAsync(request.UserId);
-        var (accessToken, accessTokenExpirationDate) = TryCreateAccessToken(user);
+        var userRoles = await _userRepository.GetRolesAsync(request.UserId);
+        var (accessToken, accessTokenExpirationDate) = TryCreateAccessToken(request.UserId, userRoles);
 
-        var refreshToken = await GetRefreshTokenAsync(user.Id, request);
+        var refreshToken = await GetRefreshTokenAsync(request.UserId, request);
 
         return new AuthenticationDataResponse
         {
-            User = user,
             AccessToken = accessToken,
             AccessTokenExpirationDate = accessTokenExpirationDate,
             RefreshTokenValue = refreshToken.Value,
@@ -43,11 +42,11 @@ public class CreateAuthTokensCommandHandler : IRequestHandler<CreateAuthTokensCo
         };
     }
 
-    private (string token, DateTime expirationDate) TryCreateAccessToken(UserDto user)
+    private (string token, DateTime expirationDate) TryCreateAccessToken(Guid userId, List<string> userRoles)
     {
         try
         {
-            return _jwtAuthService.GenerateAccessToken(user);
+            return _jwtAuthService.GenerateAccessToken(userId, userRoles);
         }
         catch (BaseArgumentException exception)
         {

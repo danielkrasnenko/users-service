@@ -8,14 +8,14 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 public class UserDto : IMapFrom<AppUser>
 {
     public Guid Id { get; set; }
-    
-    public string Name { get; set; } = string.Empty;
 
-    public string Email { get; set; } = string.Empty;
-    
+    public string Name { get; set; } = null!;
+
+    public string Email { get; set; } = null!;
+
     public bool EmailConfirmed { get; set; }
 
-    public string PhoneNumber { get; set; } = string.Empty;
+    public string PhoneNumber { get; set; } = null!;
 
     public bool PhoneNumberConfirmed { get; set; }
 
@@ -24,7 +24,7 @@ public class UserDto : IMapFrom<AppUser>
     public Language Language { get; set; }
 
     public DateTime RegisteredAt { get; set; }
-    
+
     public Guid? InviterId { get; set; }
 
     public List<string> Roles { get; set; } = null!;

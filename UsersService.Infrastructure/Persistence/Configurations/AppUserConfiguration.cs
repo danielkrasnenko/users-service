@@ -22,22 +22,20 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         builder.Property(u => u.Email)
             .HasMaxLength(CommonConfigurationConstants.EmailMaxLength);
 
+        builder.Property(u => u.NormalizedEmail)
+            .IsRequired()
+            .HasMaxLength(CommonConfigurationConstants.EmailMaxLength);
+
         builder.Property(u => u.PhoneNumber)
             .HasMaxLength(CommonConfigurationConstants.PhoneNumberMaxLength);
 
-        builder.Ignore(u => u.NormalizedEmail);
+        builder.Property(u => u.UserName)
+            .IsRequired()
+            .HasMaxLength(CommonConfigurationConstants.UsernameMaxLength);
 
-        builder.Ignore(u => u.UserName);
-
-        builder.Ignore(u => u.NormalizedUserName);
-
-        builder.Ignore(u => u.SecurityStamp);
-
-        builder.Ignore(u => u.ConcurrencyStamp);
-
-        builder.Ignore(u => u.LockoutEnd);
-
-        builder.Ignore(u => u.LockoutEnabled);
+        builder.Property(u => u.NormalizedUserName)
+            .IsRequired()
+            .HasMaxLength(CommonConfigurationConstants.UsernameMaxLength);
 
         builder.HasMany(u => u.InvitedUsers)
             .WithOne(u => u.Inviter)

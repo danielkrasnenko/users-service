@@ -2,50 +2,42 @@
 using SharedKernel.Messages.User;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
-using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
-using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.Resources.Users;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.UpdateUser;
 
-public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, UserDto>
+public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand>
 {
     private readonly IUserRepository _userRepository;
 
     private readonly IUserAccessor _userAccessor;
 
-    private readonly IUserHelper _userHelper;
-
     private readonly IMessagePublisher _messagePublisher;
 
     public UpdateUserCommandHandler(IUserRepository userRepository,
-        IUserAccessor userAccessor, IUserHelper userHelper, IMessagePublisher messagePublisher)
+        IUserAccessor userAccessor, IMessagePublisher messagePublisher)
     {
         _userRepository = userRepository;
         _userAccessor = userAccessor;
-        _userHelper = userHelper;
         _messagePublisher = messagePublisher;
     }
 
-    public async Task<UserDto> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
+    public async Task<Unit> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
-        await _userHelper.CheckUserStatusAsync();
-
-        var response = await _userRepository.UpdateAsync(_userAccessor.UserId, request);
-
-        if (response is null)
+        if (!await _userRepository.UpdateIfActiveAsync(_userAccessor.UserId, request))
         {
-            throw new BadRequestException(UserResources.UserWasNotFound);
+            throw new BadRequestException(UserResources.DataIsInvalid);
         }
 
-        await _messagePublisher.PublishAsync(new UserNameChangedMessage
+        await _messagePublisher.PublishAsync(new UserDataChangedMessage
         {
             UserId = _userAccessor.UserId,
-            NewName = request.Name
+            NewName = request.Name,
+            NewLanguage = request.Language
         });
 
-        return response;
+        return Unit.Value;
     }
 }

@@ -1,10 +1,6 @@
-using SharedKernel.Mappings;
-using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
-using UsersService.Domain.Entities;
-
 namespace UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 
-public class RefreshTokenWithUserResponse : IMapFrom<RefreshToken>
+public class RefreshTokenData
 {
     public Guid Id { get; set; }
 
@@ -20,5 +16,5 @@ public class RefreshTokenWithUserResponse : IMapFrom<RefreshToken>
 
     public Guid UserId { get; set; }
 
-    public UserDto User { get; set; } = null!;
+    public List<string> UserRoles { get; set; } = null!;
 }

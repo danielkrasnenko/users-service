@@ -24,7 +24,6 @@ using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Core.RequestHandlers.Users.v1.Queries.CheckEmail;
 using UsersService.Core.RequestHandlers.Users.v1.Queries.CheckPhoneNumber;
-using UsersService.Core.RequestHandlers.Users.v1.Queries.CheckUser;
 using UsersService.Core.RequestHandlers.Users.v1.Queries.CheckUserReport;
 using UsersService.Core.RequestHandlers.Users.v1.Queries.GetAppleUserInfo;
 using UsersService.Core.RequestHandlers.Users.v1.Queries.GetExternalAuthServices;
@@ -41,7 +40,7 @@ namespace UsersService.Web.Controllers.Mobile.v1;
 /// <summary>
 /// Users Controller
 /// </summary>
-[Route("api/users-svc/mobile/v{version:apiVersion}/users")]
+[Route("api/mobile/v{version:apiVersion}/users")]
 [ApiVersion("1.0")]
 public class UsersController : ApiController
 {
@@ -50,24 +49,24 @@ public class UsersController : ApiController
     }
 
     /// <summary>
-    /// Get current user info
+    /// Get current user
     /// </summary>
     /// <returns>User info</returns>
-    [HttpGet("user/info")]
+    [HttpGet("user")]
     public Task<UserDto> GetUser() => Sender.Send(new GetUserQuery());
 
     /// <summary>
-    /// Get user information from specified external authentication service
+    /// Get user info from specified external authentication service
     /// </summary>
     /// <param name="query">External authentication service and access token to it</param>
     /// <returns>User info from specified external authentication service</returns>
-    [HttpGet("user/info/external-service")]
+    [HttpGet("user/info/external-auth-service")]
     [AllowAnonymous]
     public Task<GetExternalAuthServiceUserInfoResponse> GetExternalAuthServiceUserInfo(
         [FromQuery] GetExternalAuthServiceUserInfoQuery query) => Sender.Send(query);
 
     /// <summary>
-    /// Get user information from Apple
+    /// Get user info from Apple
     /// </summary>
     /// <param name="query">Authorization Code</param>
     /// <returns>User data</returns>
@@ -76,16 +75,16 @@ public class UsersController : ApiController
     public Task<IAppleUserInfo> GetAppleUserInfo([FromQuery] GetAppleUserInfoQuery query) => Sender.Send(query);
 
     /// <summary>
-    /// Get user information from Google
+    /// Get user info from Google
     /// </summary>
     /// <param name="query">Authorization Code</param>
     /// <returns>User data</returns>
     [HttpGet("user/info/google")]
     [AllowAnonymous]
     public Task<IGoogleUserInfo> GetGoogleUserInfo([FromQuery] GetGoogleUserInfoQuery query) => Sender.Send(query);
-    
+
     /// <summary>
-    /// Get user information from Facebook
+    /// Get user info from Facebook
     /// </summary>
     /// <param name="query">Authorization Code</param>
     /// <returns>User data</returns>
@@ -93,7 +92,13 @@ public class UsersController : ApiController
     [AllowAnonymous]
     public Task<IFacebookUserInfo> GetFacebookUserInfo([FromQuery] GetFacebookUserInfoQuery query) => Sender.Send(query);
 
-    // TODO Is it okay to allow to check it?
+    /// <summary>
+    /// Get external auth services linked to the current user
+    /// </summary>
+    /// <returns>Linked external auth services</returns>
+    [HttpGet("user/external-auth-services")]
+    public Task<IEnumerable<GetExternalAuthServiceResponse>> GetExternalAuthServices() => Sender.Send(new GetExternalAuthServicesQuery());
+
     /// <summary>
     /// Check if an email is already taken
     /// </summary>
@@ -103,7 +108,6 @@ public class UsersController : ApiController
     [AllowAnonymous]
     public Task<CheckEmailResponse> CheckEmail([FromQuery] CheckEmailQuery query) => Sender.Send(query);
 
-    // TODO Is it okay to allow to check it?
     /// <summary>
     /// Check if a phone number is already taken
     /// </summary>
@@ -114,21 +118,26 @@ public class UsersController : ApiController
     public Task<CheckPhoneNumberResponse> CheckPhoneNumber([FromQuery] CheckPhoneNumberQuery query) => Sender.Send(query);
 
     /// <summary>
-    /// Check if a user exists
-    /// </summary>
-    /// <param name="query">User ID</param>
-    /// <returns>Whether a user exists</returns>
-    [HttpGet("{userId:guid}/check")]
-    [AllowAnonymous]
-    public Task<CheckUserResponse> CheckUser([FromRoute] CheckUserQuery query) => Sender.Send(query);
-
-    /// <summary>
     /// Update user
     /// </summary>
     /// <param name="command">User data to update</param>
     /// <returns>Updated user data</returns>
     [HttpPut("user")]
-    public Task<UserDto> UpdateUser([FromBody] UpdateUserCommand command) => Sender.Send(command);
+    public Task UpdateUser([FromBody] UpdateUserCommand command) => Sender.Send(command);
+
+    /// <summary>
+    /// Change email
+    /// </summary>
+    /// <param name="command">New email with confirmation code</param>
+    [HttpPatch("user/email")]
+    public Task ChangeEmail([FromBody] ChangeEmailCommand command) => Sender.Send(command);
+
+    /// <summary>
+    /// Change phone number
+    /// </summary>
+    /// <param name="command">New phone number with confirmation code</param>
+    [HttpPatch("user/phone-number")]
+    public Task ChangePhoneNumber([FromBody] ChangePhoneNumberCommand command) => Sender.Send(command);
 
     /// <summary>
     /// Block a user
@@ -192,7 +201,7 @@ public class UsersController : ApiController
     public Task<AuthenticationDataResponse> LoginUserByPhoneNumber([FromBody] LoginUserByPhoneNumberCommand command) => Sender.Send(command);
 
     /// <summary>
-    /// Login a user via a supported external authentication service
+    /// Login via an external authentication service
     /// </summary>
     /// <param name="command">External authentication service, its access token and an optional refresh token if exists on a device</param>
     /// <returns>Access and Refresh tokens with their expiration dates, device ID</returns>
@@ -235,20 +244,6 @@ public class UsersController : ApiController
     public Task ConfirmEmail([FromBody] ConfirmEmailCommand command) => Sender.Send(command);
 
     /// <summary>
-    /// Change email
-    /// </summary>
-    /// <param name="command">New email with confirmation code</param>
-    [HttpPatch("auth/email")]
-    public Task ChangeEmail([FromBody] ChangeEmailCommand command) => Sender.Send(command);
-
-    /// <summary>
-    /// Change phone number
-    /// </summary>
-    /// <param name="command">New phone number with confirmation code</param>
-    [HttpPatch("auth/phone-number")]
-    public Task ChangePhoneNumber([FromBody] ChangePhoneNumberCommand command) => Sender.Send(command);
-
-    /// <summary>
     /// Change password
     /// </summary>
     /// <param name="command">Data for changing password</param>
@@ -256,7 +251,7 @@ public class UsersController : ApiController
     public Task ChangePassword([FromBody] ChangePasswordCommand command) => Sender.Send(command);
 
     /// <summary>
-    /// Reset the password by email
+    /// Reset password by email
     /// </summary>
     /// <param name="command">Data for resetting a password</param>
     [HttpPatch("auth/reset-password/email")]
@@ -264,19 +259,12 @@ public class UsersController : ApiController
     public Task ResetPasswordByEmail([FromBody] ResetPasswordByEmailCommand command) => Sender.Send(command);
 
     /// <summary>
-    /// Reset the password by phone number
+    /// Reset password by phone number
     /// </summary>
     /// <param name="command">Data for resetting a password</param>
     [HttpPatch("auth/reset-password/phone-number")]
     [AllowAnonymous]
     public Task ResetPasswordByPhoneNumber([FromBody] ResetPasswordByPhoneNumberCommand command) => Sender.Send(command);
-
-    /// <summary>
-    /// Get external auth services linked to the current user
-    /// </summary>
-    /// <returns>Linked external auth services</returns>
-    [HttpGet("auth/external-services")]
-    public Task<IEnumerable<GetExternalAuthServiceResponse>> GetExternalAuthServices() => Sender.Send(new GetExternalAuthServicesQuery());
 
     /// <summary>
     /// Link an external auth service to the current user
