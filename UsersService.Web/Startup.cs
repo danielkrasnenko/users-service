@@ -10,8 +10,10 @@ using UsersService.Core;
 using UsersService.Core.Helpers;
 using UsersService.Core.Utils.HttpService;
 using UsersService.Infrastructure;
+using UsersService.Infrastructure.AppSettings;
 using UsersService.Infrastructure.Utils.HttpService;
 using UsersService.Web.Extensions;
+using UsersService.Web.Middlewares;
 
 namespace UsersService.Web;
 
@@ -22,6 +24,11 @@ public static class Startup
     private const string ApiVersionFormat = "'v'VVV";
 
     private const string ServiceName = "Users Service";
+
+    private static DeploymentSettings? ReadDeploymentConfiguration(WebApplication app)
+    {
+        return app.Configuration.GetSection(DeploymentSettings.SectionName).Get<DeploymentSettings>();
+    }
 
     // Add services to the container
     public static void ConfigureServices(IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
@@ -69,12 +76,38 @@ public static class Startup
     // Configure the HTTP request pipeline.
     public static void Configure(WebApplication app)
     {
-        if (app.Environment.IsDevelopment())
+        var deploymentSettings = ReadDeploymentConfiguration(app);
+
+        var useHSTSDefault = !app.Environment.IsDevelopment();
+        var useHSTS = deploymentSettings?.UseHSTS ?? useHSTSDefault;
+
+        var enableDevelopersPageDefault = app.Environment.IsDevelopment() || app.Environment.IsStaging();
+        var enableDevelopersPage = deploymentSettings?.EnableDevelopersPage ?? enableDevelopersPageDefault;
+
+        var enableApiDocsDefault = app.Environment.IsDevelopment() || app.Environment.IsStaging();
+        var enableApiDocs = deploymentSettings?.EnableApiDocs ?? enableApiDocsDefault;
+
+        app.Use(async (ctx, next) =>
+        {
+            if (ctx.Request.Path.Value?.StartsWith("/favicon") ?? false)
+            {
+                ctx.Response.StatusCode = StatusCodes.Status404NotFound;
+                return;
+            }
+            await next.Invoke();
+        });
+
+        if (enableDevelopersPage)
         {
             app.UseDeveloperExceptionPage();
+        }
+
+        if (enableApiDocs)
+        {
             app.UseGeneratedApiVersioning();
         }
-        else
+
+        if (useHSTS)
         {
             app.UseHsts();
             app.UseHttpsRedirection();
