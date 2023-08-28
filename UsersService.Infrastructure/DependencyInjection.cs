@@ -40,7 +40,7 @@ public static class DependencyInjection
 
         services.AddMassTransit(busCfg =>
         {
-            busCfg.SetSnakeCaseEndpointNameFormatter();
+            busCfg.SetEndpointNameFormatter(new SnakeCaseEndpointNameFormatter("users_service__", false));
 
             // busCfg.AddEntityFrameworkOutbox<AppDbContext>(cfg =>
             // {

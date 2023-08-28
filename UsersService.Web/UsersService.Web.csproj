@@ -6,7 +6,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <DocumentationFile>UsersService.Web.xml</DocumentationFile>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-        <UserSecretsId>beb9ad0e-a577-4f19-a13d-dacd838b296e</UserSecretsId>
+        <UserSecretsId>abfa7add-c056-4f35-9812-749cc16914a0</UserSecretsId>
     </PropertyGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
