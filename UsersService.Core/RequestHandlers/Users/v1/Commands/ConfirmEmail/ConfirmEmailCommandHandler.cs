@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using SharedKernel.Enums;
+using SharedKernel.Exceptions.Base;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
@@ -12,6 +13,8 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.ConfirmEmail;
 
 public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
 {
+    private readonly IRepository _repository;
+
     private readonly IUserRepository _userRepository;
 
     private readonly IEmailConfirmationRepository _emailConfirmationRepository;
@@ -20,20 +23,22 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
 
     private readonly ICodeConfirmationHelper _codeConfirmationHelper;
 
-    private readonly IMessagePublisher _messagePublisher;
+    private readonly ITransactionalDispatcher _transactionalDispatcher;
 
     public ConfirmEmailCommandHandler(
+        IRepository repository,
         IUserRepository userRepository,
         IEmailConfirmationRepository emailConfirmationRepository,
         IUserAccessor userAccessor,
         ICodeConfirmationHelper codeConfirmationHelper,
-        IMessagePublisher messagePublisher)
+        ITransactionalDispatcher transactionalDispatcher)
     {
+        _repository = repository;
         _userRepository = userRepository;
         _emailConfirmationRepository = emailConfirmationRepository;
         _userAccessor = userAccessor;
         _codeConfirmationHelper = codeConfirmationHelper;
-        _messagePublisher = messagePublisher;
+        _transactionalDispatcher = transactionalDispatcher;
     }
 
     public async Task<Unit> Handle(ConfirmEmailCommand request, CancellationToken cancellationToken)
@@ -55,13 +60,28 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
 
         await CheckEmailIsNotTakenAsync(userEmail);
 
-        await _userRepository.ConfirmEmailAsync(_userAccessor.UserId, confirmation!);
-
-        await _messagePublisher.PublishAsync(new UserEmailConfirmedMessage
+        try
         {
-            UserId = _userAccessor.UserId,
-            Email = userEmail
-        });
+            await _repository.BeginTransactionAsync();
+
+            await _userRepository.ConfirmEmailAsync(_userAccessor.UserId, confirmation!);
+
+            await _transactionalDispatcher.EnqueueForPublishingAsync(new UserEmailConfirmedMessage
+            {
+                UserId = _userAccessor.UserId,
+                Email = userEmail
+            });
+
+            await _repository.CommitTransactionAsync();
+
+            await _transactionalDispatcher.ReleaseAsync();
+        }
+        catch (Exception)
+        {
+            await _repository.RollBackTransactionAsync();
+
+            throw new InvalidAppStateException();
+        }
 
         return Unit.Value;
     }

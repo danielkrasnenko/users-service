@@ -1,10 +1,10 @@
 ﻿using MediatR;
+using SharedKernel.Exceptions.Base;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Helpers.UserHelper;
-using UsersService.Core.MessageBus;
 using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
 using UsersService.Core.Resources.Users;
@@ -13,6 +13,8 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.ChangePhoneNumber;
 
 public class ChangePhoneNumberCommandHandler : IRequestHandler<ChangePhoneNumberCommand>
 {
+    private readonly IRepository _repository;
+
     private readonly IUserRepository _userRepository;
 
     private readonly IPhoneNumberConfirmationRepository _phoneNumberConfirmationRepository;
@@ -23,21 +25,23 @@ public class ChangePhoneNumberCommandHandler : IRequestHandler<ChangePhoneNumber
 
     private readonly ICodeConfirmationHelper _codeConfirmationHelper;
 
-    private readonly IMessagePublisher _messagePublisher;
+    private readonly ITransactionalDispatcher _transactionalDispatcher;
 
     public ChangePhoneNumberCommandHandler(
+        IRepository repository,
         IUserRepository userRepository,
         IPhoneNumberConfirmationRepository phoneNumberConfirmationRepository,
         IUserAccessor userAccessor, IUserHelper userHelper,
         ICodeConfirmationHelper codeConfirmationHelper,
-        IMessagePublisher messagePublisher)
+        ITransactionalDispatcher transactionalDispatcher)
     {
+        _repository = repository;
         _userRepository = userRepository;
         _phoneNumberConfirmationRepository = phoneNumberConfirmationRepository;
         _userAccessor = userAccessor;
         _userHelper = userHelper;
         _codeConfirmationHelper = codeConfirmationHelper;
-        _messagePublisher = messagePublisher;
+        _transactionalDispatcher = transactionalDispatcher;
     }
 
     public async Task<Unit> Handle(ChangePhoneNumberCommand request, CancellationToken cancellationToken)
@@ -53,13 +57,28 @@ public class ChangePhoneNumberCommandHandler : IRequestHandler<ChangePhoneNumber
 
         await CheckPhoneNumberIsNotTakenAsync(request.NewPhoneNumber);
 
-        await _userRepository.ChangePhoneNumberAsync(_userAccessor.UserId, confirmation!);
-
-        await _messagePublisher.PublishAsync(new UserPhoneNumberChangedMessage
+        try
         {
-            UserId = _userAccessor.UserId,
-            NewPhoneNumber = request.NewPhoneNumber
-        });
+            await _repository.BeginTransactionAsync();
+
+            await _userRepository.ChangePhoneNumberAndUsernameAsync(_userAccessor.UserId, confirmation!);
+
+            await _transactionalDispatcher.EnqueueForPublishingAsync(new UserPhoneNumberChangedMessage
+            {
+                UserId = _userAccessor.UserId,
+                NewPhoneNumber = request.NewPhoneNumber
+            });
+
+            await _repository.CommitTransactionAsync();
+
+            await _transactionalDispatcher.ReleaseAsync();
+        }
+        catch (Exception)
+        {
+            await _repository.RollBackTransactionAsync();
+
+            throw new InvalidAppStateException();
+        }
 
         return Unit.Value;
     }

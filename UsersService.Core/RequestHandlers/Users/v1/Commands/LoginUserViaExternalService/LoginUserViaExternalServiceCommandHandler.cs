@@ -42,27 +42,16 @@ public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUs
 
         var userIdFromLogin = await _userRepository.GetUserIdByLoginAsync(request.ExternalAuthService, userInfo.Id);
 
-        if (userIdFromLogin.HasValue)
-        {
-            return await CreateTokensAsync(userIdFromLogin.Value, request, cancellationToken);
-        }
-
-        var userId = userInfo.Email is not null
-            ? await _userRepository.GetUserIdByConfirmedEmailAsync(userInfo.Email.NormalizeEmail())
-            : null;
-
-        if (!userId.HasValue)
+        if (!userIdFromLogin.HasValue)
         {
             throw new BadRequestException(UserResources.UserWasNotFound);
         }
 
-        await _externalAuthServicesManager.LinkAsync(userId.Value, request.ExternalAuthService, userInfo);
-
         await _repository.BeginTransactionAsync();
 
-        await _userRepository.UpdateAsync(userId.Value, _appClock.CurrentTimestamp);
+        await _userRepository.UpdateAsync(userIdFromLogin.Value, _appClock.CurrentTimestamp);
 
-        var response = await CreateTokensAsync(userId.Value, request, cancellationToken);
+        var response = await CreateTokensAsync(userIdFromLogin.Value, request, cancellationToken);
 
         await _repository.CommitTransactionAsync();
 

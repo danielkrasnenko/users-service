@@ -11,7 +11,7 @@ using UsersService.Infrastructure.Utils.MessageBus.MessageDispatching;
 
 namespace UsersService.Infrastructure.Utils;
 
-public static class ServicesDependencyInjection
+public static class UtilsDependencyInjection
 {
     public static void AddInfrastructureServices(this IServiceCollection services)
     {
@@ -34,5 +34,7 @@ public static class ServicesDependencyInjection
         services.AddScoped<IMessagePublisher, MessagePublisher>();
 
         services.AddScoped<IMessageSender, MessageSender>();
+
+        services.AddScoped<ITransactionalDispatcher, TransactionalDispatcher>();
     }
 }

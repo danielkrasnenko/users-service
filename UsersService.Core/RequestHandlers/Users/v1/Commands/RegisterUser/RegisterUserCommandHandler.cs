@@ -35,9 +35,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
     private readonly IAppClock _appClock;
 
-    private readonly IMessageRequester _messageRequester;
-
-    private readonly IMessagePublisher _messagePublisher;
+    private readonly ITransactionalDispatcher _transactionalDispatcher;
 
     private string? _error;
 
@@ -48,8 +46,8 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         ICodeConfirmationHelper codeConfirmationHelper,
         IMediator mediator,
         IExternalAuthServicesManager externalAuthServicesManager,
-        IAppClock appClock, IMessageRequester messageRequester,
-        IMessagePublisher messagePublisher)
+        IAppClock appClock,
+        ITransactionalDispatcher transactionalDispatcher)
     {
         _repository = repository;
         _userRepository = userRepository;
@@ -58,8 +56,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         _mediator = mediator;
         _externalAuthServicesManager = externalAuthServicesManager;
         _appClock = appClock;
-        _messageRequester = messageRequester;
-        _messagePublisher = messagePublisher;
+        _transactionalDispatcher = transactionalDispatcher;
     }
 
     public async Task<AuthenticationDataResponse> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
@@ -104,10 +101,10 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
             throw new BadRequestException(UserResources.CouldNotRegister);
         }
 
-        // Create Account in AccountsService and initiate Customer creation in ProfilesService
         try
         {
-            var response = await _messageRequester.RequestAsync<CreateAccountMessage, AccountCreatedMessage>(
+            // Create Account in AccountsService and initiate Customer creation in ProfilesService
+            var response = await _transactionalDispatcher.RequestAsync<CreateAccountMessage, AccountCreatedMessage>(
                 new CreateAccountMessage
                 {
                     UserId = userId.Value,
@@ -120,7 +117,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
                 });
 
             // Notify others about creates User, Account and Customer
-            await _messagePublisher.PublishAsync(new UserRegisteredMessage
+            await _transactionalDispatcher.EnqueueForPublishingAsync(new UserRegisteredMessage
             {
                 UserId = userId.Value,
                 PhoneNumber = request.PhoneNumber,
@@ -133,12 +130,14 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
             });
 
             await _repository.CommitTransactionAsync();
+
+            await _transactionalDispatcher.ReleaseAsync();
         }
         catch (Exception)
         {
             await _repository.RollBackTransactionAsync();
 
-            throw new InvalidAppStateException("Could not initiate Account creation");
+            throw new InvalidAppStateException(UserResources.CouldNotRegister);
         }
 
         return await _mediator.Send(new CreateAuthTokensCommand

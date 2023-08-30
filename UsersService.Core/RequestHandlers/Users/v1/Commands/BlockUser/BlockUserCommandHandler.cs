@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using SharedKernel.Exceptions.Base;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.AppClock;
 using SharedKernel.Services.UserAccessor;
@@ -12,6 +13,8 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.BlockUser;
 
 public class BlockUserCommandHandler : IRequestHandler<BlockUserCommand>
 {
+    private readonly IRepository _repository;
+
     private readonly IUserBlockRepository _userBlockRepository;
 
     private readonly IUserAccessor _userAccessor;
@@ -20,20 +23,22 @@ public class BlockUserCommandHandler : IRequestHandler<BlockUserCommand>
 
     private readonly IAppClock _appClock;
 
-    private readonly IMessagePublisher _messagePublisher;
+    private readonly ITransactionalDispatcher _transactionalDispatcher;
 
     public BlockUserCommandHandler(
+        IRepository repository,
         IUserBlockRepository userBlockRepository,
         IUserAccessor userAccessor,
         IUserHelper userHelper,
         IAppClock appClock,
-        IMessagePublisher messagePublisher)
+        ITransactionalDispatcher transactionalDispatcher)
     {
+        _repository = repository;
         _userBlockRepository = userBlockRepository;
         _userAccessor = userAccessor;
         _userHelper = userHelper;
         _appClock = appClock;
-        _messagePublisher = messagePublisher;
+        _transactionalDispatcher = transactionalDispatcher;
     }
 
     public async Task<Unit> Handle(BlockUserCommand request, CancellationToken cancellationToken)
@@ -44,15 +49,30 @@ public class BlockUserCommandHandler : IRequestHandler<BlockUserCommand>
 
         if (!await _userBlockRepository.ExistsAsync(_userAccessor.UserId, request.UserForBlockingId))
         {
-            await _userBlockRepository.CreateAsync(_userAccessor.UserId, request.UserForBlockingId,
-                _appClock.CurrentTimestamp);
-        }
+            try
+            {
+                await _repository.BeginTransactionAsync();
 
-        await _messagePublisher.PublishAsync(new UserBlockedMessage
-        {
-            InitiatorId = _userAccessor.UserId,
-            BlockedUserId = request.UserForBlockingId
-        });
+                await _userBlockRepository.CreateAsync(_userAccessor.UserId, request.UserForBlockingId,
+                    _appClock.CurrentTimestamp);
+
+                await _transactionalDispatcher.EnqueueForPublishingAsync(new UserBlockedMessage
+                {
+                    InitiatorId = _userAccessor.UserId,
+                    BlockedUserId = request.UserForBlockingId
+                });
+
+                await _repository.CommitTransactionAsync();
+
+                await _transactionalDispatcher.ReleaseAsync();
+            }
+            catch (Exception)
+            {
+                await _repository.RollBackTransactionAsync();
+
+                throw new InvalidAppStateException();
+            }
+        }
 
         return Unit.Value;
     }

@@ -1,5 +1,6 @@
 ﻿using System.Linq.Expressions;
 using System.Reflection;
+using MassTransit;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -50,9 +51,9 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid, IdentityUs
         builder.Entity<IdentityUserClaim<Guid>>().ToTable("asp_net_user_claims");
         builder.Entity<IdentityRoleClaim<Guid>>().ToTable("asp_net_role_claims");
 
-        // builder.AddInboxStateEntity();
-        // builder.AddOutboxMessageEntity();
-        // builder.AddOutboxStateEntity();
+        builder.AddInboxStateEntity();
+        builder.AddOutboxMessageEntity();
+        builder.AddOutboxStateEntity();
 
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 

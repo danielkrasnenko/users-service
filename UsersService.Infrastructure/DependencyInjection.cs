@@ -28,8 +28,10 @@ public static class DependencyInjection
         var dataSourceBuilder = new NpgsqlDataSourceBuilder(BuildDbConnectionString(configuration));
         dataSourceBuilder.MapEnums();
 
+        var dataSource = dataSourceBuilder.Build();
+
         services.AddDbContext<AppDbContext>(opt =>
-            opt.UseNpgsql(dataSourceBuilder.Build(),
+            opt.UseNpgsql(dataSource,
                 builder =>
                 {
                     builder.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
@@ -42,14 +44,16 @@ public static class DependencyInjection
         {
             busCfg.SetEndpointNameFormatter(new SnakeCaseEndpointNameFormatter("users_service__", false));
 
-            // busCfg.AddEntityFrameworkOutbox<AppDbContext>(cfg =>
-            // {
-            //     cfg.UsePostgres();
-            //
-            //     cfg.UseBusOutbox();
-            // });
+            busCfg.AddEntityFrameworkOutbox<AppDbContext>(cfg =>
+            {
+                cfg.UsePostgres();
 
-            busCfg.UsingRabbitMq((_, cfg) =>
+                cfg.UseBusOutbox();
+            });
+
+            busCfg.AddTransactionalBus();
+
+            busCfg.UsingRabbitMq((context, cfg) =>
             {
                 var rabbitMqSettings = configuration.GetSection(RabbitMqSettings.RabbitMq).Get<RabbitMqSettings>();
 
@@ -59,7 +63,13 @@ public static class DependencyInjection
                     h.Password(rabbitMqSettings.Password);
                 });
 
-                cfg.UseInMemoryOutbox();
+                cfg.ReceiveEndpoint(c =>
+                {
+                    c.UseEntityFrameworkOutbox<AppDbContext>(context);
+                    c.DiscardSkippedMessages();
+                });
+
+                cfg.ConfigureEndpoints(context);
             });
         });
 

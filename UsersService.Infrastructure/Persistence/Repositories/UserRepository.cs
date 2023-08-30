@@ -198,13 +198,15 @@ public class UserRepository : RepositoryBase, IUserRepository
             });
     }
 
-    public Task ChangePhoneNumberAsync(Guid userId, PhoneNumberConfirmationDto phoneNumberConfirmation)
+    public Task ChangePhoneNumberAndUsernameAsync(Guid userId, PhoneNumberConfirmationDto phoneNumberConfirmation)
     {
         return Context.Users.Where(u => u.Id == userId)
            .UpdateAsync(u => new AppUser
            {
                PhoneNumber = phoneNumberConfirmation.PhoneNumber,
-               PhoneNumberConfirmed = true
+               PhoneNumberConfirmed = true,
+               UserName = phoneNumberConfirmation.PhoneNumber,
+               NormalizedUserName = phoneNumberConfirmation.PhoneNumber.Normalize()
            });
     }
 
