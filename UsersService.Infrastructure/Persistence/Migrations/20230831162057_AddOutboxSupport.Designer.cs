@@ -15,7 +15,7 @@ using UsersService.Infrastructure.Persistence;
 namespace UsersService.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20230829163605_AddOutboxSupport")]
+    [Migration("20230831162057_AddOutboxSupport")]
     partial class AddOutboxSupport
     {
         /// <inheritdoc />
@@ -159,6 +159,11 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("MessageId")
                         .HasColumnType("uuid")
                         .HasColumnName("message_id");
+
+                    b.Property<string>("MessageType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("message_type");
 
                     b.Property<Guid?>("OutboxId")
                         .HasColumnType("uuid")

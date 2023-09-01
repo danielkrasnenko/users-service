@@ -1,5 +1,6 @@
 ﻿using MassTransit;
 using UsersService.Core.MessageBus.MessageDispatching;
+using UsersService.Infrastructure.Persistence;
 
 namespace UsersService.Infrastructure.Utils.MessageBus.MessageDispatching;
 
@@ -7,13 +8,18 @@ public class MessageSender : IMessageSender
 {
     private readonly ISendEndpointProvider _sendEndpointProvider;
 
-    public MessageSender(ISendEndpointProvider sendEndpointProvider)
+    private readonly AppDbContext _context;
+
+    public MessageSender(ISendEndpointProvider sendEndpointProvider, AppDbContext context)
     {
         _sendEndpointProvider = sendEndpointProvider;
+        _context = context;
     }
 
-    public Task SendAsync<T>(T message) where T : class
+    public async Task PersistForSendingAsync<T>(T message) where T : class
     {
-        return _sendEndpointProvider.Send(message);
+        await _sendEndpointProvider.Send(message);
+
+        await _context.SaveChangesAsync();
     }
 }

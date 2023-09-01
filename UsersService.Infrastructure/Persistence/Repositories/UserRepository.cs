@@ -120,7 +120,7 @@ public class UserRepository : RepositoryBase, IUserRepository
         {
             return null;
         }
-        
+
         return user.Id;
     }
 

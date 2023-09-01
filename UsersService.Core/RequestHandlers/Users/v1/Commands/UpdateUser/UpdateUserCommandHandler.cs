@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using SharedKernel.Exceptions.Base;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
@@ -17,54 +16,39 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand>
 
     private readonly IUserAccessor _userAccessor;
 
-    private readonly ITransactionalDispatcher _transactionalDispatcher;
+    private readonly IMessagePublisher _messagePublisher;
 
     public UpdateUserCommandHandler(
         IRepository repository,
         IUserRepository userRepository,
         IUserAccessor userAccessor,
-        ITransactionalDispatcher transactionalDispatcher)
+        IMessagePublisher messagePublisher)
     {
         _repository = repository;
         _userRepository = userRepository;
         _userAccessor = userAccessor;
-        _transactionalDispatcher = transactionalDispatcher;
+        _messagePublisher = messagePublisher;
     }
 
     public async Task<Unit> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
-        try
-        {
-            await _repository.BeginTransactionAsync();
+        await _repository.BeginTransactionAsync();
 
-            if (!await _userRepository.UpdateIfActiveAsync(_userAccessor.UserId, request))
-            {
-                throw new BadRequestException(UserResources.DataIsInvalid);
-            }
-
-            await _transactionalDispatcher.EnqueueForPublishingAsync(new UserDataChangedMessage
-            {
-                UserId = _userAccessor.UserId,
-                NewName = request.Name,
-                NewLanguage = request.Language
-            });
-
-            await _repository.CommitTransactionAsync();
-
-            await _transactionalDispatcher.ReleaseAsync();
-        }
-        catch (BadRequestException)
+        if (!await _userRepository.UpdateIfActiveAsync(_userAccessor.UserId, request))
         {
             await _repository.RollBackTransactionAsync();
 
-            throw;
+            throw new BadRequestException(UserResources.DataIsInvalid);
         }
-        catch (Exception)
-        {
-            await _repository.RollBackTransactionAsync();
 
-            throw new InvalidAppStateException();
-        }
+        await _messagePublisher.PersistForPublishingAsync(new UserDataChangedMessage
+        {
+            UserId = _userAccessor.UserId,
+            NewName = request.Name,
+            NewLanguage = request.Language
+        });
+
+        await _repository.CommitTransactionAsync();
 
         return Unit.Value;
     }

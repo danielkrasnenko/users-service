@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using SharedKernel.Exceptions.Base;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
@@ -25,7 +24,7 @@ public class ChangePhoneNumberCommandHandler : IRequestHandler<ChangePhoneNumber
 
     private readonly ICodeConfirmationHelper _codeConfirmationHelper;
 
-    private readonly ITransactionalDispatcher _transactionalDispatcher;
+    private readonly IMessagePublisher _messagePublisher;
 
     public ChangePhoneNumberCommandHandler(
         IRepository repository,
@@ -33,7 +32,7 @@ public class ChangePhoneNumberCommandHandler : IRequestHandler<ChangePhoneNumber
         IPhoneNumberConfirmationRepository phoneNumberConfirmationRepository,
         IUserAccessor userAccessor, IUserHelper userHelper,
         ICodeConfirmationHelper codeConfirmationHelper,
-        ITransactionalDispatcher transactionalDispatcher)
+        IMessagePublisher messagePublisher)
     {
         _repository = repository;
         _userRepository = userRepository;
@@ -41,7 +40,7 @@ public class ChangePhoneNumberCommandHandler : IRequestHandler<ChangePhoneNumber
         _userAccessor = userAccessor;
         _userHelper = userHelper;
         _codeConfirmationHelper = codeConfirmationHelper;
-        _transactionalDispatcher = transactionalDispatcher;
+        _messagePublisher = messagePublisher;
     }
 
     public async Task<Unit> Handle(ChangePhoneNumberCommand request, CancellationToken cancellationToken)
@@ -57,28 +56,17 @@ public class ChangePhoneNumberCommandHandler : IRequestHandler<ChangePhoneNumber
 
         await CheckPhoneNumberIsNotTakenAsync(request.NewPhoneNumber);
 
-        try
+        await _repository.BeginTransactionAsync();
+
+        await _userRepository.ChangePhoneNumberAndUsernameAsync(_userAccessor.UserId, confirmation!);
+
+        await _messagePublisher.PersistForPublishingAsync(new UserPhoneNumberChangedMessage
         {
-            await _repository.BeginTransactionAsync();
+            UserId = _userAccessor.UserId,
+            NewPhoneNumber = request.NewPhoneNumber
+        });
 
-            await _userRepository.ChangePhoneNumberAndUsernameAsync(_userAccessor.UserId, confirmation!);
-
-            await _transactionalDispatcher.EnqueueForPublishingAsync(new UserPhoneNumberChangedMessage
-            {
-                UserId = _userAccessor.UserId,
-                NewPhoneNumber = request.NewPhoneNumber
-            });
-
-            await _repository.CommitTransactionAsync();
-
-            await _transactionalDispatcher.ReleaseAsync();
-        }
-        catch (Exception)
-        {
-            await _repository.RollBackTransactionAsync();
-
-            throw new InvalidAppStateException();
-        }
+        await _repository.CommitTransactionAsync();
 
         return Unit.Value;
     }

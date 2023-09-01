@@ -35,7 +35,9 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
     private readonly IAppClock _appClock;
 
-    private readonly ITransactionalDispatcher _transactionalDispatcher;
+    private readonly IMessageRequester _messageRequester;
+
+    private readonly IMessagePublisher _messagePublisher;
 
     private string? _error;
 
@@ -47,7 +49,8 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         IMediator mediator,
         IExternalAuthServicesManager externalAuthServicesManager,
         IAppClock appClock,
-        ITransactionalDispatcher transactionalDispatcher)
+        IMessageRequester messageRequester,
+        IMessagePublisher messagePublisher)
     {
         _repository = repository;
         _userRepository = userRepository;
@@ -56,7 +59,8 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         _mediator = mediator;
         _externalAuthServicesManager = externalAuthServicesManager;
         _appClock = appClock;
-        _transactionalDispatcher = transactionalDispatcher;
+        _messageRequester = messageRequester;
+        _messagePublisher = messagePublisher;
     }
 
     public async Task<AuthenticationDataResponse> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
@@ -104,20 +108,19 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         try
         {
             // Create Account in AccountsService and initiate Customer creation in ProfilesService
-            var response = await _transactionalDispatcher.RequestAsync<CreateAccountMessage, AccountCreatedMessage>(
-                new CreateAccountMessage
-                {
-                    UserId = userId.Value,
-                    UserName = request.Name,
-                    UserPhoneNumber = request.PhoneNumber,
-                    UserEmail = request.Email,
-                    UserEmailConfirmed = emailConfirmed,
-                    UserInviterId = request.InviterId,
-                    UserStatus = AppUserStatus.Active
-                });
+            var response = await _messageRequester.RequestAsync<CreateAccountMessage, AccountCreatedMessage>(new CreateAccountMessage
+            {
+                UserId = userId.Value,
+                UserName = request.Name,
+                UserPhoneNumber = request.PhoneNumber,
+                UserEmail = request.Email,
+                UserEmailConfirmed = emailConfirmed,
+                UserInviterId = request.InviterId,
+                UserStatus = AppUserStatus.Active
+            });
 
             // Notify others about creates User, Account and Customer
-            await _transactionalDispatcher.EnqueueForPublishingAsync(new UserRegisteredMessage
+            await _messagePublisher.PersistForPublishingAsync(new UserRegisteredMessage
             {
                 UserId = userId.Value,
                 PhoneNumber = request.PhoneNumber,
@@ -130,8 +133,6 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
             });
 
             await _repository.CommitTransactionAsync();
-
-            await _transactionalDispatcher.ReleaseAsync();
         }
         catch (Exception)
         {

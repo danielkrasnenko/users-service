@@ -51,8 +51,6 @@ public static class DependencyInjection
                 cfg.UseBusOutbox();
             });
 
-            busCfg.AddTransactionalBus();
-
             busCfg.UsingRabbitMq((context, cfg) =>
             {
                 var rabbitMqSettings = configuration.GetSection(RabbitMqSettings.RabbitMq).Get<RabbitMqSettings>();

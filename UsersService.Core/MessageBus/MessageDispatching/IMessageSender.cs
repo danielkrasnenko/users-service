@@ -2,5 +2,5 @@
 
 public interface IMessageSender
 {
-    Task SendAsync<T>(T message) where T : class;
+    Task PersistForSendingAsync<T>(T message) where T : class;
 }

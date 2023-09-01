@@ -34,7 +34,5 @@ public static class UtilsDependencyInjection
         services.AddScoped<IMessagePublisher, MessagePublisher>();
 
         services.AddScoped<IMessageSender, MessageSender>();
-
-        services.AddScoped<ITransactionalDispatcher, TransactionalDispatcher>();
     }
 }

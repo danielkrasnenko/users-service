@@ -157,6 +157,11 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("message_id");
 
+                    b.Property<string>("MessageType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("message_type");
+
                     b.Property<Guid?>("OutboxId")
                         .HasColumnType("uuid")
                         .HasColumnName("outbox_id");

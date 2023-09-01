@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using SharedKernel.Exceptions.Base;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
@@ -20,20 +19,20 @@ public class UnblockUserCommandHandler : IRequestHandler<UnblockUserCommand>
 
     private readonly IUserHelper _userHelper;
 
-    private readonly ITransactionalDispatcher _transactionalDispatcher;
+    private readonly IMessagePublisher _messagePublisher;
 
     public UnblockUserCommandHandler(
         IRepository repository,
         IUserBlockRepository userBlockRepository,
         IUserAccessor userAccessor,
         IUserHelper userHelper,
-        ITransactionalDispatcher transactionalDispatcher)
+        IMessagePublisher messagePublisher)
     {
         _repository = repository;
         _userBlockRepository = userBlockRepository;
         _userAccessor = userAccessor;
         _userHelper = userHelper;
-        _transactionalDispatcher = transactionalDispatcher;
+        _messagePublisher = messagePublisher;
     }
 
     public async Task<Unit> Handle(UnblockUserCommand request, CancellationToken cancellationToken)
@@ -42,33 +41,22 @@ public class UnblockUserCommandHandler : IRequestHandler<UnblockUserCommand>
 
         ValidateUserForUnblocking(request.BlockedUserId);
 
-        try
-        {
-            await _repository.BeginTransactionAsync();
+        await _repository.BeginTransactionAsync();
 
-            if (!await _userBlockRepository.DeleteAsync(_userAccessor.UserId, request.BlockedUserId))
-            {
-                await _repository.RollBackTransactionAsync();
-
-                return Unit.Value;
-            }
-
-            await _transactionalDispatcher.EnqueueForPublishingAsync(new UserUnblockedMessage
-            {
-                InitiatorId = _userAccessor.UserId,
-                BlockedUserId = request.BlockedUserId
-            });
-
-            await _repository.CommitTransactionAsync();
-
-            await _transactionalDispatcher.ReleaseAsync();
-        }
-        catch (Exception)
+        if (!await _userBlockRepository.DeleteAsync(_userAccessor.UserId, request.BlockedUserId))
         {
             await _repository.RollBackTransactionAsync();
 
-            throw new InvalidAppStateException();
+            return Unit.Value;
         }
+
+        await _messagePublisher.PersistForPublishingAsync(new UserUnblockedMessage
+        {
+            InitiatorId = _userAccessor.UserId,
+            BlockedUserId = request.BlockedUserId
+        });
+
+        await _repository.CommitTransactionAsync();
 
         return Unit.Value;
     }

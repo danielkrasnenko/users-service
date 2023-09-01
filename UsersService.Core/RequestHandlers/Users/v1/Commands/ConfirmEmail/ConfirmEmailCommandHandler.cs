@@ -23,7 +23,7 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
 
     private readonly ICodeConfirmationHelper _codeConfirmationHelper;
 
-    private readonly ITransactionalDispatcher _transactionalDispatcher;
+    private readonly IMessagePublisher _messagePublisher;
 
     public ConfirmEmailCommandHandler(
         IRepository repository,
@@ -31,14 +31,14 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
         IEmailConfirmationRepository emailConfirmationRepository,
         IUserAccessor userAccessor,
         ICodeConfirmationHelper codeConfirmationHelper,
-        ITransactionalDispatcher transactionalDispatcher)
+        IMessagePublisher messagePublisher)
     {
         _repository = repository;
         _userRepository = userRepository;
         _emailConfirmationRepository = emailConfirmationRepository;
         _userAccessor = userAccessor;
         _codeConfirmationHelper = codeConfirmationHelper;
-        _transactionalDispatcher = transactionalDispatcher;
+        _messagePublisher = messagePublisher;
     }
 
     public async Task<Unit> Handle(ConfirmEmailCommand request, CancellationToken cancellationToken)
@@ -60,28 +60,17 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
 
         await CheckEmailIsNotTakenAsync(userEmail);
 
-        try
+        await _repository.BeginTransactionAsync();
+
+        await _userRepository.ConfirmEmailAsync(_userAccessor.UserId, confirmation!);
+
+        await _messagePublisher.PersistForPublishingAsync(new UserEmailConfirmedMessage
         {
-            await _repository.BeginTransactionAsync();
+            UserId = _userAccessor.UserId,
+            Email = userEmail
+        });
 
-            await _userRepository.ConfirmEmailAsync(_userAccessor.UserId, confirmation!);
-
-            await _transactionalDispatcher.EnqueueForPublishingAsync(new UserEmailConfirmedMessage
-            {
-                UserId = _userAccessor.UserId,
-                Email = userEmail
-            });
-
-            await _repository.CommitTransactionAsync();
-
-            await _transactionalDispatcher.ReleaseAsync();
-        }
-        catch (Exception)
-        {
-            await _repository.RollBackTransactionAsync();
-
-            throw new InvalidAppStateException();
-        }
+        await _repository.CommitTransactionAsync();
 
         return Unit.Value;
     }

@@ -1,5 +1,4 @@
 ﻿using MediatR;
-using SharedKernel.Exceptions.Base;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Exceptions.Web;
@@ -25,8 +24,6 @@ public class ChangeEmailCommandHandler : IRequestHandler<ChangeEmailCommand>
 
     private readonly ICodeConfirmationHelper _codeConfirmationHelper;
 
-    private readonly ITransactionalDispatcher _transactionalDispatcher;
-
     private readonly IMessagePublisher _messagePublisher;
 
     public ChangeEmailCommandHandler(
@@ -36,7 +33,6 @@ public class ChangeEmailCommandHandler : IRequestHandler<ChangeEmailCommand>
         IUserAccessor userAccessor,
         IUserHelper userHelper,
         ICodeConfirmationHelper codeConfirmationHelper,
-        ITransactionalDispatcher transactionalDispatcher,
         IMessagePublisher messagePublisher)
     {
         _repository = repository;
@@ -45,7 +41,6 @@ public class ChangeEmailCommandHandler : IRequestHandler<ChangeEmailCommand>
         _userAccessor = userAccessor;
         _userHelper = userHelper;
         _codeConfirmationHelper = codeConfirmationHelper;
-        _transactionalDispatcher = transactionalDispatcher;
         _messagePublisher = messagePublisher;
     }
 
@@ -63,34 +58,17 @@ public class ChangeEmailCommandHandler : IRequestHandler<ChangeEmailCommand>
 
         await CheckEmailIsNotTakenAsync(request.NewEmail);
 
-        try
+        await _repository.BeginTransactionAsync();
+
+        await _userRepository.ChangeEmailAsync(_userAccessor.UserId, request.NewEmail, confirmation!);
+
+        await _messagePublisher.PersistForPublishingAsync(new UserEmailChangedMessage
         {
-            await _repository.BeginTransactionAsync();
+            UserId = _userAccessor.UserId,
+            NewEmail = request.NewEmail
+        });
 
-            await _userRepository.ChangeEmailAsync(_userAccessor.UserId, request.NewEmail, confirmation!);
-
-            await _transactionalDispatcher.EnqueueForPublishingAsync(new UserEmailChangedMessage
-            {
-                UserId = _userAccessor.UserId,
-                NewEmail = request.NewEmail
-            });
-
-            // await _messagePublisher.PublishAsync(new UserEmailChangedMessage
-            // {
-            //     UserId = _userAccessor.UserId,
-            //     NewEmail = request.NewEmail
-            // });
-
-            await _repository.CommitTransactionAsync();
-
-            await _transactionalDispatcher.ReleaseAsync();
-        }
-        catch (Exception)
-        {
-            await _repository.RollBackTransactionAsync();
-
-            throw new InvalidAppStateException();
-        }
+        await _repository.CommitTransactionAsync();
 
         return Unit.Value;
     }
