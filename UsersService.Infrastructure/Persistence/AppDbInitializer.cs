@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace UsersService.Infrastructure.Persistence;
 
@@ -26,8 +27,13 @@ public static class AppDbInitializer
         }
     }
 
-    private static Task SyncDatabaseAsync(AppDbContext context)
+    private static async Task SyncDatabaseAsync(AppDbContext context)
     {
-        return context.Database.MigrateAsync();
+        await context.Database.MigrateAsync();
+
+        await using var connection = (NpgsqlConnection)context.Database.GetDbConnection();
+
+        await connection.OpenAsync();
+        await connection.ReloadTypesAsync();
     }
 }

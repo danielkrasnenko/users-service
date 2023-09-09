@@ -1,8 +1,5 @@
 # Users Service
 
-
-
-
 ## Getting started
 
 - Create `appsettings.Development.json` file and paste it into `UsersService.Web` project. Then add the following content into it.
