@@ -128,6 +128,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
                 EmailConfirmed = emailConfirmed,
                 InviterId = request.InviterId,
                 Status = AppUserStatus.Active,
+                Language = request.Language,
                 SubscriptionType = response.SubscriptionType,
                 Customer = response.UserCustomer
             });
