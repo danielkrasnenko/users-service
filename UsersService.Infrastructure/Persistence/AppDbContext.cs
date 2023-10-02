@@ -1,5 +1,4 @@
-﻿using System.Linq.Expressions;
-using System.Reflection;
+﻿using System.Reflection;
 using MassTransit;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -25,22 +24,6 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid, IdentityUs
     public DbSet<AppUserBlock> UserBlocks { get; set; } = null!;
 
     public DbSet<AppUserReport> UserReports { get; set; } = null!;
-
-    public Task LoadRelatedEntityAsync<TEntity, TRelatedEntity>(TEntity entity, Expression<Func<TEntity, TRelatedEntity?>> expression,
-        CancellationToken cancellationToken) where TEntity : class where TRelatedEntity : class
-    {
-        return Entry(entity).Reference(expression).LoadAsync(cancellationToken);
-    }
-
-    public Task LoadRelatedCollectionAsync<TEntity, TRelatedEntity>(TEntity entity, Expression<Func<TEntity, IEnumerable<TRelatedEntity>>> expression,
-        CancellationToken cancellationToken, Expression<Func<TRelatedEntity, bool>>? condition = null) where TEntity : class where TRelatedEntity : class
-    {
-        var collection = Entry(entity).Collection(expression);
-
-        return condition is null
-            ? collection.LoadAsync(cancellationToken)
-            : collection.Query().Where(condition).LoadAsync(cancellationToken);
-    }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
