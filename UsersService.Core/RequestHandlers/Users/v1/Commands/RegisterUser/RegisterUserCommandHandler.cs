@@ -129,7 +129,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
                 InviterId = request.InviterId,
                 Status = AppUserStatus.Active,
                 Language = request.Language,
-                SubscriptionType = response.SubscriptionType,
+                SubscriptionPlanType = response.SubscriptionPlanType,
                 Customer = response.UserCustomer
             });
 

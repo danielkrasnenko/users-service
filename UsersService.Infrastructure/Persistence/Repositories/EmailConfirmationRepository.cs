@@ -1,6 +1,4 @@
-﻿using AutoMapper;
-using AutoMapper.QueryableExtensions;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Domain.Entities;
@@ -10,18 +8,23 @@ namespace UsersService.Infrastructure.Persistence.Repositories;
 
 public class EmailConfirmationRepository : RepositoryBase, IEmailConfirmationRepository
 {
-    private readonly IMapper _mapper;
-    
-    public EmailConfirmationRepository(AppDbContext context, IMapper mapper) : base(context)
+    public EmailConfirmationRepository(AppDbContext context) : base(context)
     {
-        _mapper = mapper;
     }
 
     public Task<EmailConfirmationDto?> GetAsync(string email)
     {
         return Context.EmailConfirmations
             .Where(c => c.Email == email)
-            .ProjectTo<EmailConfirmationDto>(_mapper.ConfigurationProvider)
+            .Select(c => new EmailConfirmationDto
+            {
+                Email = c.Email,
+                EmailValid = c.EmailValid,
+                Code = c.Code,
+                CodeSentCount = c.CodeSentCount,
+                CodeLastSentAt = c.CodeLastSentAt,
+                CodeGeneratedAt = c.CodeGeneratedAt
+            })
             .SingleOrDefaultAsync();
     }
 
@@ -41,7 +44,15 @@ public class EmailConfirmationRepository : RepositoryBase, IEmailConfirmationRep
 
         await Context.SaveChangesAsync();
 
-        return _mapper.Map<EmailConfirmationDto>(confirmation);
+        return new EmailConfirmationDto
+        {
+            Email = confirmation.Email,
+            EmailValid = confirmation.EmailValid,
+            Code = confirmation.Code,
+            CodeSentCount = confirmation.CodeSentCount,
+            CodeLastSentAt = confirmation.CodeLastSentAt,
+            CodeGeneratedAt = confirmation.CodeGeneratedAt
+        };
     }
 
     public async Task<bool> UpdateAsync(string email, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt)

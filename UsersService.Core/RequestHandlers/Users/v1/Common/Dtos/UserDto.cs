@@ -1,11 +1,8 @@
-﻿using AutoMapper;
-using SharedKernel.Enums;
-using SharedKernel.Mappings;
-using UsersService.Domain.Entities;
+﻿using SharedKernel.Enums;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 
-public class UserDto : IMapFrom<AppUser>
+public class UserDto
 {
     public Guid Id { get; set; }
 
@@ -28,10 +25,4 @@ public class UserDto : IMapFrom<AppUser>
     public Guid? InviterId { get; set; }
 
     public List<string> Roles { get; set; } = null!;
-
-    public void Mapping(Profile profile)
-    {
-        profile.CreateMap<AppUser, UserDto>()
-            .ForMember(r => r.Roles, opt => opt.MapFrom(u => u.UserRoles.Select(r => r.Role.Name)));
-    }
 }

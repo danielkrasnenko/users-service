@@ -1,10 +1,8 @@
-﻿using SharedKernel.Mappings;
-using UsersService.Domain.Entities;
-using UsersService.Domain.Interfaces;
+﻿using UsersService.Domain.Interfaces;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 
-public class EmailConfirmationDto : IMapFrom<EmailConfirmation>, IConfirmation
+public class EmailConfirmationDto : IConfirmation
 {
     public string Email { get; set; } = string.Empty;
 

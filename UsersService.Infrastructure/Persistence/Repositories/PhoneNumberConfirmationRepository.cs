@@ -1,6 +1,4 @@
-﻿using AutoMapper;
-using AutoMapper.QueryableExtensions;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Domain.Entities;
@@ -10,18 +8,23 @@ namespace UsersService.Infrastructure.Persistence.Repositories;
 
 public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberConfirmationRepository
 {
-    private readonly IMapper _mapper;
-    
-    public PhoneNumberConfirmationRepository(AppDbContext context, IMapper mapper) : base(context)
+    public PhoneNumberConfirmationRepository(AppDbContext context) : base(context)
     {
-        _mapper = mapper;
     }
 
     public Task<PhoneNumberConfirmationDto?> GetAsync(string phoneNumber)
     {
         return Context.PhoneNumberConfirmations
             .Where(c => c.PhoneNumber == phoneNumber)
-            .ProjectTo<PhoneNumberConfirmationDto>(_mapper.ConfigurationProvider)
+            .Select(c => new PhoneNumberConfirmationDto
+            {
+                PhoneNumber = c.PhoneNumber,
+                PhoneNumberValid = c.PhoneNumberValid,
+                Code = c.Code,
+                CodeSentCount = c.CodeSentCount,
+                CodeLastSentAt = c.CodeLastSentAt,
+                CodeGeneratedAt = c.CodeGeneratedAt
+            })
             .SingleOrDefaultAsync();
     }
 
@@ -41,7 +44,15 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
 
         await Context.SaveChangesAsync();
 
-        return _mapper.Map<PhoneNumberConfirmationDto>(confirmation);
+        return new PhoneNumberConfirmationDto
+        {
+            PhoneNumber = confirmation.PhoneNumber,
+            PhoneNumberValid = confirmation.PhoneNumberValid,
+            Code = confirmation.Code,
+            CodeSentCount = confirmation.CodeSentCount,
+            CodeLastSentAt = confirmation.CodeLastSentAt,
+            CodeGeneratedAt = confirmation.CodeGeneratedAt
+        };
     }
 
     public async Task<bool> UpdateAsync(string phoneNumber, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt)

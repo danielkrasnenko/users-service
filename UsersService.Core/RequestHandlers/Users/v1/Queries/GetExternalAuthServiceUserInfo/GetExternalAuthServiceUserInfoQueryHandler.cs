@@ -1,4 +1,3 @@
-using AutoMapper;
 using MediatR;
 using UsersService.Core.Utils.ExternalAuthServicesManager;
 
@@ -11,12 +10,9 @@ public class GetExternalAuthServiceUserInfoQueryHandler : IRequestHandler<GetExt
 {
     private readonly IExternalAuthServicesManager _externalAuthServicesManager;
 
-    private readonly IMapper _mapper;
-
-    public GetExternalAuthServiceUserInfoQueryHandler(IExternalAuthServicesManager externalAuthServicesManager, IMapper mapper)
+    public GetExternalAuthServiceUserInfoQueryHandler(IExternalAuthServicesManager externalAuthServicesManager)
     {
         _externalAuthServicesManager = externalAuthServicesManager;
-        _mapper = mapper;
     }
     
     public async Task<GetExternalAuthServiceUserInfoResponse> Handle(GetExternalAuthServiceUserInfoQuery request, CancellationToken cancellationToken)
@@ -24,6 +20,10 @@ public class GetExternalAuthServiceUserInfoQueryHandler : IRequestHandler<GetExt
         var userInfo = await _externalAuthServicesManager.GetUserInfoAsync(request.ExternalAuthService,
             request.AuthorizationCode);
 
-        return _mapper.Map<GetExternalAuthServiceUserInfoResponse>(userInfo);
+        return new GetExternalAuthServiceUserInfoResponse
+        {
+            Id = userInfo.Id,
+            Email = userInfo.Email
+        };
     }
 }

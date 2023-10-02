@@ -1,5 +1,3 @@
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Microsoft.EntityFrameworkCore;
 using UsersService.Core.Common.Dtos;
 using UsersService.Core.Repositories;
@@ -13,18 +11,22 @@ namespace UsersService.Infrastructure.Persistence.Repositories;
 
 public class RefreshTokenRepository : RepositoryBase, IRefreshTokenRepository
 {
-    private readonly IMapper _mapper;
-    
-    public RefreshTokenRepository(AppDbContext context, IMapper mapper) : base(context)
+    public RefreshTokenRepository(AppDbContext context) : base(context)
     {
-        _mapper = mapper;
     }
 
     public async Task<RefreshTokenResponse?> GetAsync(Guid userId, Guid deviceId)
     {
         return await Context.RefreshTokens
             .Where(rt => rt.UserId == userId && rt.DeviceId == deviceId)
-            .ProjectTo<RefreshTokenResponse>(_mapper.ConfigurationProvider)
+            .Select(rt => new RefreshTokenResponse
+            {
+                Value = rt.Value,
+                DeviceId = rt.DeviceId,
+                ExpirationDate = rt.ExpirationDate,
+                LastModifiedAt = rt.LastModifiedAt,
+                UserId = rt.UserId
+            })
             .FirstOrDefaultAsync();
     }
 
@@ -32,7 +34,14 @@ public class RefreshTokenRepository : RepositoryBase, IRefreshTokenRepository
     {
         return await Context.RefreshTokens
             .Where(rt => rt.Value == value && rt.UserId == userId)
-            .ProjectTo<RefreshTokenResponse>(_mapper.ConfigurationProvider)
+            .Select(rt => new RefreshTokenResponse
+            {
+                Value = rt.Value,
+                DeviceId = rt.DeviceId,
+                ExpirationDate = rt.ExpirationDate,
+                LastModifiedAt = rt.LastModifiedAt,
+                UserId = rt.UserId
+            })
             .FirstOrDefaultAsync();
     }
 
@@ -59,7 +68,14 @@ public class RefreshTokenRepository : RepositoryBase, IRefreshTokenRepository
     {
         return Context.RefreshTokens
             .Where(rt => rt.UserId == userId && rt.DeviceId == deviceId)
-            .ProjectTo<RefreshTokenResponse>(_mapper.ConfigurationProvider)
+            .Select(rt => new RefreshTokenResponse
+            {
+                Value = rt.Value,
+                DeviceId = rt.DeviceId,
+                ExpirationDate = rt.ExpirationDate,
+                LastModifiedAt = rt.LastModifiedAt,
+                UserId = rt.UserId
+            })
             .AnyAsync();
     }
 
@@ -81,7 +97,14 @@ public class RefreshTokenRepository : RepositoryBase, IRefreshTokenRepository
         Context.Add(refreshToken);
         await Context.SaveChangesAsync(CancellationToken.None);
 
-        return _mapper.Map<RefreshTokenResponse>(refreshToken);
+        return new RefreshTokenResponse
+        {
+            Value = refreshToken.Value,
+            DeviceId = refreshToken.DeviceId,
+            ExpirationDate = refreshToken.ExpirationDate,
+            LastModifiedAt = refreshToken.LastModifiedAt,
+            UserId = refreshToken.UserId
+        };
     }
 
     public async Task<RefreshTokenResponse> UpdateAsync(Guid userId, Guid deviceId, CreateAuthTokensCommand command,

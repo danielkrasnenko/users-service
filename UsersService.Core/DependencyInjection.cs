@@ -1,10 +1,8 @@
 using System.Reflection;
-using AutoMapper;
 using MediatR;
 using MediatR.Extensions.FluentValidation.AspNetCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using SharedKernel.Mappings;
 using UsersService.Core.AppSettings;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Helpers.ResetPasswordCommandHelper;
@@ -23,21 +21,12 @@ public static class DependencyInjection
     {
         services.AddAppSettings(configuration);
 
-        services.AddSingleton(GenerateMapper());
-
         services.AddMediatR(CurrentAssembly);
         services.AddFluentValidation(new []{ CurrentAssembly });
         
         services.AddHelpers();
 
         services.AddHttpContextAccessor();
-    }
-
-    private static IMapper GenerateMapper()
-    {
-        var mapperConfiguration = new MapperConfiguration(mc => mc.AddProfile(new MappingProfile(CurrentAssembly)));
-        mapperConfiguration.AssertConfigurationIsValid();
-        return mapperConfiguration.CreateMapper();
     }
 
     private static void AddHelpers(this IServiceCollection services)

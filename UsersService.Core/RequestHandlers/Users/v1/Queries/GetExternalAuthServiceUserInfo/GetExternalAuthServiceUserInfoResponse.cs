@@ -1,9 +1,6 @@
-using SharedKernel.Mappings;
-using UsersService.Core.Utils.ExternalAuthServicesManager;
-
 namespace UsersService.Core.RequestHandlers.Users.v1.Queries.GetExternalAuthServiceUserInfo;
 
-public class GetExternalAuthServiceUserInfoResponse : IMapFrom<IExternalAuthServiceUserInfo>
+public class GetExternalAuthServiceUserInfoResponse
 {
     public string Id { get; set; } = string.Empty;
 

@@ -1,5 +1,3 @@
-using AutoMapper;
-using AutoMapper.QueryableExtensions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel.Enums;
@@ -19,17 +17,29 @@ public class UserRepository : RepositoryBase, IUserRepository
 {
     private readonly UserManager<AppUser> _userManager;
 
-    private readonly IMapper _mapper;
-
-    public UserRepository(AppDbContext context, UserManager<AppUser> userManager, IMapper mapper) : base(context)
+    public UserRepository(AppDbContext context, UserManager<AppUser> userManager) : base(context)
     {
         _userManager = userManager;
-        _mapper = mapper;
     }
 
     public Task<UserDto> GetAsync(Guid userId)
     {
-        return Context.Users.ProjectTo<UserDto>(_mapper.ConfigurationProvider).SingleAsync(u => u.Id == userId);
+        return Context.Users
+            .Select(u => new UserDto
+            {
+                Id = u.Id,
+                Name = u.Name,
+                Email = u.Email,
+                EmailConfirmed = u.EmailConfirmed,
+                PhoneNumber = u.PhoneNumber,
+                PhoneNumberConfirmed = u.PhoneNumberConfirmed,
+                Status = u.Status,
+                Language = u.Language,
+                RegisteredAt = u.RegisteredAt,
+                InviterId = u.InviterId,
+                Roles = u.UserRoles.Select(r => r.Role.Name).ToList()
+            })
+            .SingleAsync(u => u.Id == userId);
     }
 
     public Task<List<string>> GetRolesAsync(Guid userId)
@@ -80,15 +90,26 @@ public class UserRepository : RepositoryBase, IUserRepository
 
     public Task<List<UserLoginDto>> GetLoginsAsync(Guid userId)
     {
-        return Context.UserLogins.Where(l => l.UserId == userId)
-            .ProjectTo<UserLoginDto>(_mapper.ConfigurationProvider)
+        return Context.UserLogins
+            .Where(l => l.UserId == userId)
+            .Select(l => new UserLoginDto
+            {
+                ExternalAuthService = l.ExternalAuthService,
+                LoginProvider = l.LoginProvider,
+                ProviderKey = l.ProviderKey,
+                ProviderDisplayName = l.ProviderDisplayName
+            })
             .ToListAsync();
     }
 
     public Task<List<GetExternalAuthServiceResponse>> GetExternalAuthServicesAsync(Guid userId)
     {
         return Context.UserLogins.Where(l => l.UserId == userId)
-            .ProjectTo<GetExternalAuthServiceResponse>(_mapper.ConfigurationProvider)
+            .Select(l => new GetExternalAuthServiceResponse
+            {
+                ExternalAuthService = l.ExternalAuthService,
+                ProviderDisplayName = l.ProviderDisplayName
+            })
             .ToListAsync();
     }
 
@@ -96,7 +117,13 @@ public class UserRepository : RepositoryBase, IUserRepository
     {
         return Context.UserLogins
             .Where(l => l.UserId == userId && l.ExternalAuthService == externalAuthService)
-            .ProjectTo<UserLoginDto>(_mapper.ConfigurationProvider)
+            .Select(l => new UserLoginDto
+            {
+                ExternalAuthService = l.ExternalAuthService,
+                LoginProvider = l.LoginProvider,
+                ProviderKey = l.ProviderKey,
+                ProviderDisplayName = l.ProviderDisplayName
+            })
             .SingleOrDefaultAsync();
     }
 
