@@ -1,0 +1,215 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>UsersService.Web</name>
+    </assembly>
+    <members>
+        <member name="T:UsersService.Web.Controllers.ApiController">
+            <summary>
+            The base controller for Web API
+            </summary>
+        </member>
+        <member name="T:UsersService.Web.Controllers.Mobile.v1.UsersController">
+            <summary>
+            Users Controller
+            </summary>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.GetUser">
+            <summary>
+            Get current user
+            </summary>
+            <returns>User info</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.GetExternalAuthServiceUserInfo(UsersService.Core.RequestHandlers.Users.v1.Queries.GetExternalAuthServiceUserInfo.GetExternalAuthServiceUserInfoQuery)">
+            <summary>
+            Get user info from specified external authentication service
+            </summary>
+            <param name="query">External authentication service and access token to it</param>
+            <returns>User info from specified external authentication service</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.GetAppleUserInfo(UsersService.Core.RequestHandlers.Users.v1.Queries.GetAppleUserInfo.GetAppleUserInfoQuery)">
+            <summary>
+            Get user info from Apple
+            </summary>
+            <param name="query">Authorization Code</param>
+            <returns>User data</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.GetGoogleUserInfo(UsersService.Core.RequestHandlers.Users.v1.Queries.GetGoogleUserInfo.GetGoogleUserInfoQuery)">
+            <summary>
+            Get user info from Google
+            </summary>
+            <param name="query">Authorization Code</param>
+            <returns>User data</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.GetFacebookUserInfo(UsersService.Core.RequestHandlers.Users.v1.Queries.GetFacebookUserInfo.GetFacebookUserInfoQuery)">
+            <summary>
+            Get user info from Facebook
+            </summary>
+            <param name="query">Authorization Code</param>
+            <returns>User data</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.GetExternalAuthServices">
+            <summary>
+            Get external auth services linked to the current user
+            </summary>
+            <returns>Linked external auth services</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.CheckEmail(UsersService.Core.RequestHandlers.Users.v1.Queries.CheckEmail.CheckEmailQuery)">
+            <summary>
+            Check if an email is already taken
+            </summary>
+            <param name="query">Email to check</param>
+            <returns>Whether an email is taken or not</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.CheckPhoneNumber(UsersService.Core.RequestHandlers.Users.v1.Queries.CheckPhoneNumber.CheckPhoneNumberQuery)">
+            <summary>
+            Check if a phone number is already taken
+            </summary>
+            <param name="query">Phone number to check</param>
+            <returns>Whether a phone number is taken or not</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.UpdateUser(UsersService.Core.RequestHandlers.Users.v1.Commands.UpdateUser.UpdateUserCommand)">
+            <summary>
+            Update user
+            </summary>
+            <param name="command">User data to update</param>
+            <returns>Updated user data</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.ChangeEmail(UsersService.Core.RequestHandlers.Users.v1.Commands.ChangeEmail.ChangeEmailCommand)">
+            <summary>
+            Change email
+            </summary>
+            <param name="command">New email with confirmation code</param>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.ChangePhoneNumber(UsersService.Core.RequestHandlers.Users.v1.Commands.ChangePhoneNumber.ChangePhoneNumberCommand)">
+            <summary>
+            Change phone number
+            </summary>
+            <param name="command">New phone number with confirmation code</param>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.BlockUser(UsersService.Core.RequestHandlers.Users.v1.Commands.BlockUser.BlockUserCommand)">
+            <summary>
+            Block a user
+            </summary>
+            <param name="command">User ID to block</param>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.UnblockUser(UsersService.Core.RequestHandlers.Users.v1.Commands.UnblockUser.UnblockUserCommand)">
+            <summary>
+            Unblock a user
+            </summary>
+            <param name="command">User ID to unblock</param>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.CheckUserReport(UsersService.Core.RequestHandlers.Users.v1.Queries.CheckUserReport.CheckUserReportQuery)">
+            <summary>
+            Check if user already received a report from the current user
+            </summary>
+            <param name="query">Reported user ID</param>
+            <returns>Result of the check request</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.ReportUser(System.Guid,UsersService.Core.RequestHandlers.Users.v1.Commands.ReportUser.ReportUserCommand)">
+            <summary>
+            Report a user
+            </summary>
+            <param name="userForReportingId">User ID to report</param>
+            <param name="command">Reason of the report</param>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.RegisterUser(UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser.RegisterUserCommand)">
+            <summary>
+            Register a user in the app, optionally via an external authentication
+            </summary>
+            <param name="command">User data for registration</param>
+            <returns>Access and Refresh tokens with their expiration dates, device ID</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.LoginUserByEmail(UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByEmail.LoginUserByEmailCommand)">
+            <summary>
+            Login by email
+            </summary>
+            <param name="command">User data to login to the app</param>
+            <returns>Access and Refresh tokens with their expiration dates, device ID</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.LoginUserByPhoneNumber(UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByPhoneNumber.LoginUserByPhoneNumberCommand)">
+            <summary>
+            Login by phone number
+            </summary>
+            <param name="command">User data to login in the app</param>
+            <returns>Access and Refresh tokens with their expiration dates, device ID</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.LoginUserViaExternalAuthService(UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserViaExternalService.LoginUserViaExternalServiceCommand)">
+            <summary>
+            Login via an external authentication service
+            </summary>
+            <param name="command">External authentication service, its access token and an optional refresh token if exists on a device</param>
+            <returns>Access and Refresh tokens with their expiration dates, device ID</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.RefreshAccessToken(UsersService.Core.RequestHandlers.Users.v1.Commands.RefreshAccessToken.RefreshAccessTokenCommand)">
+            <summary>
+            Refresh access token using refresh token for further access to guarded endpoints
+            </summary>
+            <param name="command">Expired Access token and Refresh token</param>
+            <returns>New Access token</returns>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.SendEmailConfirmationCode(UsersService.Core.RequestHandlers.Users.v1.Commands.SendEmailConfirmationCode.SendEmailConfirmationCodeCommand)">
+            <summary>
+            Send email confirmation code
+            </summary>
+            <param name="command">Email for sending code to</param>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.SendPhoneNumberConfirmationCode(UsersService.Core.RequestHandlers.Users.v1.Commands.SendPhoneNumberConfirmationCode.SendPhoneNumberConfirmationCodeCommand)">
+            <summary>
+            Send phone number confirmation code
+            </summary>
+            <param name="command">Phone number for sending code to</param>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.ConfirmEmail(UsersService.Core.RequestHandlers.Users.v1.Commands.ConfirmEmail.ConfirmEmailCommand)">
+            <summary>
+            Confirm email
+            </summary>
+            <param name="command">Confirmation code</param>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.ChangePassword(UsersService.Core.RequestHandlers.Users.v1.Commands.ChangePassword.ChangePasswordCommand)">
+            <summary>
+            Change password
+            </summary>
+            <param name="command">Data for changing password</param>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.ResetPasswordByEmail(UsersService.Core.RequestHandlers.Users.v1.Commands.ResetPasswordByEmail.ResetPasswordByEmailCommand)">
+            <summary>
+            Reset password by email
+            </summary>
+            <param name="command">Data for resetting a password</param>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.ResetPasswordByPhoneNumber(UsersService.Core.RequestHandlers.Users.v1.Commands.ResetPasswordByPhoneNumber.ResetPasswordByPhoneNumberCommand)">
+            <summary>
+            Reset password by phone number
+            </summary>
+            <param name="command">Data for resetting a password</param>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.LinkExternalAuthService(UsersService.Core.RequestHandlers.Users.v1.Commands.LinkExternalAuthService.LinkExternalAuthServiceCommand)">
+            <summary>
+            Link an external auth service to the current user
+            </summary>
+            <param name="command">External auth service data</param>
+        </member>
+        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.UnlinkExternalAuthService(UsersService.Core.RequestHandlers.Users.v1.Commands.UnlinkExternalAuthService.UnlinkExternalAuthServiceCommand)">
+            <summary>
+            Unlink an external auth service from the current user
+            </summary>
+            <param name="command">External auth service to unlink</param>
+        </member>
+        <member name="T:UsersService.Web.Extensions.CustomCorsServiceCollectionExtensions">
+            <summary>
+            Custom CORS extension methods for <see cref="T:Microsoft.Extensions.DependencyInjection.IServiceCollection"/>
+            </summary>
+        </member>
+        <member name="T:UsersService.Web.Extensions.CustomExceptionHandlerAppBuilderExtensions">
+            <summary>
+            Custom exception handler extenstion method for <see cref="T:Microsoft.AspNetCore.Builder.WebApplication"/>
+            </summary>
+        </member>
+        <member name="T:UsersService.Web.Middlewares.CustomExceptionHandlerMiddleware">
+            <summary>
+            A middleware for appropriate handling of thrown custom exceptions in the app
+            </summary>
+        </member>
+    </members>
+</doc>
