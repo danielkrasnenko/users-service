@@ -7,6 +7,6 @@ public class BlockUserCommandValidator : AbstractValidator<BlockUserCommand>
 {
     public BlockUserCommandValidator()
     {
-        RuleFor(c => c.UserForBlockingId).ValidateId();
+        RuleFor(c => c.UserIdForBlocking).ValidateId();
     }
 }

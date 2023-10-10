@@ -143,7 +143,7 @@ public class UsersController : ApiController
     /// Block a user
     /// </summary>
     /// <param name="command">User ID to block</param>
-    [HttpPost("{userForBlockingId:guid}/block")]
+    [HttpPost("{userIdForBlocking:guid}/block")]
     public Task BlockUser([FromRoute] BlockUserCommand command) => Sender.Send(command);
 
     /// <summary>

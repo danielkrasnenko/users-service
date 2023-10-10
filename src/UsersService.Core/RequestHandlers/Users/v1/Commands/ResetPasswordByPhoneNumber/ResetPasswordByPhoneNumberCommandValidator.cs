@@ -14,7 +14,7 @@ public class ResetPasswordByPhoneNumberCommandValidator : AbstractValidator<Rese
         
         RuleFor(c => c.NewPassword).ValidatePassword();
 
-        RuleFor(c => c.ConfirmPassword)
+        RuleFor(c => c.ConfirmNewPassword)
             .Equal(c => c.NewPassword).WithMessage(UserResources.DataIsInvalid);
     }
 }

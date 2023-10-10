@@ -25,7 +25,7 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
     public async Task<Unit> Handle(ChangePasswordCommand request, CancellationToken cancellationToken)
     {
         await _userHelper.CheckUserStatusAsync();
-        
+
         if (!await _userRepository.CheckPasswordAsync(_userAccessor.UserId, request.CurrentPassword))
         {
             throw new BadRequestException(UserResources.PasswordIsInvalid);

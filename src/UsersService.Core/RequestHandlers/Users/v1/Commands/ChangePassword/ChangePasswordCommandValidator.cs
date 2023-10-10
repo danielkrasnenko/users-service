@@ -9,10 +9,10 @@ public class ChangePasswordCommandValidator : AbstractValidator<ChangePasswordCo
     public ChangePasswordCommandValidator()
     {
         RuleFor(c => c.CurrentPassword).ValidatePassword();
-        
+
         RuleFor(c => c.NewPassword).ValidatePassword();
 
-        RuleFor(c => c.ConfirmPassword)
+        RuleFor(c => c.ConfirmNewPassword)
             .Equal(c => c.NewPassword).WithMessage(UserResources.DataIsInvalid);
     }
 }

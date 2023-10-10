@@ -44,19 +44,19 @@ public class BlockUserCommandHandler : IRequestHandler<BlockUserCommand>
     {
         await _userHelper.CheckUserStatusAsync();
  
-        ValidateUserForBlocking(request.UserForBlockingId);
+        ValidateUserForBlocking(request.UserIdForBlocking);
 
-        if (!await _userBlockRepository.ExistsAsync(_userAccessor.UserId, request.UserForBlockingId))
+        if (!await _userBlockRepository.ExistsAsync(_userAccessor.UserId, request.UserIdForBlocking))
         {
             await _repository.BeginTransactionAsync();
 
-            await _userBlockRepository.CreateAsync(_userAccessor.UserId, request.UserForBlockingId,
+            await _userBlockRepository.CreateAsync(_userAccessor.UserId, request.UserIdForBlocking,
                 _appClock.CurrentTimestamp);
 
             await _messagePublisher.PersistForPublishingAsync(new UserBlockedMessage
             {
                 InitiatorId = _userAccessor.UserId,
-                BlockedUserId = request.UserForBlockingId
+                BlockedUserId = request.UserIdForBlocking
             });
 
             await _repository.CommitTransactionAsync();
@@ -65,9 +65,9 @@ public class BlockUserCommandHandler : IRequestHandler<BlockUserCommand>
         return Unit.Value;
     }
 
-    private void ValidateUserForBlocking(Guid userForBlockingId)
+    private void ValidateUserForBlocking(Guid userIdForBlocking)
     {
-        if (_userAccessor.UserId == userForBlockingId)
+        if (_userAccessor.UserId == userIdForBlocking)
         {
             throw new BadRequestException(UserResources.DataIsInvalid);
         }

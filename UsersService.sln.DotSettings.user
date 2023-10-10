@@ -1,4 +1,27 @@
 ﻿<wpf:ResourceDictionary xml:space="preserve" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:ss="urn:shemas-jetbrains-com:settings-storage-xaml" xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=4682d73d_002D0f26_002D4084_002D8eff_002D4ce4e1e8c3e1/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="Handle_" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;TestAncestor&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.BlockUser.BlockUserCommandHandlerTests&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.BlockUser.BlockUserCommandValidatorTests.Validate_ProvidedDataIsValid_ShouldNotThrow&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.BlockUser.BlockUserCommandValidatorTests.Validate_ProvidedDefaultUserForBlockingId_ShouldNotThrow&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.BlockUser.BlockUserCommandValidatorTests&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangeEmail.ChangeEmailCommandValidatorTests.Validate_ProvidedInvalidEmail_ShouldNotThrow&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangeEmail.ChangeEmailCommandValidatorTests.Validate_ProvidedInvalidConfirmationCode_ShouldNotThrow&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangeEmail.ChangeEmailCommandValidatorTests&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangeEmail.ChangeEmailCommandHandlerTests.Handle_ProvidedDataIdValid_ShouldNotThrow&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangeEmail.ChangeEmailCommandHandlerTests&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangePassword.ChangePasswordCommandValidatorTests.Validate_ProvidedDataIsValid_ShouldNotThrow&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangePassword.ChangePasswordCommandValidatorTests.Validate_CurrentPasswordIsInvalid_ValidationFails&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangePassword.ChangePasswordCommandValidatorTests.Validate_NewPasswordIsInvalid_ValidationFails&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangePassword.ChangePasswordCommandValidatorTests.Validate_NewPasswordAndConfirmPasswordDoNotMatch_ValidationFails&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangePassword.ChangePasswordCommandHandlerTests.Handle_ProvidedDataIdValid_ShouldNotThrow&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangePassword.ChangePasswordCommandHandlerTests.Handle_UserIsNotActive_ShouldThrow&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangePassword.ChangePasswordCommandHandlerTests.Handle_ProvidedDataIdValid_ShouldSucceed&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangePassword.ChangePasswordCommandHandlerTests.Handle_CurrentPasswordIsWrong_ShouldThrow&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangePassword.ChangePasswordCommandHandlerTests.Handle_NewPasswordIsWrong_ShouldThrow&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangePassword.ChangePasswordCommandHandlerTests&lt;/TestId&gt;&#xD;
+  &lt;/TestAncestor&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
 	
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=UsersService_002ECore_002FResources_002FCommon_002FExceptions_002FExceptionResources/@EntryIndexedValue">True</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=UsersService_002ECore_002FResources_002FRequestHandlers_002FUsers_002FUserResources/@EntryIndexedValue">True</s:Boolean>

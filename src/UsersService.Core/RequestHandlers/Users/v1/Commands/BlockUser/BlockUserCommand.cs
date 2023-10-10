@@ -4,5 +4,5 @@ namespace UsersService.Core.RequestHandlers.Users.v1.Commands.BlockUser;
 
 public class BlockUserCommand : IRequest
 {
-    public Guid UserForBlockingId { get; set; }
+    public Guid UserIdForBlocking { get; set; }
 }
