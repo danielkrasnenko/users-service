@@ -1,12 +1,12 @@
 using MediatR;
 using SharedKernel.Enums;
 using SharedKernel.Exceptions.Base;
+using SharedKernel.Exceptions.Web;
 using SharedKernel.Messages.Account;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.AppClock;
 using SharedKernel.Types;
 using SharedKernel.Utils.Extensions;
-using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
@@ -96,7 +96,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         }
         else
         {
-            throw new BadRequestException();
+            throw new BadRequestException(UserResources.CouldNotRegister);
         }
 
         if (!userId.HasValue)
@@ -139,7 +139,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         {
             await _repository.RollBackTransactionAsync();
 
-            throw new InvalidAppStateException(UserResources.CouldNotRegister);
+            throw new InvalidApplicationStateException(UserResources.CouldNotRegister);
         }
 
         return await _mediator.Send(new CreateAuthTokensCommand
@@ -172,7 +172,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
     private async Task PrepareCommandAsync(RegisterUserCommand command)
     {
         if (command.InviterId.HasValue && (command.InviterId.Value == Guid.Empty ||
-            !await _userRepository.Exists(command.InviterId.Value)))
+            !await _userRepository.ExistsAsync(command.InviterId.Value)))
         {
             command.InviterId = null;
         }

@@ -1,12 +1,12 @@
 ﻿using MediatR;
 using SharedKernel.Enums;
-using SharedKernel.Exceptions.Base;
+using SharedKernel.Exceptions.Web;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.UserAccessor;
-using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
+using UsersService.Core.Resources.Exceptions;
 using UsersService.Core.Resources.Users;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.ConfirmEmail;
@@ -47,7 +47,7 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
 
         if (userEmail is null)
         {
-            throw new ForbiddenException();
+            throw new ForbiddenException(ExceptionResources.ForbiddenExceptionMessage);
         }
 
         var confirmation = await _emailConfirmationRepository.GetAsync(userEmail);

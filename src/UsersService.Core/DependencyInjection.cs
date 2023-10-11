@@ -23,7 +23,7 @@ public static class DependencyInjection
 
         services.AddMediatR(CurrentAssembly);
         services.AddFluentValidation(new []{ CurrentAssembly });
-        
+
         services.AddHelpers();
 
         services.AddHttpContextAccessor();

@@ -1,8 +1,8 @@
 ﻿using Moq;
 using SharedKernel.Enums;
+using SharedKernel.Exceptions.Web;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.AppClock;
-using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.BlockUser;
@@ -67,7 +67,7 @@ public class BlockUserCommandHandlerTests : TestsBase, IDisposable
     [Fact]
     public async Task Handle_UserIsNotActive_ShouldThrow()
     {
-        UserHelper.Setup(h => h.CheckUserStatusAsync(AppUserStatus.Active)).ThrowsAsync(new ForbiddenException());
+        UserHelper.Setup(h => h.CheckUserStatusAsync(AppUserStatus.Active)).ThrowsAsync(new ForbiddenException(""));
 
         await Assert.ThrowsAsync<ForbiddenException>(() => CreateHandler().Handle(
             new BlockUserCommand { UserIdForBlocking = DefaultUserId },

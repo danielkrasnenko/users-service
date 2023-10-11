@@ -1,9 +1,8 @@
 using MediatR;
-using SharedKernel.Exceptions.Base;
-using UsersService.Core.Exceptions.Web;
+using SharedKernel.Exceptions.Web;
 using UsersService.Core.Repositories;
-using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
+using UsersService.Core.Resources.Users;
 using UsersService.Core.Utils.JwtAuthService;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
@@ -48,9 +47,9 @@ public class CreateAuthTokensCommandHandler : IRequestHandler<CreateAuthTokensCo
         {
             return _jwtAuthService.GenerateAccessToken(userId, userRoles);
         }
-        catch (BaseArgumentException exception)
+        catch (Exception)
         {
-            throw new BadRequestException(exception.Message);
+            throw new BadRequestException(UserResources.CouldCreateJwt);
         }
     }
     

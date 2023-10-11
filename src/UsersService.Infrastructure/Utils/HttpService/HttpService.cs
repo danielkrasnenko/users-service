@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
-using UsersService.Core.Exceptions.Web;
+using SharedKernel.Exceptions.Web;
+using UsersService.Core.Resources.Exceptions;
 using UsersService.Core.Utils.HttpService;
 
 namespace UsersService.Infrastructure.Utils.HttpService;
@@ -78,10 +79,10 @@ public class HttpService : IHttpService
     private static async Task<TItem> DeserializeHttpResponseAsync<TItem>(HttpResponseMessage responseMessage)
     {
         var responseString = await responseMessage.Content.ReadAsStringAsync();
-        
+
         if (!responseMessage.IsSuccessStatusCode)
         {
-            throw new HttpException(responseString);
+            throw new BadRequestException(ExceptionResources.UnsuccessfulInnerRequest);
         }
 
         var result = JsonSerializer.Deserialize<TItem>(responseString);

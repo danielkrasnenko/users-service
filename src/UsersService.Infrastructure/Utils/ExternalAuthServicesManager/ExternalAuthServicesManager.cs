@@ -60,7 +60,7 @@ public class ExternalAuthServicesManager : IExternalAuthServicesManager
     {
         return _userRepository.AddLoginAsync(userId, externalAuthService, userInfo.Id);
     }
-    
+
     public Task<bool> UnlinkAsync(Guid userId, ExternalAuthService externalAuthService)
     {
         return _userRepository.RemoveLoginAsync(userId, externalAuthService);

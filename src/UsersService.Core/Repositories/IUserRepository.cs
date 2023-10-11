@@ -17,7 +17,9 @@ public interface IUserRepository : IRepository
 
     Task<bool> CheckStatusAsync(Guid userId, AppUserStatus status);
 
-    Task<bool> Exists(Guid userId);
+    Task<bool> ExistsAsync(Guid userId);
+
+    Task<bool> ExistsAsync(ExternalAuthService externalAuthService, string providerKey);
 
     Task<bool> HasInviter(Guid userId);
 

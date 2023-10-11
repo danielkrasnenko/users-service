@@ -69,6 +69,15 @@ namespace UsersService.Core.Resources.Exceptions {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Something went wrong.
+        /// </summary>
+        public static string BaseExceptionProductionMessage {
+            get {
+                return ResourceManager.GetString("BaseExceptionProductionMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Access denied.
         /// </summary>
         public static string ForbiddenExceptionMessage {
@@ -83,6 +92,15 @@ namespace UsersService.Core.Resources.Exceptions {
         public static string NotFoundExceptionMessage {
             get {
                 return ResourceManager.GetString("NotFoundExceptionMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not make a request.
+        /// </summary>
+        public static string UnsuccessfulInnerRequest {
+            get {
+                return ResourceManager.GetString("UnsuccessfulInnerRequest", resourceCulture);
             }
         }
     }

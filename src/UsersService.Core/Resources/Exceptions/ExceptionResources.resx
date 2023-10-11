@@ -27,4 +27,10 @@
     <data name="NotFoundExceptionMessage" xml:space="preserve">
         <value>Requested resources were not found</value>
     </data>
+    <data name="BaseExceptionProductionMessage" xml:space="preserve">
+        <value>Something went wrong</value>
+    </data>
+    <data name="UnsuccessfulInnerRequest" xml:space="preserve">
+        <value>Could not make a request</value>
+    </data>
 </root>

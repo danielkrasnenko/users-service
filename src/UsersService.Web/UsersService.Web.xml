@@ -206,9 +206,10 @@
             Custom exception handler extenstion method for <see cref="T:Microsoft.AspNetCore.Builder.WebApplication"/>
             </summary>
         </member>
-        <member name="T:UsersService.Web.Middlewares.CustomExceptionHandlerMiddleware">
+        <member name="T:UsersService.Web.Middlewares.ProductionCustomExceptionHandlerMiddleware">
             <summary>
-            A middleware for appropriate handling of thrown custom exceptions in the app
+            A middleware for appropriate handling of thrown custom exceptions
+            in the app in the Production environment
             </summary>
         </member>
     </members>

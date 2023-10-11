@@ -13,7 +13,6 @@ using UsersService.Infrastructure;
 using UsersService.Infrastructure.AppSettings;
 using UsersService.Infrastructure.Utils.HttpService;
 using UsersService.Web.Extensions;
-using UsersService.Web.Middlewares;
 
 namespace UsersService.Web;
 
@@ -78,8 +77,8 @@ public static class Startup
     {
         var deploymentSettings = ReadDeploymentConfiguration(app);
 
-        var useHSTSDefault = !app.Environment.IsDevelopment();
-        var useHSTS = deploymentSettings?.UseHSTS ?? useHSTSDefault;
+        var useHstsDefault = !app.Environment.IsDevelopment();
+        var useHsts = deploymentSettings?.UseHSTS ?? useHstsDefault;
 
         var enableDevelopersPageDefault = app.Environment.IsDevelopment() || app.Environment.IsStaging();
         var enableDevelopersPage = deploymentSettings?.EnableDevelopersPage ?? enableDevelopersPageDefault;
@@ -107,7 +106,7 @@ public static class Startup
             app.UseGeneratedApiVersioning();
         }
 
-        if (useHSTS)
+        if (useHsts)
         {
             app.UseHsts();
             app.UseHttpsRedirection();

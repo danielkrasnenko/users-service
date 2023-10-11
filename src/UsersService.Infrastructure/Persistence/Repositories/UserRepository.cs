@@ -127,6 +127,33 @@ public class UserRepository : RepositoryBase, IUserRepository
             .SingleOrDefaultAsync();
     }
 
+    public Task<bool> CheckIfEmailIsTakenAsync(string email)
+    {
+        return Context.Users.AnyAsync(u => u.Email == email && u.EmailConfirmed);
+    }
+
+    public Task<bool> CheckIfPhoneNumberIsTaken(string phoneNumber)
+    {
+        return Context.Users.AnyAsync(u => u.PhoneNumber == phoneNumber && u.PhoneNumberConfirmed);
+    }
+
+    public Task<bool> ExistsAsync(Guid userId)
+    {
+        return Context.Users.AnyAsync(u => u.Id == userId);
+    }
+
+    public Task<bool> ExistsAsync(ExternalAuthService externalAuthService, string providerKey)
+    {
+        return Context.UserLogins
+            .AnyAsync(userLogin => userLogin.ExternalAuthService == externalAuthService
+                                   && userLogin.ProviderKey == providerKey);
+    }
+
+    public Task<bool> HasInviter(Guid userId)
+    {
+        return Context.Users.AnyAsync(u => u.Id == userId && u.InviterId.HasValue);
+    }
+
     public async Task<Guid?> CreateAsync(RegisterUserCommand command, PhoneNumberConfirmationDto phoneNumberConfirmation,
         IEnumerable<string> roles, string? password = null, bool emailConfirmed = false)
     {
@@ -249,26 +276,6 @@ public class UserRepository : RepositoryBase, IUserRepository
         var user = await Context.Users.SingleAsync(u => u.Id == userId);
 
         return await _userManager.CheckPasswordAsync(user, password);
-    }
-
-    public Task<bool> CheckIfEmailIsTakenAsync(string email)
-    {
-        return Context.Users.AnyAsync(u => u.Email == email && u.EmailConfirmed);
-    }
-
-    public Task<bool> CheckIfPhoneNumberIsTaken(string phoneNumber)
-    {
-        return Context.Users.AnyAsync(u => u.PhoneNumber == phoneNumber && u.PhoneNumberConfirmed);
-    }
-
-    public Task<bool> Exists(Guid userId)
-    {
-        return Context.Users.AnyAsync(u => u.Id == userId);
-    }
-
-    public Task<bool> HasInviter(Guid userId)
-    {
-        return Context.Users.AnyAsync(u => u.Id == userId && u.InviterId.HasValue);
     }
 
     private AppUser GenerateUser(RegisterUserCommand command, bool phoneNumberConfirmed, bool emailConfirmed) => new()

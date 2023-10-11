@@ -1,8 +1,7 @@
 using System.Security.Claims;
 using MediatR;
-using SharedKernel.Exceptions.Base;
+using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.AppClock;
-using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Core.Resources.Users;
@@ -50,17 +49,8 @@ public class RefreshAccessTokenCommandHandler : IRequestHandler<RefreshAccessTok
 
     private Guid ExtractUserIdFromAccessToken(string accessToken)
     {
-        ClaimsPrincipal claimsPrincipal;
-        
-        try
-        {
-            claimsPrincipal = _jwtAuthService.GetPrincipalFromToken(accessToken);
-        }
-        catch (BaseArgumentException exception)
-        {
-            throw new BadRequestException(exception.Message);
-        }
-        
+        var claimsPrincipal = _jwtAuthService.GetPrincipalFromToken(accessToken);
+
         var claimUserId = claimsPrincipal.FindFirstValue(ClaimTypes.NameIdentifier);
 
         if (claimUserId is null || !Guid.TryParse(claimUserId, out var userId))
@@ -77,9 +67,9 @@ public class RefreshAccessTokenCommandHandler : IRequestHandler<RefreshAccessTok
         {
             return _jwtAuthService.GenerateAccessToken(refreshTokenData.UserId, refreshTokenData.UserRoles);
         }
-        catch (BaseArgumentException exception)
+        catch (Exception)
         {
-            throw new BadRequestException(exception.Message);
+            throw new BadRequestException(UserResources.CouldCreateJwt);
         }
     }
 }

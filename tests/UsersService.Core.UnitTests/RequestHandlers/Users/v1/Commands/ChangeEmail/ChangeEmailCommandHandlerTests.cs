@@ -1,7 +1,7 @@
 ﻿using Moq;
 using SharedKernel.Enums;
+using SharedKernel.Exceptions.Web;
 using SharedKernel.Messages.User;
-using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.Repositories;
@@ -59,7 +59,7 @@ public class ChangeEmailCommandHandlerTests : TestsBase, IDisposable
     [Fact]
     public async Task Handle_UserIsNotActive_ShouldThrow()
     {
-        UserHelper.Setup(h => h.CheckUserStatusAsync(AppUserStatus.Active)).ThrowsAsync(new ForbiddenException());
+        UserHelper.Setup(h => h.CheckUserStatusAsync(AppUserStatus.Active)).ThrowsAsync(new ForbiddenException(""));
 
         await Assert.ThrowsAsync<ForbiddenException>(() => CreateHandler().Handle(new ChangeEmailCommand
                 { NewEmail = _emailConfirmation.Email, ConfirmationCode = _emailConfirmation.Code },

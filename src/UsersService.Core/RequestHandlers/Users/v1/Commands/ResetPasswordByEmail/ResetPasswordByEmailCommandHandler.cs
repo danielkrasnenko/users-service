@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using UsersService.Core.Exceptions.Web;
+using SharedKernel.Exceptions.Web;
 using UsersService.Core.Helpers.ResetPasswordCommandHelper;
 using UsersService.Core.Repositories;
 using UsersService.Core.Resources.Users;

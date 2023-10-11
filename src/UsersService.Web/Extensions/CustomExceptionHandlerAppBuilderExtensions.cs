@@ -1,3 +1,4 @@
+using SharedKernel.Exceptions;
 using UsersService.Web.Middlewares;
 
 namespace UsersService.Web.Extensions;
@@ -7,8 +8,15 @@ namespace UsersService.Web.Extensions;
 /// </summary>
 public static class CustomExceptionHandlerAppBuilderExtensions
 {
-    public static void UseCustomExceptionHandler(this IApplicationBuilder applicationBuilder)
+    public static void UseCustomExceptionHandler(this WebApplication applicationBuilder)
     {
-        applicationBuilder.UseMiddleware<CustomExceptionHandlerMiddleware>();
+        if (applicationBuilder.Environment.IsProduction())
+        {
+            applicationBuilder.UseMiddleware<ProductionCustomExceptionHandlerMiddleware>();
+        }
+        else
+        {
+            applicationBuilder.UseMiddleware<CustomExceptionHandlerMiddleware>();
+        }
     }
 }

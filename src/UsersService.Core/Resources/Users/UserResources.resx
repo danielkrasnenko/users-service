@@ -57,6 +57,12 @@
     <data name="CouldNotChangePassword" xml:space="preserve">
         <value>Could not change password</value>
     </data>
+    <data name="CouldCreateJwt" xml:space="preserve">
+        <value>Could not create access token</value>
+    </data>
+    <data name="JwtValidationFailed" xml:space="preserve">
+        <value>Your access token is not valid</value>
+    </data>
     <data name="InvalidJwtClaims" xml:space="preserve">
         <value>Invalid JWT claims</value>
     </data>

@@ -1,7 +1,6 @@
 ﻿using MediatR;
+using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.UserAccessor;
-using SharedKernel.Utils.Extensions;
-using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.Repositories;
 using UsersService.Core.Resources.Users;

@@ -1,8 +1,8 @@
 ﻿using MediatR;
+using SharedKernel.Exceptions.Web;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.AppClock;
 using SharedKernel.Services.UserAccessor;
-using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;

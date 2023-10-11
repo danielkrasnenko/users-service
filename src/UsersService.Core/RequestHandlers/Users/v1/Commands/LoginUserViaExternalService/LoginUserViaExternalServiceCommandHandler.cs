@@ -1,7 +1,6 @@
 using MediatR;
+using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.AppClock;
-using SharedKernel.Utils.Extensions;
-using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;

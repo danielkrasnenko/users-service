@@ -1,7 +1,8 @@
 ﻿using SharedKernel.Enums;
+using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.UserAccessor;
-using UsersService.Core.Exceptions.Web;
 using UsersService.Core.Repositories;
+using UsersService.Core.Resources.Exceptions;
 
 namespace UsersService.Core.Helpers.UserHelper;
 
@@ -21,7 +22,7 @@ public class UserHelper : IUserHelper
     {
         if (!await _userRepository.CheckStatusAsync(_userAccessor.UserId, status))
         {
-            throw new ForbiddenException();
+            throw new ForbiddenException(ExceptionResources.ForbiddenExceptionMessage);
         }
     }
 }

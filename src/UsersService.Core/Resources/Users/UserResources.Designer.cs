@@ -87,6 +87,15 @@ namespace UsersService.Core.Resources.Users {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Could not create access token.
+        /// </summary>
+        public static string CouldCreateJwt {
+            get {
+                return ResourceManager.GetString("CouldCreateJwt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Could not add external authentication service provider {0}.
         /// </summary>
         public static string CouldNotAddExternalAuthService {
@@ -182,6 +191,15 @@ namespace UsersService.Core.Resources.Users {
         public static string InvalidJwtClaims {
             get {
                 return ResourceManager.GetString("InvalidJwtClaims", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your access token is not valid.
+        /// </summary>
+        public static string JwtValidationFailed {
+            get {
+                return ResourceManager.GetString("JwtValidationFailed", resourceCulture);
             }
         }
         

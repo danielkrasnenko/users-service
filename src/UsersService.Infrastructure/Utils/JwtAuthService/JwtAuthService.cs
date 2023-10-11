@@ -7,10 +7,12 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SharedKernel.AppSettings;
 using SharedKernel.Exceptions.Base;
+using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.AppClock;
 using SharedKernel.Services.BasicJwtAuthService;
 using UsersService.Core.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
+using UsersService.Core.Resources.Users;
 using UsersService.Core.Utils.JwtAuthService;
 
 namespace UsersService.Infrastructure.Utils.JwtAuthService;
@@ -37,7 +39,6 @@ public class JwtAuthService : IJwtAuthService
     /// <param name="userRoles">User roles in the app</param>
     /// <returns>The Task that represents the asynchronous operation,
     /// containing a Tuple of new encrypted access token and its expiration date</returns>
-    /// <exception cref="BaseArgumentException">User does not have a role</exception>
     public (string token, DateTime expirationDate) GenerateAccessToken(Guid userId, List<string> userRoles)
     {
         var claims = BuildUserClaims(userId, userRoles);
@@ -107,7 +108,7 @@ public class JwtAuthService : IJwtAuthService
     /// </summary>
     /// <param name="token">Access token to extract claims principal from</param>
     /// <returns>Claims principal of an access token</returns>
-    /// <exception cref="BaseArgumentException">Access token is invalid</exception>
+    /// <exception cref="ArgumentException">Access token is invalid</exception>
     public ClaimsPrincipal GetPrincipalFromToken(string token)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
@@ -124,13 +125,14 @@ public class JwtAuthService : IJwtAuthService
         try
         {
             var principal = tokenHandler.ValidateToken(token, parameters, out var securityToken);
+
             ValidateSecurityToken(securityToken);
 
             return principal;
         }
-        catch (Exception e)
+        catch (Exception)
         {
-            throw new BaseArgumentException($"JWT validation failed: {e.Message}");
+            throw new BadRequestException(UserResources.JwtValidationFailed);
         }
     }
 
@@ -168,7 +170,7 @@ public class JwtAuthService : IJwtAuthService
         if (securityToken is not JwtSecurityToken jwtSecurityToken
             || !jwtSecurityToken.Header.Alg.Equals(JwtAuthSettings.SecurityAlgorithm, StringComparison.InvariantCultureIgnoreCase))
         {
-            throw new BaseArgumentException("JWT validation failed");
+            throw new BadRequestException(UserResources.JwtValidationFailed);
         }
     }
 }
