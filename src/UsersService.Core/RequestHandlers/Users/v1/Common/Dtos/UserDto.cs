@@ -16,7 +16,7 @@ public class UserDto
 
     public bool PhoneNumberConfirmed { get; set; }
 
-    public AppUserStatus Status { get; set; }
+    public UserStatus Status { get; set; }
 
     public Language Language { get; set; }
 

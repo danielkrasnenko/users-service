@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.AppClock;
 using UsersService.Core.Repositories;
@@ -23,15 +24,19 @@ public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUs
     private readonly IMediator _mediator;
 
     private readonly IAppClock _appClock;
+
+    private readonly IHttpContextAccessor _httpContextAccessor;
     
     public LoginUserViaExternalServiceCommandHandler(IRepository repository, IUserRepository userRepository,
-        IExternalAuthServicesManager externalAuthServicesManager, IMediator mediator, IAppClock appClock)
+        IExternalAuthServicesManager externalAuthServicesManager, IMediator mediator, IAppClock appClock,
+        IHttpContextAccessor httpContextAccessor)
     {
         _repository = repository;
         _userRepository = userRepository;
         _externalAuthServicesManager = externalAuthServicesManager;
         _mediator = mediator;
         _appClock = appClock;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     public async Task<AuthenticationDataResponse> Handle(LoginUserViaExternalServiceCommand request, CancellationToken cancellationToken)
@@ -65,7 +70,7 @@ public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUs
             DeviceId = command.DeviceId,
             DeviceName = command.DeviceName,
             LocationName = command.LocationName,
-            IpAddress = command.IpAddress,
+            IpAddress = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress
         }, cancellationToken);
     }
 }

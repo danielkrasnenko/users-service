@@ -9,7 +9,7 @@ using UsersService.Domain.Enums;
 
 namespace UsersService.Infrastructure.Persistence;
 
-public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid, IdentityUserClaim<Guid>, AppUserRole, AppUserLogin, IdentityRoleClaim<Guid>, IdentityUserToken<Guid>>
+public class AppDbContext : IdentityDbContext<User, AppRole, Guid, IdentityUserClaim<Guid>, UserAppRole, UserLogin, IdentityRoleClaim<Guid>, IdentityUserToken<Guid>>
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
@@ -21,16 +21,14 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid, IdentityUs
 
     public DbSet<EmailConfirmation> EmailConfirmations { get; set; } = null!;
 
-    public DbSet<AppUserBlock> UserBlocks { get; set; } = null!;
-
-    public DbSet<AppUserReport> UserReports { get; set; } = null!;
+    public DbSet<UserBlock> UserBlocks { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
         builder.Entity<IdentityUserToken<Guid>>().ToTable("asp_net_user_tokens");
-        builder.Entity<AppUserLogin>().ToTable("asp_net_user_logins");
+        builder.Entity<UserLogin>().ToTable("asp_net_user_logins");
         builder.Entity<IdentityUserClaim<Guid>>().ToTable("asp_net_user_claims");
         builder.Entity<IdentityRoleClaim<Guid>>().ToTable("asp_net_role_claims");
 
@@ -40,7 +38,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid, IdentityUs
 
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
-        builder.HasPostgresEnum<AppUserStatus>();
+        builder.HasPostgresEnum<UserStatus>();
         builder.HasPostgresEnum<Language>();
         builder.HasPostgresEnum<ExternalAuthService>();
     }

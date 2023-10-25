@@ -2,9 +2,9 @@
 
 namespace UsersService.Domain.Entities;
 
-public class AppUserRole : IdentityUserRole<Guid>
+public class UserAppRole : IdentityUserRole<Guid>
 {
-    public AppUser User { get; set; } = null!;
+    public User User { get; set; } = null!;
 
     public AppRole Role { get; set; } = null!;
 }

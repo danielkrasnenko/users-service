@@ -1,5 +1,4 @@
 using MediatR;
-using UsersService.Core.Helpers;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Domain.Enums;
 
@@ -16,6 +15,4 @@ public class LoginUserViaExternalServiceCommand : IRequest<AuthenticationDataRes
     public string DeviceName { get; set; } = null!;
 
     public string LocationName { get; set; } = null!;
-
-    public JsonIpAddressInput IpAddress { get; set; } = null!;
 }

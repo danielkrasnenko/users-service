@@ -16,9 +16,9 @@ namespace UsersService.Infrastructure.Persistence.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AlterDatabase()
-                .Annotation("Npgsql:Enum:app_user_status", "active,suspended,deleted")
                 .Annotation("Npgsql:Enum:external_auth_service", "facebook,google,apple")
-                .Annotation("Npgsql:Enum:language", "english,chinese,hindi,spanish,arabic,bengali,portuguese,russian,punjabi,japanese,javanese,french,german,vietnamese,korean,turkish,italian,persian,malay,indonesian,thai,polish,filipino,ukranian,maithili,burmese,uzbek,romanian,bulgarian,czech,greek,dutch,swedish,hungarian,serbian,danish,finnish,slovak,norwegian,croatian,lithuanian,slovenian,estonian,latvian,macedonian,bosnian");
+                .Annotation("Npgsql:Enum:language", "english,chinese,hindi,spanish,arabic,bengali,portuguese,russian,punjabi,japanese,javanese,french,german,vietnamese,korean,turkish,italian,persian,malay,indonesian,thai,polish,filipino,ukranian,maithili,burmese,uzbek,romanian,bulgarian,czech,greek,dutch,swedish,hungarian,serbian,danish,finnish,slovak,norwegian,croatian,lithuanian,slovenian,estonian,latvian,macedonian,bosnian")
+                .Annotation("Npgsql:Enum:user_status", "active,suspended,deleted");
 
             migrationBuilder.CreateTable(
                 name: "asp_net_roles",
@@ -39,16 +39,16 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 columns: table => new
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
-                    name = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: false),
+                    name = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
                     email = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     phone_number = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
-                    status = table.Column<AppUserStatus>(type: "app_user_status", nullable: false),
+                    status = table.Column<UserStatus>(type: "user_status", nullable: false),
                     language = table.Column<Language>(type: "language", nullable: false),
                     last_logged_in_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     registered_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     inviter_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    user_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    normalized_user_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
+                    user_name = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                    normalized_user_name = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     normalized_email = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     email_confirmed = table.Column<bool>(type: "boolean", nullable: false),
                     password_hash = table.Column<string>(type: "text", nullable: true),
@@ -67,7 +67,8 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         name: "fk_asp_net_users_asp_net_users_inviter_id",
                         column: x => x.inviter_id,
                         principalTable: "asp_net_users",
-                        principalColumn: "id");
+                        principalColumn: "id",
+                        onDelete: ReferentialAction.SetNull);
                 });
 
             migrationBuilder.CreateTable(
@@ -220,7 +221,7 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     device_id = table.Column<Guid>(type: "uuid", nullable: false),
                     device_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     location_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    ip_address = table.Column<IPAddress>(type: "inet", nullable: false),
+                    ip_address = table.Column<IPAddress>(type: "inet", nullable: true),
                     expiration_date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     last_modified_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
@@ -249,40 +250,14 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 {
                     table.PrimaryKey("pk_user_blocks", x => new { x.initiator_id, x.blocked_user_id });
                     table.ForeignKey(
-                        name: "fk_user_blocks_asp_net_users_app_user_id",
-                        column: x => x.initiator_id,
-                        principalTable: "asp_net_users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
                         name: "fk_user_blocks_asp_net_users_blocked_user_id",
                         column: x => x.blocked_user_id,
                         principalTable: "asp_net_users",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "user_reports",
-                columns: table => new
-                {
-                    initiator_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    reported_user_id = table.Column<Guid>(type: "uuid", nullable: false),
-                    reason = table.Column<string>(type: "character varying(400)", maxLength: 400, nullable: false),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("pk_user_reports", x => new { x.initiator_id, x.reported_user_id });
                     table.ForeignKey(
-                        name: "fk_user_reports_asp_net_users_app_user_id",
+                        name: "fk_user_blocks_asp_net_users_user_id",
                         column: x => x.initiator_id,
-                        principalTable: "asp_net_users",
-                        principalColumn: "id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "fk_user_reports_asp_net_users_reported_user_id",
-                        column: x => x.reported_user_id,
                         principalTable: "asp_net_users",
                         principalColumn: "id",
                         onDelete: ReferentialAction.Cascade);
@@ -363,11 +338,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 name: "ix_user_blocks_blocked_user_id",
                 table: "user_blocks",
                 column: "blocked_user_id");
-
-            migrationBuilder.CreateIndex(
-                name: "ix_user_reports_reported_user_id",
-                table: "user_reports",
-                column: "reported_user_id");
         }
 
         /// <inheritdoc />
@@ -399,9 +369,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
 
             migrationBuilder.DropTable(
                 name: "user_blocks");
-
-            migrationBuilder.DropTable(
-                name: "user_reports");
 
             migrationBuilder.DropTable(
                 name: "asp_net_roles");

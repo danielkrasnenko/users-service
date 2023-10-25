@@ -4,9 +4,9 @@ using UsersService.Domain.Entities;
 
 namespace UsersService.Infrastructure.Persistence.Configurations;
 
-public class AppUserBlockConfiguration : IEntityTypeConfiguration<AppUserBlock>
+public class UserBlockConfiguration : IEntityTypeConfiguration<UserBlock>
 {
-    public void Configure(EntityTypeBuilder<AppUserBlock> builder)
+    public void Configure(EntityTypeBuilder<UserBlock> builder)
     {
         builder.HasKey(b => new { b.InitiatorId, b.BlockedUserId });
     }

@@ -18,7 +18,7 @@ public class UserBlockRepository : RepositoryBase, IUserBlockRepository
 
     public async Task CreateAsync(Guid initiatorId, Guid blockedUserId, DateTime blockedAt)
     {
-        var block = new AppUserBlock
+        var block = new UserBlock
         {
             BlockedAt = blockedAt,
             InitiatorId = initiatorId,

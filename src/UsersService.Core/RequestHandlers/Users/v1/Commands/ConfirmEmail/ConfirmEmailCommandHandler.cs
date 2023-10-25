@@ -43,7 +43,7 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
 
     public async Task<Unit> Handle(ConfirmEmailCommand request, CancellationToken cancellationToken)
     {
-        var userEmail = await _userRepository.GetEmailAsync(_userAccessor.UserId, AppUserStatus.Active);
+        var userEmail = await _userRepository.GetEmailAsync(_userAccessor.UserId, UserStatus.Active);
 
         if (userEmail is null)
         {

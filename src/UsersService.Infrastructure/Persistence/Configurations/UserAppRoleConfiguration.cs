@@ -4,9 +4,9 @@ using UsersService.Domain.Entities;
 
 namespace UsersService.Infrastructure.Persistence.Configurations;
 
-public class AppUserRoleConfiguration : IEntityTypeConfiguration<AppUserRole>
+public class UserAppRoleConfiguration : IEntityTypeConfiguration<UserAppRole>
 {
-    public void Configure(EntityTypeBuilder<AppUserRole> builder)
+    public void Configure(EntityTypeBuilder<UserAppRole> builder)
     {
         builder.ToTable("asp_net_user_roles");
 

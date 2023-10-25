@@ -15,7 +15,7 @@ using UsersService.Infrastructure.Persistence;
 namespace UsersService.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20230827212420_InitialCreate")]
+    [Migration("20231025192948_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -26,9 +26,9 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                 .HasAnnotation("ProductVersion", "7.0.5")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "app_user_status", new[] { "active", "suspended", "deleted" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "external_auth_service", new[] { "facebook", "google", "apple" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "language", new[] { "english", "chinese", "hindi", "spanish", "arabic", "bengali", "portuguese", "russian", "punjabi", "japanese", "javanese", "french", "german", "vietnamese", "korean", "turkish", "italian", "persian", "malay", "indonesian", "thai", "polish", "filipino", "ukranian", "maithili", "burmese", "uzbek", "romanian", "bulgarian", "czech", "greek", "dutch", "swedish", "hungarian", "serbian", "danish", "finnish", "slovak", "norwegian", "croatian", "lithuanian", "slovenian", "estonian", "latvian", "macedonian", "bosnian" });
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "user_status", new[] { "active", "suspended", "deleted" });
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -149,236 +149,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.ToTable("asp_net_roles", (string)null);
                 });
 
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUser", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<int>("AccessFailedCount")
-                        .HasColumnType("integer")
-                        .HasColumnName("access_failed_count");
-
-                    b.Property<string>("ConcurrencyStamp")
-                        .IsConcurrencyToken()
-                        .HasColumnType("text")
-                        .HasColumnName("concurrency_stamp");
-
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("email");
-
-                    b.Property<bool>("EmailConfirmed")
-                        .HasColumnType("boolean")
-                        .HasColumnName("email_confirmed");
-
-                    b.Property<Guid?>("InviterId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("inviter_id");
-
-                    b.Property<Language>("Language")
-                        .HasColumnType("language")
-                        .HasColumnName("language");
-
-                    b.Property<DateTime>("LastLoggedInAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("last_logged_in_at");
-
-                    b.Property<bool>("LockoutEnabled")
-                        .HasColumnType("boolean")
-                        .HasColumnName("lockout_enabled");
-
-                    b.Property<DateTimeOffset?>("LockoutEnd")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("lockout_end");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(80)
-                        .HasColumnType("character varying(80)")
-                        .HasColumnName("name");
-
-                    b.Property<string>("NormalizedEmail")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("normalized_email");
-
-                    b.Property<string>("NormalizedUserName")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("normalized_user_name");
-
-                    b.Property<string>("PasswordHash")
-                        .HasColumnType("text")
-                        .HasColumnName("password_hash");
-
-                    b.Property<string>("PhoneNumber")
-                        .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)")
-                        .HasColumnName("phone_number");
-
-                    b.Property<bool>("PhoneNumberConfirmed")
-                        .HasColumnType("boolean")
-                        .HasColumnName("phone_number_confirmed");
-
-                    b.Property<DateTime>("RegisteredAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("registered_at");
-
-                    b.Property<string>("SecurityStamp")
-                        .HasColumnType("text")
-                        .HasColumnName("security_stamp");
-
-                    b.Property<AppUserStatus>("Status")
-                        .HasColumnType("app_user_status")
-                        .HasColumnName("status");
-
-                    b.Property<bool>("TwoFactorEnabled")
-                        .HasColumnType("boolean")
-                        .HasColumnName("two_factor_enabled");
-
-                    b.Property<string>("UserName")
-                        .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)")
-                        .HasColumnName("user_name");
-
-                    b.HasKey("Id")
-                        .HasName("pk_asp_net_users");
-
-                    b.HasIndex("Email")
-                        .HasDatabaseName("ix_asp_net_users_email");
-
-                    b.HasIndex("InviterId")
-                        .HasDatabaseName("ix_asp_net_users_inviter_id");
-
-                    b.HasIndex("NormalizedEmail")
-                        .HasDatabaseName("EmailIndex");
-
-                    b.HasIndex("NormalizedUserName")
-                        .IsUnique()
-                        .HasDatabaseName("UserNameIndex");
-
-                    b.HasIndex("PhoneNumber")
-                        .IsUnique()
-                        .HasDatabaseName("ix_asp_net_users_phone_number");
-
-                    b.HasIndex(new[] { "Email" }, "unique confirmed email")
-                        .IsUnique()
-                        .HasDatabaseName("ix_asp_net_users_email1")
-                        .HasFilter("email_confirmed");
-
-                    b.ToTable("asp_net_users", (string)null);
-                });
-
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUserBlock", b =>
-                {
-                    b.Property<Guid>("InitiatorId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("initiator_id");
-
-                    b.Property<Guid>("BlockedUserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("blocked_user_id");
-
-                    b.Property<DateTime>("BlockedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("blocked_at");
-
-                    b.HasKey("InitiatorId", "BlockedUserId")
-                        .HasName("pk_user_blocks");
-
-                    b.HasIndex("BlockedUserId")
-                        .HasDatabaseName("ix_user_blocks_blocked_user_id");
-
-                    b.ToTable("user_blocks", (string)null);
-                });
-
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUserLogin", b =>
-                {
-                    b.Property<string>("LoginProvider")
-                        .HasColumnType("text")
-                        .HasColumnName("login_provider");
-
-                    b.Property<string>("ProviderKey")
-                        .HasColumnType("text")
-                        .HasColumnName("provider_key");
-
-                    b.Property<ExternalAuthService>("ExternalAuthService")
-                        .HasColumnType("external_auth_service")
-                        .HasColumnName("external_auth_service");
-
-                    b.Property<string>("ProviderDisplayName")
-                        .HasColumnType("text")
-                        .HasColumnName("provider_display_name");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id");
-
-                    b.HasKey("LoginProvider", "ProviderKey")
-                        .HasName("pk_asp_net_user_logins");
-
-                    b.HasIndex("UserId")
-                        .HasDatabaseName("ix_asp_net_user_logins_user_id");
-
-                    b.ToTable("asp_net_user_logins", (string)null);
-                });
-
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUserReport", b =>
-                {
-                    b.Property<Guid>("InitiatorId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("initiator_id");
-
-                    b.Property<Guid>("ReportedUserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("reported_user_id");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at");
-
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasMaxLength(400)
-                        .HasColumnType("character varying(400)")
-                        .HasColumnName("reason");
-
-                    b.HasKey("InitiatorId", "ReportedUserId")
-                        .HasName("pk_user_reports");
-
-                    b.HasIndex("ReportedUserId")
-                        .HasDatabaseName("ix_user_reports_reported_user_id");
-
-                    b.ToTable("user_reports", (string)null);
-                });
-
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUserRole", b =>
-                {
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id");
-
-                    b.Property<Guid>("RoleId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("role_id");
-
-                    b.HasKey("UserId", "RoleId")
-                        .HasName("pk_asp_net_user_roles");
-
-                    b.HasIndex("RoleId")
-                        .HasDatabaseName("ix_asp_net_user_roles_role_id");
-
-                    b.ToTable("asp_net_user_roles", (string)null);
-                });
-
             modelBuilder.Entity("UsersService.Domain.Entities.EmailConfirmation", b =>
                 {
                     b.Property<string>("Email")
@@ -483,7 +253,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnName("expiration_date");
 
                     b.Property<IPAddress>("IpAddress")
-                        .IsRequired()
                         .HasColumnType("inet")
                         .HasColumnName("ip_address");
 
@@ -520,6 +289,207 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.ToTable("refresh_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("UsersService.Domain.Entities.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AccessFailedCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("access_failed_count");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .HasColumnType("text")
+                        .HasColumnName("concurrency_stamp");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("email");
+
+                    b.Property<bool>("EmailConfirmed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("email_confirmed");
+
+                    b.Property<Guid?>("InviterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("inviter_id");
+
+                    b.Property<Language>("Language")
+                        .HasColumnType("language")
+                        .HasColumnName("language");
+
+                    b.Property<DateTime>("LastLoggedInAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_logged_in_at");
+
+                    b.Property<bool>("LockoutEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("lockout_enabled");
+
+                    b.Property<DateTimeOffset?>("LockoutEnd")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lockout_end");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NormalizedEmail")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("normalized_email");
+
+                    b.Property<string>("NormalizedUserName")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("normalized_user_name");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("text")
+                        .HasColumnName("password_hash");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("phone_number");
+
+                    b.Property<bool>("PhoneNumberConfirmed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("phone_number_confirmed");
+
+                    b.Property<DateTime>("RegisteredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("registered_at");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasColumnType("text")
+                        .HasColumnName("security_stamp");
+
+                    b.Property<UserStatus>("Status")
+                        .HasColumnType("user_status")
+                        .HasColumnName("status");
+
+                    b.Property<bool>("TwoFactorEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("two_factor_enabled");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("user_name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_asp_net_users");
+
+                    b.HasIndex("Email")
+                        .HasDatabaseName("ix_asp_net_users_email");
+
+                    b.HasIndex("InviterId")
+                        .HasDatabaseName("ix_asp_net_users_inviter_id");
+
+                    b.HasIndex("NormalizedEmail")
+                        .HasDatabaseName("EmailIndex");
+
+                    b.HasIndex("NormalizedUserName")
+                        .IsUnique()
+                        .HasDatabaseName("UserNameIndex");
+
+                    b.HasIndex("PhoneNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_asp_net_users_phone_number");
+
+                    b.HasIndex(new[] { "Email" }, "unique confirmed email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_asp_net_users_email1")
+                        .HasFilter("email_confirmed");
+
+                    b.ToTable("asp_net_users", (string)null);
+                });
+
+            modelBuilder.Entity("UsersService.Domain.Entities.UserAppRole", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("role_id");
+
+                    b.HasKey("UserId", "RoleId")
+                        .HasName("pk_asp_net_user_roles");
+
+                    b.HasIndex("RoleId")
+                        .HasDatabaseName("ix_asp_net_user_roles_role_id");
+
+                    b.ToTable("asp_net_user_roles", (string)null);
+                });
+
+            modelBuilder.Entity("UsersService.Domain.Entities.UserBlock", b =>
+                {
+                    b.Property<Guid>("InitiatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("initiator_id");
+
+                    b.Property<Guid>("BlockedUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("blocked_user_id");
+
+                    b.Property<DateTime>("BlockedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("blocked_at");
+
+                    b.HasKey("InitiatorId", "BlockedUserId")
+                        .HasName("pk_user_blocks");
+
+                    b.HasIndex("BlockedUserId")
+                        .HasDatabaseName("ix_user_blocks_blocked_user_id");
+
+                    b.ToTable("user_blocks", (string)null);
+                });
+
+            modelBuilder.Entity("UsersService.Domain.Entities.UserLogin", b =>
+                {
+                    b.Property<string>("LoginProvider")
+                        .HasColumnType("text")
+                        .HasColumnName("login_provider");
+
+                    b.Property<string>("ProviderKey")
+                        .HasColumnType("text")
+                        .HasColumnName("provider_key");
+
+                    b.Property<ExternalAuthService>("ExternalAuthService")
+                        .HasColumnType("external_auth_service")
+                        .HasColumnName("external_auth_service");
+
+                    b.Property<string>("ProviderDisplayName")
+                        .HasColumnType("text")
+                        .HasColumnName("provider_display_name");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("LoginProvider", "ProviderKey")
+                        .HasName("pk_asp_net_user_logins");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_asp_net_user_logins_user_id");
+
+                    b.ToTable("asp_net_user_logins", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("UsersService.Domain.Entities.AppRole", null)
@@ -532,7 +502,7 @@ namespace UsersService.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
-                    b.HasOne("UsersService.Domain.Entities.AppUser", null)
+                    b.HasOne("UsersService.Domain.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -542,7 +512,7 @@ namespace UsersService.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
                 {
-                    b.HasOne("UsersService.Domain.Entities.AppUser", null)
+                    b.HasOne("UsersService.Domain.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -550,71 +520,30 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_asp_net_user_tokens_asp_net_users_user_id");
                 });
 
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUser", b =>
+            modelBuilder.Entity("UsersService.Domain.Entities.RefreshToken", b =>
                 {
-                    b.HasOne("UsersService.Domain.Entities.AppUser", "Inviter")
+                    b.HasOne("UsersService.Domain.Entities.User", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_refresh_tokens_users_user_id");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("UsersService.Domain.Entities.User", b =>
+                {
+                    b.HasOne("UsersService.Domain.Entities.User", "Inviter")
                         .WithMany("InvitedUsers")
                         .HasForeignKey("InviterId")
+                        .OnDelete(DeleteBehavior.SetNull)
                         .HasConstraintName("fk_asp_net_users_asp_net_users_inviter_id");
 
                     b.Navigation("Inviter");
                 });
 
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUserBlock", b =>
-                {
-                    b.HasOne("UsersService.Domain.Entities.AppUser", "BlockedUser")
-                        .WithMany("ReceivedUserBlocks")
-                        .HasForeignKey("BlockedUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_blocks_asp_net_users_blocked_user_id");
-
-                    b.HasOne("UsersService.Domain.Entities.AppUser", "Initiator")
-                        .WithMany("InitiatedUserBlocks")
-                        .HasForeignKey("InitiatorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_blocks_asp_net_users_app_user_id");
-
-                    b.Navigation("BlockedUser");
-
-                    b.Navigation("Initiator");
-                });
-
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUserLogin", b =>
-                {
-                    b.HasOne("UsersService.Domain.Entities.AppUser", "User")
-                        .WithMany("Logins")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_asp_net_user_logins_asp_net_users_user_id");
-
-                    b.Navigation("User");
-                });
-
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUserReport", b =>
-                {
-                    b.HasOne("UsersService.Domain.Entities.AppUser", "Initiator")
-                        .WithMany("InitiatedUserReports")
-                        .HasForeignKey("InitiatorId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_reports_asp_net_users_app_user_id");
-
-                    b.HasOne("UsersService.Domain.Entities.AppUser", "ReportedUser")
-                        .WithMany("ReceivedUserReports")
-                        .HasForeignKey("ReportedUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_user_reports_asp_net_users_reported_user_id");
-
-                    b.Navigation("Initiator");
-
-                    b.Navigation("ReportedUser");
-                });
-
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUserRole", b =>
+            modelBuilder.Entity("UsersService.Domain.Entities.UserAppRole", b =>
                 {
                     b.HasOne("UsersService.Domain.Entities.AppRole", "Role")
                         .WithMany("UserRoles")
@@ -623,7 +552,7 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_asp_net_user_roles_asp_net_roles_role_id");
 
-                    b.HasOne("UsersService.Domain.Entities.AppUser", "User")
+                    b.HasOne("UsersService.Domain.Entities.User", "User")
                         .WithMany("UserRoles")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -635,14 +564,35 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("UsersService.Domain.Entities.RefreshToken", b =>
+            modelBuilder.Entity("UsersService.Domain.Entities.UserBlock", b =>
                 {
-                    b.HasOne("UsersService.Domain.Entities.AppUser", "User")
-                        .WithMany("RefreshTokens")
+                    b.HasOne("UsersService.Domain.Entities.User", "BlockedUser")
+                        .WithMany("ReceivedUserBlocks")
+                        .HasForeignKey("BlockedUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_blocks_asp_net_users_blocked_user_id");
+
+                    b.HasOne("UsersService.Domain.Entities.User", "Initiator")
+                        .WithMany("InitiatedUserBlocks")
+                        .HasForeignKey("InitiatorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_blocks_asp_net_users_user_id");
+
+                    b.Navigation("BlockedUser");
+
+                    b.Navigation("Initiator");
+                });
+
+            modelBuilder.Entity("UsersService.Domain.Entities.UserLogin", b =>
+                {
+                    b.HasOne("UsersService.Domain.Entities.User", "User")
+                        .WithMany("Logins")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_refresh_tokens_users_user_id");
+                        .HasConstraintName("fk_asp_net_user_logins_asp_net_users_user_id");
 
                     b.Navigation("User");
                 });
@@ -652,19 +602,15 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.Navigation("UserRoles");
                 });
 
-            modelBuilder.Entity("UsersService.Domain.Entities.AppUser", b =>
+            modelBuilder.Entity("UsersService.Domain.Entities.User", b =>
                 {
                     b.Navigation("InitiatedUserBlocks");
-
-                    b.Navigation("InitiatedUserReports");
 
                     b.Navigation("InvitedUsers");
 
                     b.Navigation("Logins");
 
                     b.Navigation("ReceivedUserBlocks");
-
-                    b.Navigation("ReceivedUserReports");
 
                     b.Navigation("RefreshTokens");
 

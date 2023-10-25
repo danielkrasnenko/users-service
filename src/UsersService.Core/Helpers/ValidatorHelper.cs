@@ -1,5 +1,4 @@
-﻿using System.Net;
-using FluentValidation;
+﻿using FluentValidation;
 using PhoneNumbers;
 using SharedKernel.EntityConfigurationConstants;
 using SharedKernel.Enums;
@@ -34,8 +33,8 @@ public static class ValidatorHelper
     {
         source.Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(UserResources.DataIsInvalid)
-            .MinimumLength(AppUserConfigurationConstants.PasswordMinLength).WithMessage(UserResources.DataIsInvalid)
-            .MaximumLength(AppUserConfigurationConstants.PasswordMaxLength).WithMessage(UserResources.DataIsInvalid)
+            .MinimumLength(UserConfigurationConstants.PasswordMinLength).WithMessage(UserResources.DataIsInvalid)
+            .MaximumLength(UserConfigurationConstants.PasswordMaxLength).WithMessage(UserResources.DataIsInvalid)
             .Must(p => p.Any(char.IsUpper)).WithMessage(UserResources.DataIsInvalid)
             .Must(p => p.Any(char.IsLower)).WithMessage(UserResources.DataIsInvalid)
             .Must(p => p.Any(char.IsDigit)).WithMessage(UserResources.DataIsInvalid);
@@ -45,8 +44,8 @@ public static class ValidatorHelper
     {
         source.Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage(UserResources.DataIsInvalid)
-            .MinimumLength(AppUserConfigurationConstants.PasswordMinLength).WithMessage(UserResources.DataIsInvalid)
-            .MaximumLength(AppUserConfigurationConstants.PasswordMaxLength).WithMessage(UserResources.DataIsInvalid)
+            .MinimumLength(UserConfigurationConstants.PasswordMinLength).WithMessage(UserResources.DataIsInvalid)
+            .MaximumLength(UserConfigurationConstants.PasswordMaxLength).WithMessage(UserResources.DataIsInvalid)
             .Must(p => p.Any(char.IsUpper)).WithMessage(UserResources.DataIsInvalid)
             .Must(p => p.Any(char.IsLower)).WithMessage(UserResources.DataIsInvalid)
             .Must(p => p.Any(char.IsDigit)).WithMessage(UserResources.DataIsInvalid)
@@ -126,10 +125,5 @@ public static class ValidatorHelper
     public static void ValidateId<TType, TValue>(this IRuleBuilderInitial<TType, TValue?> source) where TType : class where TValue : struct
     {
         source.Must(v => !v.HasValue || !default(TValue).Equals(v.Value)).WithMessage(UserResources.DataIsInvalid);
-    }
-
-    public static void ValidateIpAddress<TType>(this IRuleBuilderInitial<TType, IPAddress> source) where TType : class
-    {
-        source.NotEmpty().WithMessage(UserResources.DataIsInvalid);
     }
 }

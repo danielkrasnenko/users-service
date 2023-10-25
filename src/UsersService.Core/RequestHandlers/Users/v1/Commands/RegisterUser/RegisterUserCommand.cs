@@ -2,7 +2,6 @@ using System.Text.Json.Serialization;
 using MediatR;
 using SharedKernel.Enums;
 using SharedKernel.Utils.Extensions;
-using UsersService.Core.Helpers;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Domain.Enums;
 
@@ -30,6 +29,8 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
         get => _email;
         set => _email = value.NormalizeEmail();
     }
+
+    [JsonIgnore] public string Username => PhoneNumber;
 
     /// <summary>
     /// Phone number
@@ -102,11 +103,6 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     /// </summary>
     /// <remarks>Max length is 255 characters</remarks>
     public string LocationName { get; set; } = null!;
-
-    /// <summary>
-    /// Current IP address of the user
-    /// </summary>
-    public JsonIpAddressInput IpAddress { get; set; } = null!;
 
     [JsonIgnore]
     public DateTime LastLoggedInAt { get; set; }

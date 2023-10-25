@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using SharedKernel.Enums;
 using SharedKernel.Exceptions.Base;
 using SharedKernel.Exceptions.Web;
@@ -11,7 +12,6 @@ using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
-using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Core.Resources.Users;
 using UsersService.Core.Utils.ExternalAuthServicesManager;
@@ -39,6 +39,8 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
     private readonly IMessagePublisher _messagePublisher;
 
+    private readonly IHttpContextAccessor _httpContextAccessor;
+
     private string? _error;
 
     public RegisterUserCommandHandler(
@@ -50,7 +52,8 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         IExternalAuthServicesManager externalAuthServicesManager,
         IAppClock appClock,
         IMessageRequester messageRequester,
-        IMessagePublisher messagePublisher)
+        IMessagePublisher messagePublisher,
+        IHttpContextAccessor httpContextAccessor)
     {
         _repository = repository;
         _userRepository = userRepository;
@@ -61,6 +64,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         _appClock = appClock;
         _messageRequester = messageRequester;
         _messagePublisher = messagePublisher;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     public async Task<AuthenticationDataResponse> Handle(RegisterUserCommand request, CancellationToken cancellationToken)
@@ -88,11 +92,11 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
         if (request.ExternalAuthService is not null && request.AuthorizationCode is not null)
         {
-            (userId, emailConfirmed) = await CreateUserWithSocialLoginAsync(request, request.ExternalAuthService.Value, request.AuthorizationCode, confirmation!);
+            (userId, emailConfirmed) = await CreateUserWithSocialLoginAsync(request, request.ExternalAuthService.Value, request.AuthorizationCode);
         }
         else if (request.Password is not null)
         {
-            userId = await CreateUserAsync(request, request.Password, confirmation!);
+            userId = await CreateUserAsync(request, request.Password);
         }
         else
         {
@@ -116,7 +120,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
                 UserEmail = request.Email,
                 UserEmailConfirmed = emailConfirmed,
                 UserInviterId = request.InviterId,
-                UserStatus = AppUserStatus.Active
+                UserStatus = UserStatus.Active
             });
 
             // Notify others about creates User, Account and Customer
@@ -127,7 +131,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
                 Email = request.Email,
                 EmailConfirmed = emailConfirmed,
                 InviterId = request.InviterId,
-                Status = AppUserStatus.Active,
+                Status = UserStatus.Active,
                 Language = request.Language,
                 SubscriptionPlanType = response.SubscriptionPlanType,
                 Customer = response.UserCustomer
@@ -148,7 +152,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
             DeviceId = request.DeviceId,
             DeviceName = request.DeviceName,
             LocationName = request.LocationName,
-            IpAddress = request.IpAddress,
+            IpAddress = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress,
             ExternalAuthServiceError = _error
         }, cancellationToken);
     }
@@ -178,13 +182,13 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         }
     }
 
-    private Task<Guid?> CreateUserAsync(RegisterUserCommand command, string password, PhoneNumberConfirmationDto phoneNumberConfirmation)
+    private Task<Guid?> CreateUserAsync(RegisterUserCommand command, string password)
     {
-        return _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRoleName.User }, password);
+        return _userRepository.CreateAsync(command, new []{ AppRoleName.User }, password);
     }
 
     private async Task<(Guid? UserId, bool EmailConfirmed)> CreateUserWithSocialLoginAsync(RegisterUserCommand command, ExternalAuthService externalAuthService,
-        string authCode, PhoneNumberConfirmationDto phoneNumberConfirmation)
+        string authCode)
     {
         var userInfo = await TryGetUserInfoAsync(externalAuthService, authCode);
         Guid? userId;
@@ -193,7 +197,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         if (userInfo is null)
         {
             _error = string.Format(UserResources.CouldNotAddExternalAuthService, externalAuthService.GetEnumDescription());
-            userId = await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRoleName.User });
+            userId = await _userRepository.CreateAsync(command, new []{ AppRoleName.User });
 
             return (userId, emailConfirmed);
         }
@@ -204,7 +208,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
             emailConfirmed = true;
         }
 
-        userId = await _userRepository.CreateAsync(command, phoneNumberConfirmation, new []{ AppUserRoleName.User },null, emailConfirmed);
+        userId = await _userRepository.CreateAsync(command, new []{ AppRoleName.User },null, emailConfirmed);
 
         if (userId.HasValue && await CheckExternalLoginIsNotUsedAsync(externalAuthService, userInfo.Id))
         {

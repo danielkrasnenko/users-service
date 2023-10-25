@@ -14,8 +14,6 @@ public static class RepositoriesDependencyInjection
         
         services.AddScoped<IUserBlockRepository, UserBlockRepository>();
 
-        services.AddScoped<IUserReportRepository, UserReportRepository>();
-
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
         services.AddScoped<IPhoneNumberConfirmationRepository, PhoneNumberConfirmationRepository>();

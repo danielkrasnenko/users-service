@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Http;
 using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.AppClock;
 using UsersService.Core.Repositories;
@@ -18,13 +19,17 @@ public class LoginUserByEmailCommandHandler : IRequestHandler<LoginUserByEmailCo
 
     private readonly IAppClock _appClock;
 
+    private readonly IHttpContextAccessor _httpContextAccessor;
+
     public LoginUserByEmailCommandHandler(IRepository repository,
-        IUserRepository userRepository, IMediator mediator, IAppClock appClock)
+        IUserRepository userRepository, IMediator mediator, IAppClock appClock,
+        IHttpContextAccessor httpContextAccessor)
     {
         _repository = repository;
         _userRepository = userRepository;
         _mediator = mediator;
         _appClock = appClock;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     public async Task<AuthenticationDataResponse> Handle(LoginUserByEmailCommand request,
@@ -49,7 +54,7 @@ public class LoginUserByEmailCommandHandler : IRequestHandler<LoginUserByEmailCo
                 DeviceId = request.DeviceId,
                 DeviceName = request.DeviceName,
                 LocationName = request.LocationName,
-                IpAddress = request.IpAddress
+                IpAddress = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress
             },
             cancellationToken);
 

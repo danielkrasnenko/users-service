@@ -17,7 +17,5 @@ public class LoginUserByPhoneNumberCommandValidator : AbstractValidator<LoginUse
         RuleFor(c => c.DeviceName).ValidateString(RefreshTokenConfigurationConstants.DeviceNameMaxLength);
 
         RuleFor(c => c.LocationName).ValidateString(RefreshTokenConfigurationConstants.LocationNameMaxLength);
-
-        RuleFor(c => c.IpAddress).ValidateIpAddress();
     }
 }

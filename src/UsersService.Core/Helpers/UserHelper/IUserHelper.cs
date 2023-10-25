@@ -4,5 +4,5 @@ namespace UsersService.Core.Helpers.UserHelper;
 
 public interface IUserHelper
 {
-    Task CheckUserStatusAsync(AppUserStatus status = AppUserStatus.Active);
+    Task CheckUserStatusAsync(UserStatus status = UserStatus.Active);
 }

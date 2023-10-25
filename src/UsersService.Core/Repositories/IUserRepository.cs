@@ -13,15 +13,13 @@ public interface IUserRepository : IRepository
 
     Task<List<string>> GetRolesAsync(Guid userId);
 
-    Task<string?> GetEmailAsync(Guid userId, AppUserStatus status);
+    Task<string?> GetEmailAsync(Guid userId, UserStatus status);
 
-    Task<bool> CheckStatusAsync(Guid userId, AppUserStatus status);
+    Task<bool> CheckStatusAsync(Guid userId, UserStatus status);
 
     Task<bool> ExistsAsync(Guid userId);
 
     Task<bool> ExistsAsync(ExternalAuthService externalAuthService, string providerKey);
-
-    Task<bool> HasInviter(Guid userId);
 
     Task<Guid?> GetUserIdByConfirmedEmailAsync(string email);
 
@@ -35,12 +33,12 @@ public interface IUserRepository : IRepository
 
     Task<UserLoginDto?> GetLoginAsync(Guid usedId, ExternalAuthService externalAuthService);
 
-    Task<Guid?> CreateAsync(RegisterUserCommand command, PhoneNumberConfirmationDto phoneNumberConfirmation,
-        IEnumerable<string> roles, string? password = null, bool emailConfirmed = false);
+    Task<Guid?> CreateAsync(RegisterUserCommand command, IEnumerable<string> roles, string? password = null,
+        bool emailConfirmed = false);
 
     Task AddLoginAsync(Guid userId, ExternalAuthService externalAuthService, string providerKey);
 
-    Task UpdateAsync(Guid userId, AppUserStatus status);
+    Task UpdateAsync(Guid userId, UserStatus status);
 
     Task UpdateAsync(Guid userId, DateTime lastLoggedInAt);
 
@@ -54,7 +52,7 @@ public interface IUserRepository : IRepository
 
     Task ChangeEmailAsync(Guid userId, string newEmail, EmailConfirmationDto emailConfirmation);
 
-    Task ChangePhoneNumberAndUsernameAsync(Guid userId, PhoneNumberConfirmationDto phoneConfirmation);
+    Task ChangePhoneNumberAndUsernameAsync(Guid userId, PhoneNumberConfirmationDto phoneConfirmation, string username);
 
     Task<bool> ChangePasswordAsync(Guid userId, string currentPassword, string newPassword);
 

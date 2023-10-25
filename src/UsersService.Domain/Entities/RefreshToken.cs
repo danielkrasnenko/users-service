@@ -17,7 +17,7 @@ public class RefreshToken
 
     public string LocationName { get; set; } = null!;
 
-    public IPAddress IpAddress { get; set; } = null!;
+    public IPAddress? IpAddress { get; set; }
 
     public DateTime ExpirationDate { get; set; }
 
@@ -26,5 +26,5 @@ public class RefreshToken
     public DateTime LastModifiedAt { get; set; }
 
     public Guid UserId { get; set; }
-    public AppUser User { get; set; } = null!;
+    public User User { get; set; } = null!;
 }

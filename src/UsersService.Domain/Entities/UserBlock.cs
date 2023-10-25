@@ -1,12 +1,12 @@
 ﻿namespace UsersService.Domain.Entities;
 
-public class AppUserBlock
+public class UserBlock
 {
     public DateTime BlockedAt { get; set; }
 
     public Guid InitiatorId { get; set; }
-    public AppUser Initiator { get; set; } = null!;
+    public User Initiator { get; set; } = null!;
 
     public Guid BlockedUserId { get; set; }
-    public AppUser BlockedUser { get; set; } = null!;
+    public User BlockedUser { get; set; } = null!;
 }

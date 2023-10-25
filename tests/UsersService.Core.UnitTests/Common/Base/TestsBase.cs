@@ -29,7 +29,7 @@ public abstract class TestsBase
         var userAccessor = new Mock<IUserAccessor>();
 
         userAccessor.Setup(a => a.UserId).Returns(DefaultUserId);
-        userAccessor.Setup(a => a.Roles).Returns(new[] { AppUserRoleName.User });
+        userAccessor.Setup(a => a.Roles).Returns(new[] { AppRoleName.User });
 
         return userAccessor;
     }

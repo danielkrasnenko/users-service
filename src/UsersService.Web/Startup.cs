@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Versioning;
@@ -7,7 +8,6 @@ using SharedKernel.JsonConverters;
 using SharedKernel.Utils.Extensions;
 using SharedKernel.Utils.Helpers;
 using UsersService.Core;
-using UsersService.Core.Helpers;
 using UsersService.Core.Utils.HttpService;
 using UsersService.Infrastructure;
 using UsersService.Infrastructure.AppSettings;
@@ -40,8 +40,12 @@ public static class Startup
                 opt.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
                 opt.JsonSerializerOptions.Converters.Add(new WhiteSpaceTrimStringConverter());
                 opt.JsonSerializerOptions.Converters.Add(new CustomDateTimeConverter());
-                opt.JsonSerializerOptions.Converters.Add(new IpAddressJsonConverter());
             });
+
+        services.Configure<ForwardedHeadersOptions>(opt =>
+        {
+            opt.ForwardedHeaders = ForwardedHeaders.All;
+        });
 
         services.AddApiVersioning(opt =>
         {
@@ -111,6 +115,8 @@ public static class Startup
             app.UseHsts();
             app.UseHttpsRedirection();
         }
+
+        app.UseForwardedHeaders();
 
         app.UseCors(CustomCorsServiceCollectionExtensions.CorsPolicyName);
 

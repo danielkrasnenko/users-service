@@ -3,9 +3,9 @@ using UsersService.Domain.Enums;
 
 namespace UsersService.Domain.Entities;
 
-public class AppUserLogin : IdentityUserLogin<Guid>
+public class UserLogin : IdentityUserLogin<Guid>
 {
     public ExternalAuthService ExternalAuthService { get; set; }
 
-    public AppUser User { get; set; } = null!;
+    public User User { get; set; } = null!;
 }

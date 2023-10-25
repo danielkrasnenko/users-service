@@ -15,9 +15,9 @@ namespace UsersService.Infrastructure.Persistence.Repositories;
 
 public class UserRepository : RepositoryBase, IUserRepository
 {
-    private readonly UserManager<AppUser> _userManager;
+    private readonly UserManager<User> _userManager;
 
-    public UserRepository(AppDbContext context, UserManager<AppUser> userManager) : base(context)
+    public UserRepository(AppDbContext context, UserManager<User> userManager) : base(context)
     {
         _userManager = userManager;
     }
@@ -49,13 +49,13 @@ public class UserRepository : RepositoryBase, IUserRepository
             .ToListAsync();
     }
 
-    public Task<string?> GetEmailAsync(Guid userId, AppUserStatus status)
+    public Task<string?> GetEmailAsync(Guid userId, UserStatus status)
     {
         return Context.Users.Where(u => u.Id == userId && u.Status == status).Select(u => u.Email)
             .FirstOrDefaultAsync();
     }
 
-    public Task<bool> CheckStatusAsync(Guid userId, AppUserStatus status)
+    public Task<bool> CheckStatusAsync(Guid userId, UserStatus status)
     {
         return Context.Users
             .Where(u => u.Id == userId)
@@ -149,13 +149,8 @@ public class UserRepository : RepositoryBase, IUserRepository
                                    && userLogin.ProviderKey == providerKey);
     }
 
-    public Task<bool> HasInviter(Guid userId)
-    {
-        return Context.Users.AnyAsync(u => u.Id == userId && u.InviterId.HasValue);
-    }
-
-    public async Task<Guid?> CreateAsync(RegisterUserCommand command, PhoneNumberConfirmationDto phoneNumberConfirmation,
-        IEnumerable<string> roles, string? password = null, bool emailConfirmed = false)
+    public async Task<Guid?> CreateAsync(RegisterUserCommand command, IEnumerable<string> roles,
+        string? password = null, bool emailConfirmed = false)
     {
         var user = GenerateUser(command, true, emailConfirmed);
 
@@ -180,7 +175,7 @@ public class UserRepository : RepositoryBase, IUserRepository
 
     public Task AddLoginAsync(Guid userId, ExternalAuthService externalAuthService, string providerKey)
     {
-        var userLogin = new AppUserLogin
+        var userLogin = new UserLogin
         {
             UserId = userId,
             ExternalAuthService = externalAuthService,
@@ -194,7 +189,7 @@ public class UserRepository : RepositoryBase, IUserRepository
         return Context.SaveChangesAsync();
     }
 
-    public Task UpdateAsync(Guid userId, AppUserStatus status)
+    public Task UpdateAsync(Guid userId, UserStatus status)
     {
         return Context.Users.Where(u => u.Id == userId)
             .ExecuteUpdateAsync(c => c.SetProperty(u => u.Status, status));
@@ -202,7 +197,7 @@ public class UserRepository : RepositoryBase, IUserRepository
 
     public Task UpdateAsync(Guid userId, DateTime lastLoggedInAt)
     {
-        return Context.Users.Where(u => u.Id == userId).UpdateAsync(u => new AppUser
+        return Context.Users.Where(u => u.Id == userId).UpdateAsync(u => new User
         {
             LastLoggedInAt = lastLoggedInAt
         });
@@ -210,7 +205,7 @@ public class UserRepository : RepositoryBase, IUserRepository
 
     public async Task<bool> UpdateIfActiveAsync(Guid userId, UpdateUserCommand command)
     {
-        return await Context.Users.Where(u => u.Id == userId && u.Status == AppUserStatus.Active)
+        return await Context.Users.Where(u => u.Id == userId && u.Status == UserStatus.Active)
             .ExecuteUpdateAsync(c => c
                 .SetProperty(u => u.Name, command.Name)
                 .SetProperty(u => u.Language, command.Language)) > 0;
@@ -236,7 +231,7 @@ public class UserRepository : RepositoryBase, IUserRepository
     public Task ConfirmEmailAsync(Guid userId, EmailConfirmationDto emailConfirmation)
     {
         return Context.Users.Where(u => u.Id == userId)
-            .UpdateAsync(u => new AppUser
+            .UpdateAsync(u => new User
             {
                 EmailConfirmed = true
             });
@@ -245,22 +240,22 @@ public class UserRepository : RepositoryBase, IUserRepository
     public Task ChangeEmailAsync(Guid userId, string newEmail, EmailConfirmationDto emailConfirmation)
     {
         return Context.Users.Where(u => u.Id == userId)
-            .UpdateAsync(u => new AppUser
+            .UpdateAsync(u => new User
             {
                 Email = newEmail,
                 EmailConfirmed = true
             });
     }
 
-    public Task ChangePhoneNumberAndUsernameAsync(Guid userId, PhoneNumberConfirmationDto phoneNumberConfirmation)
+    public Task ChangePhoneNumberAndUsernameAsync(Guid userId, PhoneNumberConfirmationDto phoneNumberConfirmation, string username)
     {
         return Context.Users.Where(u => u.Id == userId)
-           .UpdateAsync(u => new AppUser
+           .UpdateAsync(u => new User
            {
                PhoneNumber = phoneNumberConfirmation.PhoneNumber,
                PhoneNumberConfirmed = true,
-               UserName = phoneNumberConfirmation.PhoneNumber,
-               NormalizedUserName = phoneNumberConfirmation.PhoneNumber.Normalize()
+               UserName = username,
+               NormalizedUserName = username.Normalize()
            });
     }
 
@@ -278,10 +273,10 @@ public class UserRepository : RepositoryBase, IUserRepository
         return await _userManager.CheckPasswordAsync(user, password);
     }
 
-    private AppUser GenerateUser(RegisterUserCommand command, bool phoneNumberConfirmed, bool emailConfirmed) => new()
+    private User GenerateUser(RegisterUserCommand command, bool phoneNumberConfirmed, bool emailConfirmed) => new()
     {
         Name = command.Name,
-        UserName = command.PhoneNumber,
+        UserName = command.Username,
         Email = command.Email,
         EmailConfirmed = emailConfirmed,
         PhoneNumber = command.PhoneNumber,

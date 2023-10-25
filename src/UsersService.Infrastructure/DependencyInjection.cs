@@ -122,7 +122,7 @@ public static class DependencyInjection
 
     private static void MapEnums(this INpgsqlTypeMapper dataSourceBuilder)
     {
-        dataSourceBuilder.MapEnum<AppUserStatus>();
+        dataSourceBuilder.MapEnum<UserStatus>();
         dataSourceBuilder.MapEnum<Language>();
         dataSourceBuilder.MapEnum<ExternalAuthService>();
     }
@@ -132,11 +132,11 @@ public static class DependencyInjection
         // Disable UserName validation by assigning empty string to AllowedUserNameCharacters opt.
         // see dotnetcore, src\Identity\Extensions.Core\src\UserValidator.cs:52
         services
-            .AddIdentity<AppUser, AppRole>(opt => opt.User.AllowedUserNameCharacters = string.Empty)
+            .AddIdentity<User, AppRole>(opt => opt.User.AllowedUserNameCharacters = string.Empty)
             .AddRoles<AppRole>()
             .AddEntityFrameworkStores<AppDbContext>()
-            .AddUserStore<UserStore<AppUser, AppRole, AppDbContext, Guid, IdentityUserClaim<Guid>, AppUserRole, AppUserLogin, IdentityUserToken<Guid>, IdentityRoleClaim<Guid>>>()
-            .AddRoleStore<RoleStore<AppRole, AppDbContext, Guid, AppUserRole, IdentityRoleClaim<Guid>>>()
+            .AddUserStore<UserStore<User, AppRole, AppDbContext, Guid, IdentityUserClaim<Guid>, UserAppRole, UserLogin, IdentityUserToken<Guid>, IdentityRoleClaim<Guid>>>()
+            .AddRoleStore<RoleStore<AppRole, AppDbContext, Guid, UserAppRole, IdentityRoleClaim<Guid>>>()
             .AddDefaultTokenProviders();
     }
 }

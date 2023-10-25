@@ -99,20 +99,6 @@
             </summary>
             <param name="command">User ID to unblock</param>
         </member>
-        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.CheckUserReport(UsersService.Core.RequestHandlers.Users.v1.Queries.CheckUserReport.CheckUserReportQuery)">
-            <summary>
-            Check if user already received a report from the current user
-            </summary>
-            <param name="query">Reported user ID</param>
-            <returns>Result of the check request</returns>
-        </member>
-        <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.ReportUser(System.Guid,UsersService.Core.RequestHandlers.Users.v1.Commands.ReportUser.ReportUserCommand)">
-            <summary>
-            Report a user
-            </summary>
-            <param name="userForReportingId">User ID to report</param>
-            <param name="command">Reason of the report</param>
-        </member>
         <member name="M:UsersService.Web.Controllers.Mobile.v1.UsersController.RegisterUser(UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser.RegisterUserCommand)">
             <summary>
             Register a user in the app, optionally via an external authentication

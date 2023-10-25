@@ -18,7 +18,7 @@ public class UserHelper : IUserHelper
         _userAccessor = userAccessor;
     }
 
-    public async Task CheckUserStatusAsync(AppUserStatus status = AppUserStatus.Active)
+    public async Task CheckUserStatusAsync(UserStatus status = UserStatus.Active)
     {
         if (!await _userRepository.CheckStatusAsync(_userAccessor.UserId, status))
         {

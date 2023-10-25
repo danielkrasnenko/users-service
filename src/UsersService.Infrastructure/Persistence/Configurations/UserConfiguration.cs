@@ -7,9 +7,9 @@ using UsersService.Infrastructure.Utils.Database;
 
 namespace UsersService.Infrastructure.Persistence.Configurations;
 
-public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
+public class UserConfiguration : IEntityTypeConfiguration<User>
 {
-    public void Configure(EntityTypeBuilder<AppUser> builder)
+    public void Configure(EntityTypeBuilder<User> builder)
     {
         builder.ToTable("asp_net_users");
 
@@ -31,15 +31,16 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
 
         builder.Property(u => u.UserName)
             .IsRequired()
-            .HasMaxLength(CommonConfigurationConstants.UsernameMaxLength);
+            .HasMaxLength(CommonConfigurationConstants.PhoneNumberMaxLength);
 
         builder.Property(u => u.NormalizedUserName)
             .IsRequired()
-            .HasMaxLength(CommonConfigurationConstants.UsernameMaxLength);
+            .HasMaxLength(CommonConfigurationConstants.PhoneNumberMaxLength);
 
         builder.HasMany(u => u.InvitedUsers)
             .WithOne(u => u.Inviter)
-            .HasForeignKey(u => u.InviterId);
+            .HasForeignKey(u => u.InviterId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasMany(u => u.InitiatedUserBlocks)
             .WithOne(b => b.Initiator)
@@ -48,14 +49,6 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         builder.HasMany(u => u.ReceivedUserBlocks)
             .WithOne(b => b.BlockedUser)
             .HasForeignKey(b => b.BlockedUserId);
-
-        builder.HasMany(u => u.InitiatedUserReports)
-            .WithOne(b => b.Initiator)
-            .HasForeignKey(b => b.InitiatorId);
-
-        builder.HasMany(u => u.ReceivedUserReports)
-            .WithOne(b => b.ReportedUser)
-            .HasForeignKey(b => b.ReportedUserId);
 
         builder.HasMany(u => u.Logins)
             .WithOne(l => l.User)
@@ -67,6 +60,6 @@ public class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
 
         builder.HasIndex(u => u.Email, "unique confirmed email")
             .IsUnique()
-            .HasFilter($"{nameof(AppUser.EmailConfirmed).ToSnakeCase()}");
+            .HasFilter($"{nameof(User.EmailConfirmed).ToSnakeCase()}");
     }
 }

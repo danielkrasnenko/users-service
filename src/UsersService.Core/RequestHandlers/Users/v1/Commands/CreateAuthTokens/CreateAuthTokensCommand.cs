@@ -14,7 +14,7 @@ public class CreateAuthTokensCommand : IRequest<AuthenticationDataResponse>
 
     public string LocationName { get; set; } = null!;
 
-    public IPAddress IpAddress { get; set; } = null!;
+    public IPAddress? IpAddress { get; set; }
 
     public string? ExternalAuthServiceError { get; set; }
 }

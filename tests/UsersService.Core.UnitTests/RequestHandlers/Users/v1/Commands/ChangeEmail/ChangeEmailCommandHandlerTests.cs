@@ -59,7 +59,7 @@ public class ChangeEmailCommandHandlerTests : TestsBase, IDisposable
     [Fact]
     public async Task Handle_UserIsNotActive_ShouldThrow()
     {
-        UserHelper.Setup(h => h.CheckUserStatusAsync(AppUserStatus.Active)).ThrowsAsync(new ForbiddenException(""));
+        UserHelper.Setup(h => h.CheckUserStatusAsync(UserStatus.Active)).ThrowsAsync(new ForbiddenException(""));
 
         await Assert.ThrowsAsync<ForbiddenException>(() => CreateHandler().Handle(new ChangeEmailCommand
                 { NewEmail = _emailConfirmation.Email, ConfirmationCode = _emailConfirmation.Code },
@@ -101,7 +101,7 @@ public class ChangeEmailCommandHandlerTests : TestsBase, IDisposable
             .Setup(h => h.ValidateCodeConfirmation(_emailConfirmation, _emailConfirmation.Code, out _emptyErrorMessage))
             .Returns(true);
 
-        UserHelper.Setup(h => h.CheckUserStatusAsync(AppUserStatus.Active)).Returns(Task.CompletedTask);
+        UserHelper.Setup(h => h.CheckUserStatusAsync(UserStatus.Active)).Returns(Task.CompletedTask);
 
         UserRepository.Setup(r => r.CheckIfEmailIsTakenAsync(NewEmail)).ReturnsAsync(false);
 

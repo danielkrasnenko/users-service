@@ -12,7 +12,6 @@ using UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByPhoneNumber
 using UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserViaExternalService;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.RefreshAccessToken;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser;
-using UsersService.Core.RequestHandlers.Users.v1.Commands.ReportUser;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.ResetPasswordByEmail;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.ResetPasswordByPhoneNumber;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.SendEmailConfirmationCode;
@@ -24,7 +23,6 @@ using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Core.RequestHandlers.Users.v1.Queries.CheckEmail;
 using UsersService.Core.RequestHandlers.Users.v1.Queries.CheckPhoneNumber;
-using UsersService.Core.RequestHandlers.Users.v1.Queries.CheckUserReport;
 using UsersService.Core.RequestHandlers.Users.v1.Queries.GetAppleUserInfo;
 using UsersService.Core.RequestHandlers.Users.v1.Queries.GetExternalAuthServices;
 using UsersService.Core.RequestHandlers.Users.v1.Queries.GetExternalAuthServiceUserInfo;
@@ -152,26 +150,6 @@ public class UsersController : ApiController
     /// <param name="command">User ID to unblock</param>
     [HttpDelete("{blockedUserId:guid}/unblock")]
     public Task UnblockUser([FromRoute] UnblockUserCommand command) => Sender.Send(command);
-
-    /// <summary>
-    /// Check if user already received a report from the current user
-    /// </summary>
-    /// <param name="query">Reported user ID</param>
-    /// <returns>Result of the check request</returns>
-    [HttpGet("{reportedUserId:guid}/report/check")]
-    public Task<CheckUserReportResponse> CheckUserReport([FromRoute] CheckUserReportQuery query) => Sender.Send(query);
-
-    /// <summary>
-    /// Report a user
-    /// </summary>
-    /// <param name="userForReportingId">User ID to report</param>
-    /// <param name="command">Reason of the report</param>
-    [HttpPost("{userForReportingId:guid}/report")]
-    public Task ReportUser([FromRoute] Guid userForReportingId, [FromBody] ReportUserCommand command)
-    {
-        command.UserForReportingId = userForReportingId;
-        return Sender.Send(command);
-    }
 
     /// <summary>
     /// Register a user in the app, optionally via an external authentication

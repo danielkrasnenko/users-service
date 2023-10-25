@@ -8,5 +8,5 @@ public class AppRole : IdentityRole<Guid>
 
     public override string NormalizedName { get; set; } = null!;
 
-    public List<AppUserRole> UserRoles { get; set; } = null!;
+    public List<UserAppRole> UserRoles { get; set; } = null!;
 }
