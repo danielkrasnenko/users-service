@@ -44,8 +44,8 @@ Docker build image:
   before_script: []
   stage: deploy-image
   image: docker:20.10.16
-  services:
-    - docker:20.10.16-dind
+  only:
+    - tags
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker pull $CI_REGISTRY_IMAGE:latest || true
@@ -68,26 +68,16 @@ Docker build image:
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
 
 Docker push latest:
+  before_script: []
+  stage: push
   image: docker:20.10.16
   variables:
     GIT_STRATEGY: none
-  stage: push
-  only:
-    - master
-    - main
-  script:
-    - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
-    - docker push $CI_REGISTRY_IMAGE:latest
-
-Docker push tag:
-  image: docker:20.10.16
-  variables:
-    GIT_STRATEGY: none
-  stage: push
   only:
     - tags
   script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG || true
+    - docker push $CI_REGISTRY_IMAGE:latest
