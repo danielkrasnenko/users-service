@@ -12,6 +12,7 @@ variables:
   SOURCE_CODE_PATH: '*/*/'
   NUGET_SOURCE: ${CI_API_V4_URL}/groups/27/-/packages/nuget/index.json
   NUGET_NAME: gitlab
+  DOCKERFILE: src/UsersService.Web/Dockerfile
 
 cache:
   key: "$CI_JOB_STAGE-$CI_COMMIT_REF_SLUG"
@@ -50,7 +51,7 @@ Docker build image:
     - docker pull $CI_REGISTRY_IMAGE:latest || true
     - >
       docker build
-      -f UsersService.Web/Dockerfile
+      -f $DOCKERFILE
       --pull
       --cache-from $CI_REGISTRY_IMAGE:latest
       --label "org.opencontainers.image.title=$CI_PROJECT_TITLE"

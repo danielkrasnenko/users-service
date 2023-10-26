@@ -29,15 +29,15 @@ RUN mkdir /src/nuget
 ## Auto-generated part
 WORKDIR /src
 COPY ["NuGet.Config", "."]
-COPY ["UsersService.Web/UsersService.Web.csproj", "UsersService.Web/"]
-COPY ["UsersService.Core/UsersService.Core.csproj", "UsersService.Core/"]
-COPY ["UsersService.Domain/UsersService.Domain.csproj", "UsersService.Domain/"]
-COPY ["UsersService.Infrastructure/UsersService.Infrastructure.csproj", "UsersService.Infrastructure/"]
+COPY ["src/UsersService.Web/UsersService.Web.csproj", "src/UsersService.Web/"]
+COPY ["src/UsersService.Core/UsersService.Core.csproj", "src/UsersService.Core/"]
+COPY ["src/UsersService.Domain/UsersService.Domain.csproj", "src/UsersService.Domain/"]
+COPY ["src/UsersService.Infrastructure/UsersService.Infrastructure.csproj", "src/UsersService.Infrastructure/"]
 RUN dotnet nuget remove source $EXTERNAL_NUGET_NAME || echo Source is not added yet
 RUN dotnet nuget add source $EXTERNAL_NUGET_SOURCE -n $EXTERNAL_NUGET_NAME -u $EXTERNAL_NUGET_USER -p $EXTERNAL_NUGET_PASSWORD --store-password-in-clear-text
-RUN dotnet restore "UsersService.Web/UsersService.Web.csproj"
+RUN dotnet restore "src/UsersService.Web/UsersService.Web.csproj"
 COPY . .
-WORKDIR "/src/UsersService.Web"
+WORKDIR "/src/src/UsersService.Web"
 RUN dotnet build "UsersService.Web.csproj" -c Release -o /app/build
 
 FROM build AS publish
