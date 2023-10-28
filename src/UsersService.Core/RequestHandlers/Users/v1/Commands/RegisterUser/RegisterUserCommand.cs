@@ -12,7 +12,7 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     /// <summary>
     /// Full name
     /// </summary>
-    /// <remarks>Max length is 80 characters</remarks>
+    /// <remarks>Max length is 64 characters</remarks>
     public string Name { get; set; } = string.Empty;
 
     /// <summary>

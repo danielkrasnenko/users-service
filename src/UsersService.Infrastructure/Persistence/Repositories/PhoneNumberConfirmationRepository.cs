@@ -2,7 +2,6 @@
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Domain.Entities;
-using Z.EntityFramework.Plus;
 
 namespace UsersService.Infrastructure.Persistence.Repositories;
 
@@ -59,13 +58,12 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
     {
         return await Context.PhoneNumberConfirmations
             .Where(c => c.PhoneNumber == phoneNumber)
-            .UpdateAsync(c => new PhoneNumberConfirmation
-            {
-                Code = code,
-                CodeGeneratedAt = codeGeneratedAt,
-                CodeLastSentAt = codeLastSentAt,
-                CodeSentCount = c.CodeSentCount + 1
-            }) > 0;
+            .ExecuteUpdateAsync(calls => calls
+                .SetProperty(c => c.Code, code)
+                .SetProperty(c => c.CodeGeneratedAt, codeGeneratedAt)
+                .SetProperty(c => c.CodeLastSentAt, codeLastSentAt)
+                .SetProperty(c => c.CodeSentCount, c => c.CodeSentCount + 1)
+            ) > 0;
     }
 
     public async Task<bool> UpdateAsync(string phoneNumber, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt,
@@ -73,26 +71,27 @@ public class PhoneNumberConfirmationRepository : RepositoryBase, IPhoneNumberCon
     {
         return await Context.PhoneNumberConfirmations
             .Where(c => c.PhoneNumber == phoneNumber)
-            .UpdateAsync(c => new PhoneNumberConfirmation
-            {
-                Code = code,
-                CodeGeneratedAt = codeGeneratedAt,
-                CodeLastSentAt = codeLastSentAt,
-                CodeSentCount = codeSentCount
-            }) > 0;
+            .ExecuteUpdateAsync(calls => calls
+                .SetProperty(c => c.Code, code)
+                .SetProperty(c => c.CodeGeneratedAt, codeGeneratedAt)
+                .SetProperty(c => c.CodeLastSentAt, codeLastSentAt)
+                .SetProperty(c => c.CodeSentCount, codeSentCount)
+            ) > 0;
     }
 
     public Task MarkPhoneNumberAsInvalid(string phoneNumber)
     {
         return Context.PhoneNumberConfirmations
             .Where(c => c.PhoneNumber == phoneNumber)
-            .UpdateAsync(c => new PhoneNumberConfirmation { PhoneNumberValid = false });
+            .ExecuteUpdateAsync(calls => calls
+                .SetProperty(c => c.PhoneNumberValid, false)
+            );
     }
 
     public Task DeleteAsync(string phoneNumber)
     {
         return Context.PhoneNumberConfirmations
             .Where(c => c.PhoneNumber == phoneNumber)
-            .DeleteAsync();
+            .ExecuteDeleteAsync();
     }
 }

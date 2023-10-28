@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using UsersService.Core.Repositories;
 using UsersService.Domain.Entities;
-using Z.EntityFramework.Plus;
 
 namespace UsersService.Infrastructure.Persistence.Repositories;
 
@@ -34,6 +33,6 @@ public class UserBlockRepository : RepositoryBase, IUserBlockRepository
     {
         return await Context.UserBlocks
             .Where(b => b.InitiatorId == initiatorId && b.BlockedUserId == blockedUserId)
-            .DeleteAsync() > 0;
+            .ExecuteDeleteAsync() > 0;
     }
 }

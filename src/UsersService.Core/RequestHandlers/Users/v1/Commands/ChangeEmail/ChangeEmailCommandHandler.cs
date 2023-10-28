@@ -60,7 +60,7 @@ public class ChangeEmailCommandHandler : IRequestHandler<ChangeEmailCommand>
 
         await _repository.BeginTransactionAsync();
 
-        await _userRepository.ChangeEmailAsync(_userAccessor.UserId, request.NewEmail, confirmation!);
+        await _userRepository.ChangeEmailAsync(_userAccessor.UserId, request.NewEmail);
 
         await _messagePublisher.PersistForPublishingAsync(new UserEmailChangedMessage
         {

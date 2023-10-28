@@ -5,7 +5,6 @@ using UsersService.Core.RequestHandlers.Users.v1.Commands.CreateAuthTokens;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Domain.Entities;
-using Z.EntityFramework.Plus;
 
 namespace UsersService.Infrastructure.Persistence.Repositories;
 
@@ -112,14 +111,13 @@ public class RefreshTokenRepository : RepositoryBase, IRefreshTokenRepository
     {
         await Context.RefreshTokens
             .Where(rt => rt.UserId == userId && rt.DeviceId == deviceId)
-            .UpdateAsync(rt => new RefreshToken
-            {
-                Value = updateRefreshTokenDto.Value,
-                ExpirationDate = updateRefreshTokenDto.ExpirationDate,
-                LastModifiedAt = updateRefreshTokenDto.LastModifiedAt,
-                LocationName = command.LocationName,
-                IpAddress = command.IpAddress
-            });
+            .ExecuteUpdateAsync(calls => calls
+                .SetProperty(rt => rt.Value, updateRefreshTokenDto.Value)
+                .SetProperty(rt => rt.ExpirationDate, updateRefreshTokenDto.ExpirationDate)
+                .SetProperty(rt => rt.LastModifiedAt, updateRefreshTokenDto.LastModifiedAt)
+                .SetProperty(rt => rt.LocationName, command.LocationName)
+                .SetProperty(rt => rt.IpAddress, command.IpAddress)
+            );
 
         return new RefreshTokenResponse
         {

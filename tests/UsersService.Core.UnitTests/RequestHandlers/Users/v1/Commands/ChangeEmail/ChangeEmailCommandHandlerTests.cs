@@ -105,7 +105,7 @@ public class ChangeEmailCommandHandlerTests : TestsBase, IDisposable
 
         UserRepository.Setup(r => r.CheckIfEmailIsTakenAsync(NewEmail)).ReturnsAsync(false);
 
-        UserRepository.Setup(r => r.ChangeEmailAsync(DefaultUserId, NewEmail, _emailConfirmation))
+        UserRepository.Setup(r => r.ChangeEmailAsync(DefaultUserId, NewEmail))
             .Returns(Task.CompletedTask);
 
         MessagePublisher.Setup(p => p.PersistForPublishingAsync(new UserEmailChangedMessage

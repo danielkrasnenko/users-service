@@ -48,9 +48,9 @@ public interface IUserRepository : IRepository
 
     Task ResetPasswordAsync(Guid userId, string newPassword);
 
-    Task ConfirmEmailAsync(Guid userId, EmailConfirmationDto emailConfirmation);
+    Task MarkEmailAsConfirmedAsync(Guid userId);
 
-    Task ChangeEmailAsync(Guid userId, string newEmail, EmailConfirmationDto emailConfirmation);
+    Task ChangeEmailAsync(Guid userId, string newEmail);
 
     Task ChangePhoneNumberAndUsernameAsync(Guid userId, PhoneNumberConfirmationDto phoneConfirmation, string username);
 

@@ -2,7 +2,6 @@
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Domain.Entities;
-using Z.EntityFramework.Plus;
 
 namespace UsersService.Infrastructure.Persistence.Repositories;
 
@@ -58,14 +57,13 @@ public class EmailConfirmationRepository : RepositoryBase, IEmailConfirmationRep
     public async Task<bool> UpdateAsync(string email, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt)
     {
         return await Context.EmailConfirmations
-                   .Where(c => c.Email == email)
-                   .UpdateAsync(c => new EmailConfirmation
-                   {
-                       Code = code,
-                       CodeLastSentAt = codeLastSentAt,
-                       CodeGeneratedAt = codeGeneratedAt,
-                       CodeSentCount = c.CodeSentCount + 1
-                   }) == 1;
+            .Where(c => c.Email == email)
+            .ExecuteUpdateAsync(calls => calls
+                .SetProperty(c => c.Code, code)
+                .SetProperty(c => c.CodeLastSentAt, codeLastSentAt)
+                .SetProperty(c => c.CodeGeneratedAt, codeGeneratedAt)
+                .SetProperty(c => c.CodeSentCount, c => c.CodeSentCount + 1)
+            ) > 0;
     }
 
     public async Task<bool> UpdateAsync(string email, string code, DateTime codeGeneratedAt, DateTime codeLastSentAt,
@@ -73,24 +71,25 @@ public class EmailConfirmationRepository : RepositoryBase, IEmailConfirmationRep
     {
         return await Context.EmailConfirmations
             .Where(c => c.Email == email)
-            .UpdateAsync(c => new EmailConfirmation
-            {
-                Code = code,
-                CodeLastSentAt = codeLastSentAt,
-                CodeGeneratedAt = codeGeneratedAt,
-                CodeSentCount = codeSentCount
-            }) == 1;
+            .ExecuteUpdateAsync(calls => calls
+                .SetProperty(c => c.Code, code)
+                .SetProperty(c => c.CodeLastSentAt, codeLastSentAt)
+                .SetProperty(c => c.CodeGeneratedAt, codeGeneratedAt)
+                .SetProperty(c => c.CodeSentCount, codeSentCount)
+            ) > 0;
     }
 
     public Task MarkEmailAsInvalid(string email)
     {
         return Context.EmailConfirmations
             .Where(c => c.Email == email)
-            .UpdateAsync(c => new EmailConfirmation { EmailValid = false });
+            .ExecuteUpdateAsync(calls => calls.SetProperty(c => c.EmailValid, false));
     }
 
     public Task DeleteAsync(string email)
     {
-        return Context.EmailConfirmations.Where(c => c.Email == email).DeleteAsync();
+        return Context.EmailConfirmations
+            .Where(c => c.Email == email)
+            .ExecuteDeleteAsync();
     }
 }

@@ -62,7 +62,7 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
 
         await _repository.BeginTransactionAsync();
 
-        await _userRepository.ConfirmEmailAsync(_userAccessor.UserId, confirmation!);
+        await _userRepository.MarkEmailAsConfirmedAsync(_userAccessor.UserId);
 
         await _messagePublisher.PersistForPublishingAsync(new UserEmailConfirmedMessage
         {

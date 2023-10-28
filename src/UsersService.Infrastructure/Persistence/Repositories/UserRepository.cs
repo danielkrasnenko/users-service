@@ -9,7 +9,6 @@ using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Domain.Entities;
 using UsersService.Domain.Enums;
-using Z.EntityFramework.Plus;
 
 namespace UsersService.Infrastructure.Persistence.Repositories;
 
@@ -191,31 +190,32 @@ public class UserRepository : RepositoryBase, IUserRepository
 
     public Task UpdateAsync(Guid userId, UserStatus status)
     {
-        return Context.Users.Where(u => u.Id == userId)
-            .ExecuteUpdateAsync(c => c.SetProperty(u => u.Status, status));
+        return Context.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(calls => calls.SetProperty(u => u.Status, status));
     }
 
     public Task UpdateAsync(Guid userId, DateTime lastLoggedInAt)
     {
-        return Context.Users.Where(u => u.Id == userId).UpdateAsync(u => new User
-        {
-            LastLoggedInAt = lastLoggedInAt
-        });
+        return Context.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(calls => calls.SetProperty(u => u.LastLoggedInAt, lastLoggedInAt));
     }
 
     public async Task<bool> UpdateIfActiveAsync(Guid userId, UpdateUserCommand command)
     {
         return await Context.Users.Where(u => u.Id == userId && u.Status == UserStatus.Active)
-            .ExecuteUpdateAsync(c => c
+            .ExecuteUpdateAsync(calls => calls
                 .SetProperty(u => u.Name, command.Name)
-                .SetProperty(u => u.Language, command.Language)) > 0;
+                .SetProperty(u => u.Language, command.Language)
+            ) > 0;
     }
 
     public async Task<bool> RemoveLoginAsync(Guid userId, ExternalAuthService externalAuthService)
     {
         return await Context.UserLogins
             .Where(l => l.UserId == userId && l.ExternalAuthService == externalAuthService)
-            .DeleteAsync() > 0;
+            .ExecuteDeleteAsync() > 0;
     }
 
     public async Task ResetPasswordAsync(Guid userId, string newPassword)
@@ -228,35 +228,33 @@ public class UserRepository : RepositoryBase, IUserRepository
         await Context.SaveChangesAsync();
     }
 
-    public Task ConfirmEmailAsync(Guid userId, EmailConfirmationDto emailConfirmation)
+    public Task MarkEmailAsConfirmedAsync(Guid userId)
     {
-        return Context.Users.Where(u => u.Id == userId)
-            .UpdateAsync(u => new User
-            {
-                EmailConfirmed = true
-            });
+        return Context.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(calls => calls.SetProperty(u => u.EmailConfirmed, true));
     }
 
-    public Task ChangeEmailAsync(Guid userId, string newEmail, EmailConfirmationDto emailConfirmation)
+    public Task ChangeEmailAsync(Guid userId, string newEmail)
     {
-        return Context.Users.Where(u => u.Id == userId)
-            .UpdateAsync(u => new User
-            {
-                Email = newEmail,
-                EmailConfirmed = true
-            });
+        return Context.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(calls => calls
+                .SetProperty(u => u.Email, newEmail)
+                .SetProperty(u => u.EmailConfirmed, true)
+            );
     }
 
     public Task ChangePhoneNumberAndUsernameAsync(Guid userId, PhoneNumberConfirmationDto phoneNumberConfirmation, string username)
     {
-        return Context.Users.Where(u => u.Id == userId)
-           .UpdateAsync(u => new User
-           {
-               PhoneNumber = phoneNumberConfirmation.PhoneNumber,
-               PhoneNumberConfirmed = true,
-               UserName = username,
-               NormalizedUserName = username.Normalize()
-           });
+        return Context.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(calls => calls
+                .SetProperty(u => u.PhoneNumber, phoneNumberConfirmation.PhoneNumber)
+                .SetProperty(u => u.PhoneNumberConfirmed, true)
+                .SetProperty(u => u.UserName, username)
+                .SetProperty(u => u.NormalizedUserName, username.Normalize())
+            );
     }
 
     public async Task<bool> ChangePasswordAsync(Guid userId, string currentPassword, string newPassword)
