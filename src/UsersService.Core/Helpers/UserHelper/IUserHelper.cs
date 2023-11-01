@@ -1,8 +1,6 @@
-﻿using SharedKernel.Enums;
-
-namespace UsersService.Core.Helpers.UserHelper;
+﻿namespace UsersService.Core.Helpers.UserHelper;
 
 public interface IUserHelper
 {
-    Task CheckUserStatusAsync(UserStatus status = UserStatus.Active);
+    Task CheckCurrentUserStatusAsync();
 }

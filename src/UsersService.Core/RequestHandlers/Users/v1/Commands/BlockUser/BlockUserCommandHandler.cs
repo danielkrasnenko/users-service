@@ -6,6 +6,7 @@ using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
+using UsersService.Core.Resources.Exceptions;
 using UsersService.Core.Resources.Users;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.BlockUser;
@@ -42,7 +43,7 @@ public class BlockUserCommandHandler : IRequestHandler<BlockUserCommand>
 
     public async Task<Unit> Handle(BlockUserCommand request, CancellationToken cancellationToken)
     {
-        await _userHelper.CheckUserStatusAsync();
+        await _userHelper.CheckCurrentUserStatusAsync();
  
         ValidateUserForBlocking(request.UserIdForBlocking);
 
@@ -69,7 +70,7 @@ public class BlockUserCommandHandler : IRequestHandler<BlockUserCommand>
     {
         if (_userAccessor.UserId == userIdForBlocking)
         {
-            throw new BadRequestException(UserResources.DataIsInvalid);
+            throw new BadRequestException(UserResources.UserCannotBlockThemsleves);
         }
     }
 }

@@ -1,0 +1,102 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<root>
+    <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+        <xsd:element name="root" msdata:IsDataSet="true">
+            
+        </xsd:element>
+    </xsd:schema>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="IdIsInvalid" xml:space="preserve">
+        <value>Invalid ID</value>
+    </data>
+    <data name="NameIsEmpty" xml:space="preserve">
+        <value>Name is empty</value>
+    </data>
+    <data name="NameIsTooLong" xml:space="preserve">
+        <value>Name is too long</value>
+    </data>
+    <data name="DeviceNameIsEmpty" xml:space="preserve">
+        <value>Device Name is empty</value>
+    </data>
+    <data name="DeviceNameIsTooLong" xml:space="preserve">
+        <value>Device Name is too long</value>
+    </data>
+    <data name="LocationNameIsEmpty" xml:space="preserve">
+        <value>Location Name is empty</value>
+    </data>
+    <data name="LocationNameIsTooLong" xml:space="preserve">
+        <value>Location Name is too long</value>
+    </data>
+    <data name="PasswordIsEmpty" xml:space="preserve">
+        <value>Password is empty</value>
+    </data>
+    <data name="PasswordIsTooShort" xml:space="preserve">
+        <value>Password is too short</value>
+    </data>
+    <data name="PasswordIsTooLong" xml:space="preserve">
+        <value>Password is too long</value>
+    </data>
+    <data name="PasswordWithoutLowerCaseLetters" xml:space="preserve">
+        <value>Password does not contain lower case letters</value>
+    </data>
+    <data name="PasswordWithoutUpperCaseLetters" xml:space="preserve">
+        <value>Password does not contain upper case letters</value>
+    </data>
+    <data name="PasswordWithoutDigits" xml:space="preserve">
+        <value>Password does not contain digits</value>
+    </data>
+    <data name="PasswordsMismatch" xml:space="preserve">
+        <value>Password and confirmation password do not match</value>
+    </data>
+    <data name="InvalidLanguage" xml:space="preserve">
+        <value>Language is invalid</value>
+    </data>
+    <data name="UnsupportedLanguage" xml:space="preserve">
+        <value>Language is not supported</value>
+    </data>
+    <data name="PhoneNumberIsEmpty" xml:space="preserve">
+        <value>Phone number is empty</value>
+    </data>
+    <data name="PhoneNumberIsTooLong" xml:space="preserve">
+        <value>Phone number is too long</value>
+    </data>
+    <data name="PhoneNumberIsInvalid" xml:space="preserve">
+        <value>Phone number is invalid</value>
+    </data>
+    <data name="EmailIsEmpty" xml:space="preserve">
+        <value>Email is empty</value>
+    </data>
+    <data name="EmailIsTooLong" xml:space="preserve">
+        <value>Email is too long</value>
+    </data>
+    <data name="EmailIsInvalid" xml:space="preserve">
+        <value>Email is invalid</value>
+    </data>
+    <data name="ConfirmationCodeIsInvalid" xml:space="preserve">
+        <value>Confirmation code is invalid</value>
+    </data>
+    <data name="ExternalAuthServiceIsInvalid" xml:space="preserve">
+        <value>External auth service code is invalid</value>
+    </data>
+    <data name="AuthorazationCodeIsEmpty" xml:space="preserve">
+        <value>Authorization code is empty</value>
+    </data>
+    <data name="AccessTokenIsEmpty" xml:space="preserve">
+        <value>Access token is empty</value>
+    </data>
+    <data name="RefreshTokenIsEmpty" xml:space="preserve">
+        <value>Refresh token is empty</value>
+    </data>
+</root>

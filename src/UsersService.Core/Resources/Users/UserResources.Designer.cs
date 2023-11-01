@@ -141,24 +141,6 @@ namespace UsersService.Core.Resources.Users {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Provided data is invalid.
-        /// </summary>
-        public static string DataIsInvalid {
-            get {
-                return ResourceManager.GetString("DataIsInvalid", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Email is invalid.
-        /// </summary>
-        public static string EmailIsInvalid {
-            get {
-                return ResourceManager.GetString("EmailIsInvalid", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Email is not confirmed.
         /// </summary>
         public static string EmailIsNotConfirmed {
@@ -213,15 +195,6 @@ namespace UsersService.Core.Resources.Users {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Phone number is invalid.
-        /// </summary>
-        public static string PhoneNumberIsInvalid {
-            get {
-                return ResourceManager.GetString("PhoneNumberIsInvalid", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Phone number is not confirmed.
         /// </summary>
         public static string PhoneNumberIsNotConfirmed {
@@ -245,6 +218,42 @@ namespace UsersService.Core.Resources.Users {
         public static string RefreshTokenWasNotFoundOrExpired {
             get {
                 return ResourceManager.GetString("RefreshTokenWasNotFoundOrExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You cannot block yourself.
+        /// </summary>
+        public static string UserCannotBlockThemsleves {
+            get {
+                return ResourceManager.GetString("UserCannotBlockThemsleves", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You cannot unblock yourself.
+        /// </summary>
+        public static string UserCannotUnblockThemsleves {
+            get {
+                return ResourceManager.GetString("UserCannotUnblockThemsleves", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account was deleted.
+        /// </summary>
+        public static string UserIsDeleted {
+            get {
+                return ResourceManager.GetString("UserIsDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account has been suspended.
+        /// </summary>
+        public static string UserIsSuspended {
+            get {
+                return ResourceManager.GetString("UserIsSuspended", resourceCulture);
             }
         }
         

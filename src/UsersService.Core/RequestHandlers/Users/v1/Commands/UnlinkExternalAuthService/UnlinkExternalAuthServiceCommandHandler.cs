@@ -22,7 +22,7 @@ public class UnlinkExternalAuthServiceCommandHandler : IRequestHandler<UnlinkExt
 
     public async Task<Unit> Handle(UnlinkExternalAuthServiceCommand request, CancellationToken cancellationToken)
     {
-        await _userHelper.CheckUserStatusAsync();
+        await _userHelper.CheckCurrentUserStatusAsync();
 
         await _externalAuthServicesManager.UnlinkAsync(_userAccessor.UserId, request.ExternalAuthService);
 

@@ -46,7 +46,7 @@ public class ChangeEmailCommandHandler : IRequestHandler<ChangeEmailCommand>
 
     public async Task<Unit> Handle(ChangeEmailCommand request, CancellationToken cancellationToken)
     {
-        await _userHelper.CheckUserStatusAsync();
+        await _userHelper.CheckCurrentUserStatusAsync();
 
         var confirmation = await _emailConfirmationRepository.GetAsync(request.NewEmail);
 

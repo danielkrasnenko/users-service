@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
 using UsersService.Core.Helpers;
-using UsersService.Core.Resources.Users;
+using UsersService.Core.Resources.Validators;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.ChangePassword;
 
@@ -13,6 +13,6 @@ public class ChangePasswordCommandValidator : AbstractValidator<ChangePasswordCo
         RuleFor(c => c.NewPassword).ValidatePassword();
 
         RuleFor(c => c.ConfirmNewPassword)
-            .Equal(c => c.NewPassword).WithMessage(UserResources.DataIsInvalid);
+            .Equal(c => c.NewPassword).WithMessage(ValidatorResources.PasswordsMismatch);
     }
 }

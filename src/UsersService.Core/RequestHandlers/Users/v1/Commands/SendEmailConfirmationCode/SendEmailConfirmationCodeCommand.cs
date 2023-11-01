@@ -3,7 +3,7 @@ using SharedKernel.Utils.Extensions;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.SendEmailConfirmationCode;
 
-public class SendEmailConfirmationCodeCommand : IRequest
+public class SendEmailConfirmationCodeCommand : IRequest<string>
 {
     private string _email = string.Empty;
     public string Email

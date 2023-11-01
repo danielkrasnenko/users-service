@@ -33,7 +33,7 @@ public class LinkExternalAuthServiceCommandHandler : IRequestHandler<LinkExterna
 
     public async Task<Unit> Handle(LinkExternalAuthServiceCommand request, CancellationToken cancellationToken)
     {
-        await _userHelper.CheckUserStatusAsync();
+        await _userHelper.CheckCurrentUserStatusAsync();
 
         var login = await _userRepository.GetLoginAsync(_userAccessor.UserId, request.ExternalAuthService);
 

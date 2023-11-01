@@ -7,10 +7,11 @@ using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.Resources.Users;
+using UsersService.Core.Resources.Validators;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.SendEmailConfirmationCode;
 
-public class SendEmailConfirmationCodeCommandHandler : IRequestHandler<SendEmailConfirmationCodeCommand>
+public class SendEmailConfirmationCodeCommandHandler : IRequestHandler<SendEmailConfirmationCodeCommand, string>
 {
     private readonly IEmailConfirmationRepository _emailConfirmationRepository;
 
@@ -32,7 +33,7 @@ public class SendEmailConfirmationCodeCommandHandler : IRequestHandler<SendEmail
         _emailConfirmationCodeSendingSettings = emailConfirmationCodeSendingSettings.Value;
     }
 
-    public async Task<Unit> Handle(SendEmailConfirmationCodeCommand request, CancellationToken cancellationToken)
+    public async Task<string> Handle(SendEmailConfirmationCodeCommand request, CancellationToken cancellationToken)
     {
         var confirmation = await _emailConfirmationRepository.GetAsync(request.Email);
 
@@ -86,15 +87,16 @@ public class SendEmailConfirmationCodeCommandHandler : IRequestHandler<SendEmail
         {
             await _emailConfirmationRepository.MarkEmailAsInvalid(request.Email);
         }
-        
-        return Unit.Value;
+
+        // TODO Remove it later. It's here only for easier testing.
+        return confirmationCode;
     }
 
     private void CheckEmailIsValid(EmailConfirmationDto? confirmation)
     {
         if (confirmation is not null && !confirmation.EmailValid)
         {
-            throw new BadRequestException(UserResources.EmailIsInvalid);
+            throw new BadRequestException(ValidatorResources.EmailIsInvalid);
         }
     }
 }

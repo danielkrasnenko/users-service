@@ -12,6 +12,6 @@ public class ProductionCustomExceptionHandlerMiddleware : CustomExceptionHandler
 {
     public ProductionCustomExceptionHandlerMiddleware(RequestDelegate next, ILogger<ProductionCustomExceptionHandlerMiddleware> logger) : base(next, logger)
     {
-        BaseExceptionMapper = ex => new BaseException(ExceptionResources.BaseExceptionProductionMessage, ex.Code);
+        BaseExceptionMapper = ex => new BaseException(ExceptionResources.ApplicationInvalidState, ex.Code);
     }
 }

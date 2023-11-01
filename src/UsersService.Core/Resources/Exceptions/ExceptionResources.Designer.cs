@@ -60,20 +60,20 @@ namespace UsersService.Core.Resources.Exceptions {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Request is invalid or some validation rules were not passed.
+        ///   Looks up a localized string similar to Something went wrong.
         /// </summary>
-        public static string BadRequestExceptionMessage {
+        public static string ApplicationInvalidState {
             get {
-                return ResourceManager.GetString("BadRequestExceptionMessage", resourceCulture);
+                return ResourceManager.GetString("ApplicationInvalidState", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Something went wrong.
+        ///   Looks up a localized string similar to Request data is invalid.
         /// </summary>
-        public static string BaseExceptionProductionMessage {
+        public static string BadRequestExceptionMessage {
             get {
-                return ResourceManager.GetString("BaseExceptionProductionMessage", resourceCulture);
+                return ResourceManager.GetString("BadRequestExceptionMessage", resourceCulture);
             }
         }
         
@@ -87,7 +87,7 @@ namespace UsersService.Core.Resources.Exceptions {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Requested resources were not found.
+        ///   Looks up a localized string similar to Not found.
         /// </summary>
         public static string NotFoundExceptionMessage {
             get {

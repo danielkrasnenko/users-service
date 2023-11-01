@@ -25,6 +25,10 @@
           <Generator>PublicResXFileCodeGenerator</Generator>
           <LastGenOutput>ExceptionResources.Designer.cs</LastGenOutput>
         </EmbeddedResource>
+        <EmbeddedResource Update="Resources\Validators\ValidatorResources.resx">
+          <Generator>PublicResXFileCodeGenerator</Generator>
+          <LastGenOutput>ValidatorResources.Designer.cs</LastGenOutput>
+        </EmbeddedResource>
     </ItemGroup>
 
     <ItemGroup>
@@ -37,6 +41,11 @@
           <DesignTime>True</DesignTime>
           <AutoGen>True</AutoGen>
           <DependentUpon>UserResources.resx</DependentUpon>
+        </Compile>
+        <Compile Update="Resources\Validators\ValidatorResources.Designer.cs">
+          <DesignTime>True</DesignTime>
+          <AutoGen>True</AutoGen>
+          <DependentUpon>ValidatorResources.resx</DependentUpon>
         </Compile>
     </ItemGroup>
 

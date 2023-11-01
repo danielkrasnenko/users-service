@@ -1,12 +1,11 @@
 ﻿using MediatR;
-using SharedKernel.Enums;
 using SharedKernel.Exceptions.Web;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
+using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
-using UsersService.Core.Resources.Exceptions;
 using UsersService.Core.Resources.Users;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.ConfirmEmail;
@@ -43,14 +42,11 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
 
     public async Task<Unit> Handle(ConfirmEmailCommand request, CancellationToken cancellationToken)
     {
-        var userEmail = await _userRepository.GetEmailAsync(_userAccessor.UserId, UserStatus.Active);
+        var userdata = await _userRepository.GetStateDataWithEmailAsync(_userAccessor.UserId);
 
-        if (userEmail is null)
-        {
-            throw new ForbiddenException(ExceptionResources.ForbiddenExceptionMessage);
-        }
+        UserHelper.CheckUserState(userdata);
 
-        var confirmation = await _emailConfirmationRepository.GetAsync(userEmail);
+        var confirmation = await _emailConfirmationRepository.GetAsync(userdata.Email);
 
         if (!_codeConfirmationHelper.ValidateCodeConfirmation(confirmation, request.ConfirmationCode,
                 out var errorMessage))
@@ -58,7 +54,7 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
             throw new BadRequestException(errorMessage);
         }
 
-        await CheckEmailIsNotTakenAsync(userEmail);
+        await CheckEmailIsNotTakenAsync(userdata.Email);
 
         await _repository.BeginTransactionAsync();
 
@@ -67,7 +63,7 @@ public class ConfirmEmailCommandHandler : IRequestHandler<ConfirmEmailCommand>
         await _messagePublisher.PersistForPublishingAsync(new UserEmailConfirmedMessage
         {
             UserId = _userAccessor.UserId,
-            Email = userEmail
+            Email = userdata.Email
         });
 
         await _repository.CommitTransactionAsync();

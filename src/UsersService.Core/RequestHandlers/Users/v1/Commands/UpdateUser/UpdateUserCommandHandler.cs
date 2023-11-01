@@ -4,7 +4,7 @@ using SharedKernel.Messages.User;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
-using UsersService.Core.Resources.Users;
+using UsersService.Core.Resources.Exceptions;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.UpdateUser;
 
@@ -38,7 +38,7 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand>
         {
             await _repository.RollBackTransactionAsync();
 
-            throw new BadRequestException(UserResources.DataIsInvalid);
+            throw new ForbiddenException(ExceptionResources.ForbiddenExceptionMessage);
         }
 
         await _messagePublisher.PersistForPublishingAsync(new UserDataChangedMessage

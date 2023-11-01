@@ -187,7 +187,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         return _userRepository.CreateAsync(command, new []{ AppRoleName.User }, password);
     }
 
-    private async Task<(Guid? UserId, bool EmailConfirmed)> CreateUserWithSocialLoginAsync(RegisterUserCommand command, ExternalAuthService externalAuthService,
+    private async Task<(Guid? userId, bool emailConfirmed)> CreateUserWithSocialLoginAsync(RegisterUserCommand command, ExternalAuthService externalAuthService,
         string authCode)
     {
         var userInfo = await TryGetUserInfoAsync(externalAuthService, authCode);

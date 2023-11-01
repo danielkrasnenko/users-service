@@ -5,6 +5,7 @@ using SharedKernel.Services.UserAccessor;
 using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Repositories;
+using UsersService.Core.Resources.Exceptions;
 using UsersService.Core.Resources.Users;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.UnblockUser;
@@ -37,7 +38,7 @@ public class UnblockUserCommandHandler : IRequestHandler<UnblockUserCommand>
 
     public async Task<Unit> Handle(UnblockUserCommand request, CancellationToken cancellationToken)
     {
-        await _userHelper.CheckUserStatusAsync();
+        await _userHelper.CheckCurrentUserStatusAsync();
 
         ValidateUserForUnblocking(request.BlockedUserId);
 
@@ -65,7 +66,7 @@ public class UnblockUserCommandHandler : IRequestHandler<UnblockUserCommand>
     {
         if (_userAccessor.UserId == blockedUserId)
         {
-            throw new BadRequestException(UserResources.DataIsInvalid);
+            throw new BadRequestException(UserResources.UserCannotUnblockThemsleves);
         }
     }
 }

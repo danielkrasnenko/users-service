@@ -46,7 +46,7 @@ public class ChangePhoneNumberCommandHandler : IRequestHandler<ChangePhoneNumber
 
     public async Task<Unit> Handle(ChangePhoneNumberCommand request, CancellationToken cancellationToken)
     {
-        await _userHelper.CheckUserStatusAsync();
+        await _userHelper.CheckCurrentUserStatusAsync();
 
         var confirmation = await GetAndValidateConfirmationAsync(request);
 

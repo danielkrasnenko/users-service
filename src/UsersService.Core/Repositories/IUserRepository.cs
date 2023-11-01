@@ -1,4 +1,5 @@
 using SharedKernel.Enums;
+using UsersService.Core.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.UpdateUser;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
@@ -13,9 +14,9 @@ public interface IUserRepository : IRepository
 
     Task<List<string>> GetRolesAsync(Guid userId);
 
-    Task<string?> GetEmailAsync(Guid userId, UserStatus status);
+    Task<UserStateWithEmailDto> GetStateDataWithEmailAsync(Guid userId);
 
-    Task<bool> CheckStatusAsync(Guid userId, UserStatus status);
+    Task<UserStatus> GetStatusAsync(Guid userId);
 
     Task<bool> ExistsAsync(Guid userId);
 

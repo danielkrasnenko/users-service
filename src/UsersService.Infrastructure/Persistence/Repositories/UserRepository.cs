@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel.Enums;
 using SharedKernel.Utils.Extensions;
+using UsersService.Core.Common.Dtos;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.UpdateUser;
@@ -48,18 +49,25 @@ public class UserRepository : RepositoryBase, IUserRepository
             .ToListAsync();
     }
 
-    public Task<string?> GetEmailAsync(Guid userId, UserStatus status)
-    {
-        return Context.Users.Where(u => u.Id == userId && u.Status == status).Select(u => u.Email)
-            .FirstOrDefaultAsync();
-    }
-
-    public Task<bool> CheckStatusAsync(Guid userId, UserStatus status)
+    public Task<UserStateWithEmailDto> GetStateDataWithEmailAsync(Guid userId)
     {
         return Context.Users
             .Where(u => u.Id == userId)
-            .Select(u => u.Status == status)
-            .SingleAsync();
+            .Select(u => new UserStateWithEmailDto
+            {
+                Id = u.Id,
+                Email = u.Email,
+                Status = u.Status
+            })
+            .FirstAsync();
+    }
+
+    public Task<UserStatus> GetStatusAsync(Guid userId)
+    {
+        return Context.Users
+            .Where(u => u.Id == userId)
+            .Select(u => u.Status)
+            .FirstAsync();
     }
 
     public async Task<Guid?> GetUserIdByConfirmedEmailAsync(string email)
@@ -67,7 +75,7 @@ public class UserRepository : RepositoryBase, IUserRepository
         return await Context.Users
             .Where(u => u.Email == email && u.EmailConfirmed)
             .Select(u => u.Id)
-            .SingleOrDefaultAsync();
+            .FirstOrDefaultAsync();
     }
 
     public Task<Guid> GetUserIdByConfirmedPhoneNumberAsync(string phoneNumber)
@@ -75,7 +83,7 @@ public class UserRepository : RepositoryBase, IUserRepository
         return Context.Users
             .Where(u => u.PhoneNumber == phoneNumber)
             .Select(u => u.Id)
-            .SingleAsync();
+            .FirstAsync();
     }
 
     public async Task<Guid?> GetUserIdByLoginAsync(ExternalAuthService externalAuthService, string providerKey)
@@ -84,7 +92,7 @@ public class UserRepository : RepositoryBase, IUserRepository
             .Where(userLogin => userLogin.ExternalAuthService == externalAuthService
                                 && userLogin.ProviderKey == providerKey)
             .Select(l => l.UserId)
-            .SingleOrDefaultAsync();
+            .FirstOrDefaultAsync();
     }
 
     public Task<List<UserLoginDto>> GetLoginsAsync(Guid userId)
@@ -123,7 +131,7 @@ public class UserRepository : RepositoryBase, IUserRepository
                 ProviderKey = l.ProviderKey,
                 ProviderDisplayName = l.ProviderDisplayName
             })
-            .SingleOrDefaultAsync();
+            .FirstOrDefaultAsync();
     }
 
     public Task<bool> CheckIfEmailIsTakenAsync(string email)

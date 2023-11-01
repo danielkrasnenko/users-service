@@ -3,7 +3,7 @@ using SharedKernel.Utils.Extensions;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.SendPhoneNumberConfirmationCode;
 
-public class SendPhoneNumberConfirmationCodeCommand : IRequest
+public class SendPhoneNumberConfirmationCodeCommand : IRequest<string>
 {
     private string _phoneNumber = string.Empty;
     public string PhoneNumber

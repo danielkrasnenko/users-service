@@ -1,5 +1,5 @@
 using FluentValidation;
-using UsersService.Core.Resources.Users;
+using UsersService.Core.Helpers;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.RefreshAccessToken;
 
@@ -7,10 +7,8 @@ public class RefreshAccessTokenCommandValidator : AbstractValidator<RefreshAcces
 {
     public RefreshAccessTokenCommandValidator()
     {
-        RuleFor(c => c.AccessToken)
-            .NotEmpty().WithMessage(UserResources.DataIsInvalid);
+        RuleFor(c => c.AccessToken).ValidateAccessToken();
 
-        RuleFor(c => c.RefreshTokenValue)
-            .NotEmpty().WithMessage(UserResources.DataIsInvalid);
+        RuleFor(c => c.RefreshTokenValue).ValidateRefreshToken();
     }
 }

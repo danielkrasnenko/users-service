@@ -7,10 +7,11 @@ using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.Resources.Users;
+using UsersService.Core.Resources.Validators;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.SendPhoneNumberConfirmationCode;
 
-public class SendPhoneNumberConfirmationCodeCommandHandler : IRequestHandler<SendPhoneNumberConfirmationCodeCommand>
+public class SendPhoneNumberConfirmationCodeCommandHandler : IRequestHandler<SendPhoneNumberConfirmationCodeCommand, string>
 {
     private readonly IPhoneNumberConfirmationRepository _phoneNumberConfirmationRepository;
 
@@ -32,7 +33,7 @@ public class SendPhoneNumberConfirmationCodeCommandHandler : IRequestHandler<Sen
         _phoneNumberConfirmationCodeSendingSettings = phoneNumberConfirmationCodeSendingSettings.Value;
     }
 
-    public async Task<Unit> Handle(SendPhoneNumberConfirmationCodeCommand request, CancellationToken cancellationToken)
+    public async Task<string> Handle(SendPhoneNumberConfirmationCodeCommand request, CancellationToken cancellationToken)
     {
         var confirmation = await _phoneNumberConfirmationRepository.GetAsync(request.PhoneNumber);
 
@@ -80,21 +81,22 @@ public class SendPhoneNumberConfirmationCodeCommandHandler : IRequestHandler<Sen
                     confirmationCodeGeneratedAt, now, 1);
             }
         }
-        
+
         // TODO Sending
         if (false)
         {
             await _phoneNumberConfirmationRepository.MarkPhoneNumberAsInvalid(request.PhoneNumber);
         }
-        
-        return Unit.Value;
+
+        // TODO Remove it later. It's here only for easier testing.
+        return confirmationCode;
     }
 
     private void CheckPhoneNumberIsValid(PhoneNumberConfirmationDto? confirmation)
     {
         if (confirmation is not null && !confirmation.PhoneNumberValid)
         {
-            throw new BadRequestException(UserResources.PhoneNumberIsInvalid);
+            throw new BadRequestException(ValidatorResources.PhoneNumberIsInvalid);
         }
     }
 }

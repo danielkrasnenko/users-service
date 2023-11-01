@@ -1,5 +1,4 @@
 ﻿using Moq;
-using SharedKernel.Enums;
 using SharedKernel.Exceptions.Web;
 using SharedKernel.Messages.User;
 using SharedKernel.Services.AppClock;
@@ -22,13 +21,13 @@ public class BlockUserCommandHandlerTests : TestsBase, IDisposable
 
     public BlockUserCommandHandlerTests()
     {
-        UserHelper.Setup(h => h.CheckUserStatusAsync(UserStatus.Active)).Returns(Task.CompletedTask);
+        UserHelper.Setup(h => h.CheckCurrentUserStatusAsync()).Returns(Task.CompletedTask);
         UserBlockRepository.Setup(r => r.ExistsAsync(DefaultUserId, _userIdForBlocking)).ReturnsAsync(false);
     }
 
     public void Dispose()
     {
-        UserHelper.Setup(h => h.CheckUserStatusAsync(UserStatus.Active)).Returns(Task.CompletedTask);
+        UserHelper.Setup(h => h.CheckCurrentUserStatusAsync()).Returns(Task.CompletedTask);
         UserBlockRepository.Setup(r => r.ExistsAsync(DefaultUserId, _userIdForBlocking)).ReturnsAsync(false);
     }
 
@@ -67,7 +66,7 @@ public class BlockUserCommandHandlerTests : TestsBase, IDisposable
     [Fact]
     public async Task Handle_UserIsNotActive_ShouldThrow()
     {
-        UserHelper.Setup(h => h.CheckUserStatusAsync(UserStatus.Active)).ThrowsAsync(new ForbiddenException(""));
+        UserHelper.Setup(h => h.CheckCurrentUserStatusAsync()).ThrowsAsync(new ForbiddenException(""));
 
         await Assert.ThrowsAsync<ForbiddenException>(() => CreateHandler().Handle(
             new BlockUserCommand { UserIdForBlocking = DefaultUserId },

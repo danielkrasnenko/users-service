@@ -1,5 +1,4 @@
 ﻿using Moq;
-using SharedKernel.Enums;
 using SharedKernel.Exceptions.Web;
 using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.Repositories;
@@ -40,7 +39,7 @@ public class ChangePasswordCommandHandlerTests : TestsBase, IDisposable
     [Fact]
     public async Task Handle_UserIsNotActive_ShouldThrow()
     {
-        UserHelper.Setup(h => h.CheckUserStatusAsync(UserStatus.Active)).ThrowsAsync(new ForbiddenException(""));
+        UserHelper.Setup(h => h.CheckCurrentUserStatusAsync()).ThrowsAsync(new ForbiddenException(""));
 
         await Assert.ThrowsAsync<ForbiddenException>(() => CreateHandler().Handle(GenerateCommand(),
             CancellationToken.None));
@@ -81,7 +80,7 @@ public class ChangePasswordCommandHandlerTests : TestsBase, IDisposable
 
     private void Setup()
     {
-        UserHelper.Setup(h => h.CheckUserStatusAsync(UserStatus.Active)).Returns(Task.CompletedTask);
+        UserHelper.Setup(h => h.CheckCurrentUserStatusAsync()).Returns(Task.CompletedTask);
 
         UserRepository.Setup(r => r.CheckPasswordAsync(DefaultUserId, CurrentPassword)).ReturnsAsync(true);
 
