@@ -204,7 +204,7 @@ public class UsersController : ApiController
     /// <param name="command">Email for sending code to</param>
     [HttpPost("auth/email-confirmation-code/send")]
     [AllowAnonymous]
-    public Task SendEmailConfirmationCode([FromBody] SendEmailConfirmationCodeCommand command) => Sender.Send(command);
+    public Task<string> SendEmailConfirmationCode([FromBody] SendEmailConfirmationCodeCommand command) => Sender.Send(command);
 
     /// <summary>
     /// Send phone number confirmation code
@@ -212,7 +212,7 @@ public class UsersController : ApiController
     /// <param name="command">Phone number for sending code to</param>
     [HttpPost("auth/phone-number-confirmation-code/send")]
     [AllowAnonymous]
-    public Task SendPhoneNumberConfirmationCode([FromBody] SendPhoneNumberConfirmationCodeCommand command) => Sender.Send(command);
+    public Task<string> SendPhoneNumberConfirmationCode([FromBody] SendPhoneNumberConfirmationCodeCommand command) => Sender.Send(command);
 
     /// <summary>
     /// Confirm email
