@@ -1,5 +1,5 @@
-using SharedKernel.Exceptions;
 using SharedKernel.Exceptions.Base;
+using SharedKernel.Middlewares;
 using UsersService.Core.Resources.Exceptions;
 
 namespace UsersService.Web.Middlewares;

@@ -31,14 +31,16 @@ public static class DependencyInjection
         var dataSource = dataSourceBuilder.Build();
 
         services.AddDbContext<AppDbContext>(opt =>
-            opt.UseNpgsql(dataSource,
-                builder =>
-                {
-                    builder.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
-                    builder.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery);
-                })
-                .UseSnakeCaseNamingConvention()
-        );
+                opt.UseNpgsql(dataSource,
+                        builder =>
+                        {
+                            builder.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
+                            builder.UseQuerySplittingBehavior(QuerySplittingBehavior.SingleQuery);
+                        })
+                    .UseSnakeCaseNamingConvention()
+            )
+            .AddHealthChecks()
+            .AddDbContextCheck<AppDbContext>();
 
         services.AddMassTransit(busCfg =>
         {

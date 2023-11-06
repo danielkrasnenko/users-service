@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using SharedKernel.Services.AppClock;
+using SharedKernel.Services.BasicJwtAuthService;
 using SharedKernel.Services.UserAccessor;
 using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Utils.AppleAuthService;
@@ -22,6 +23,8 @@ public static class UtilsDependencyInjection
         services.AddScoped<IGoogleAuthService, Utils.GoogleAuthService.GoogleAuthService>();
 
         services.AddScoped<IExternalAuthServicesManager, ExternalAuthServicesManager.ExternalAuthServicesManager>();
+
+        services.AddScoped<IBasicJwtAuthService, JwtAuthService.JwtAuthService>();
 
         services.AddScoped<IJwtAuthService, JwtAuthService.JwtAuthService>();
 

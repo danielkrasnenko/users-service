@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Versioning;
 using SharedKernel.Extensions.ServiceCollection;
 using SharedKernel.JsonConverters;
+using SharedKernel.Middlewares;
 using SharedKernel.Utils.Extensions;
 using SharedKernel.Utils.Helpers;
 using UsersService.Core;
@@ -34,7 +36,7 @@ public static class Startup
     {
         services.AddLocalization(opt => opt.ResourcesPath = ResourcesPath);
 
-        services.AddControllers()
+        services.AddControllers(opt => opt.Filters.Add<JwtAuthorizeFilter>())
             .AddJsonOptions(opt =>
             {
                 opt.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
@@ -97,6 +99,7 @@ public static class Startup
                 ctx.Response.StatusCode = StatusCodes.Status404NotFound;
                 return;
             }
+
             await next.Invoke();
         });
 

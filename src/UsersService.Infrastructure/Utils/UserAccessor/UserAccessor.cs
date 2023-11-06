@@ -1,8 +1,10 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using SharedKernel.Enums;
+using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.UserAccessor;
 using SharedKernel.Utils.Constants;
+using UsersService.Core.Resources.Exceptions;
 
 namespace UsersService.Infrastructure.Utils.UserAccessor;
 
@@ -16,19 +18,22 @@ public class UserAccessor : IUserAccessor
     public UserAccessor(IHttpContextAccessor httpContextAccessor)
     {
         _httpContextAccessor = httpContextAccessor ?? throw new ArgumentNullException(nameof(httpContextAccessor));
-        UserId = RetrieveUserId();
+
+        _userId = RetrieveUserId();
     }
-    
+
     /// <summary>
     /// User ID retrieved from JWT
     /// </summary>
-    public Guid UserId { get; }
-    
+    private readonly Guid? _userId;
+    public Guid UserId =>
+        _userId ?? throw new UnauthorizedException(ExceptionResources.UnauthorizedExceptionMessage);
+
     /// <summary>
     /// User roles retrieved from JWT
     /// </summary>
-    public string[] Roles => ClaimsPrincipal.FindAll(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToArray() ?? throw new ApplicationException();
-    
+    public string[] Roles => ClaimsPrincipal.FindAll(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToArray();
+
     /// <summary>
     /// Determines whether the user is authenticated based on data in HttpContext
     /// </summary>
@@ -41,7 +46,8 @@ public class UserAccessor : IUserAccessor
     {
         get
         {
-            if (_httpContextAccessor.HttpContext.Request.Headers.TryGetValue(HeaderKeys.ProfileType, out var profileTypeValue))
+            if (_httpContextAccessor.HttpContext is not null &&
+                _httpContextAccessor.HttpContext.Request.Headers.TryGetValue(HeaderKeys.ProfileType, out var profileTypeValue))
             {
                 return Enum.Parse<ProfileType>(profileTypeValue.ToString(), true);
             }
@@ -53,7 +59,8 @@ public class UserAccessor : IUserAccessor
     /// <summary>
     /// Claims Principal retrieved from JWT
     /// </summary>
-    public ClaimsPrincipal ClaimsPrincipal => _httpContextAccessor.HttpContext?.User ?? throw new ApplicationException();
+    public ClaimsPrincipal ClaimsPrincipal => _httpContextAccessor.HttpContext?.User ??
+                                              throw new UnauthorizedException(ExceptionResources.UnauthorizedExceptionMessage);
 
     /// <summary>
     /// Figures out if User has a certain role
@@ -62,15 +69,12 @@ public class UserAccessor : IUserAccessor
     /// <returns>If user has the specified role</returns>
     public bool IsInRole(string role) => ClaimsPrincipal.IsInRole(role);
 
-    private Guid RetrieveUserId()
+    private Guid? RetrieveUserId()
     {
         var retrievedStringId = ClaimsPrincipal.FindFirst(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
 
-        if (retrievedStringId is null)
-        {
-            throw new ApplicationException();
-        }
-
-        return Guid.Parse(retrievedStringId);
+        return retrievedStringId is null
+            ? null
+            : Guid.Parse(retrievedStringId);
     }
 }

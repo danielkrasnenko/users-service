@@ -96,6 +96,15 @@ namespace UsersService.Core.Resources.Exceptions {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Unauthorized.
+        /// </summary>
+        public static string UnauthorizedExceptionMessage {
+            get {
+                return ResourceManager.GetString("UnauthorizedExceptionMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Could not make a request.
         /// </summary>
         public static string UnsuccessfulInnerRequest {

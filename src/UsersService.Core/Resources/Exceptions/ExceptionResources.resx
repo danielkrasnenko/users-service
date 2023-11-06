@@ -27,6 +27,9 @@
     <data name="NotFoundExceptionMessage" xml:space="preserve">
         <value>Not found</value>
     </data>
+    <data name="UnauthorizedExceptionMessage" xml:space="preserve">
+        <value>Unauthorized</value>
+    </data>
     <data name="UnsuccessfulInnerRequest" xml:space="preserve">
         <value>Could not make a request</value>
     </data>

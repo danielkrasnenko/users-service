@@ -6,7 +6,6 @@ using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using SharedKernel.AppSettings;
-using SharedKernel.Exceptions.Base;
 using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.AppClock;
 using SharedKernel.Services.BasicJwtAuthService;
@@ -20,13 +19,13 @@ namespace UsersService.Infrastructure.Utils.JwtAuthService;
 /// <summary>
 /// Service for dealing with JWT in the app
 /// </summary>
-public class JwtAuthService : IJwtAuthService
+public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
 {
     private readonly JwtAuthSettings _authSettings;
 
     private readonly IAppClock _appClock;
 
-    public JwtAuthService(IOptions<JwtAuthSettings> jwtAuthOptions, IAppClock appClock)
+    public JwtAuthService(IOptions<JwtAuthSettings> jwtAuthOptions, IAppClock appClock) : base(jwtAuthOptions)
     {
         _authSettings = jwtAuthOptions.Value;
         _appClock = appClock;
@@ -55,7 +54,7 @@ public class JwtAuthService : IJwtAuthService
         var tokenHandler = new JwtSecurityTokenHandler();
         var newToken = tokenHandler.CreateToken(tokenDescriptor);
         var serializedToken = tokenHandler.WriteToken(newToken);
-        
+
         return (serializedToken, newToken.ValidTo);
     }
 
@@ -115,8 +114,10 @@ public class JwtAuthService : IJwtAuthService
 
         var parameters = new TokenValidationParameters
         {
-            ValidateIssuer = false,
-            ValidateAudience = false,
+            ValidateIssuer = true,
+            ValidIssuer = _authSettings.Issuer,
+            ValidateAudience = true,
+            ValidAudience = _authSettings.Audience,
             ValidateLifetime = false,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = BasicJwtAuthService.GetSymmetricSecurityKey(_authSettings.Secret)
@@ -124,9 +125,7 @@ public class JwtAuthService : IJwtAuthService
 
         try
         {
-            var principal = tokenHandler.ValidateToken(token, parameters, out var securityToken);
-
-            ValidateSecurityToken(securityToken);
+            var principal = tokenHandler.ValidateToken(token, parameters, out _);
 
             return principal;
         }
@@ -150,6 +149,7 @@ public class JwtAuthService : IJwtAuthService
 
     private List<Claim> BuildUserClaims(Guid userId, List<string> userRoles)
     {
+        // TODO Add Device ID. Add constant (Claim Type) to Base class
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
@@ -163,14 +163,5 @@ public class JwtAuthService : IJwtAuthService
         }
 
         return claims;
-    }
-
-    private void ValidateSecurityToken(SecurityToken? securityToken)
-    {
-        if (securityToken is not JwtSecurityToken jwtSecurityToken
-            || !jwtSecurityToken.Header.Alg.Equals(JwtAuthSettings.SecurityAlgorithm, StringComparison.InvariantCultureIgnoreCase))
-        {
-            throw new BadRequestException(UserResources.JwtValidationFailed);
-        }
     }
 }

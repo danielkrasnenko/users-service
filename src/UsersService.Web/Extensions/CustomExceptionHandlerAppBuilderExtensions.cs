@@ -1,4 +1,4 @@
-using SharedKernel.Exceptions;
+using SharedKernel.Middlewares;
 using UsersService.Web.Middlewares;
 
 namespace UsersService.Web.Extensions;
