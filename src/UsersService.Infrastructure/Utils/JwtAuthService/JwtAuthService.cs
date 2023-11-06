@@ -31,16 +31,10 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
         _appClock = appClock;
     }
 
-    /// <summary>
-    /// Generates an access token for a user and his/her role
-    /// </summary>
-    /// <param name="userId">The user ID to generate access token for</param>
-    /// <param name="userRoles">User roles in the app</param>
-    /// <returns>The Task that represents the asynchronous operation,
-    /// containing a Tuple of new encrypted access token and its expiration date</returns>
-    public (string token, DateTime expirationDate) GenerateAccessToken(Guid userId, List<string> userRoles)
+    public (string token, DateTime expirationDate) GenerateAccessToken(Guid userId,
+        List<string> userRoles, Guid deviceId)
     {
-        var claims = BuildUserClaims(userId, userRoles);
+        var claims = BuildUserClaims(userId, userRoles, deviceId);
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
@@ -58,17 +52,8 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
         return (serializedToken, newToken.ValidTo);
     }
 
-    /// <summary>
-    /// Generates a refresh token for a user and device ID
-    /// </summary>
-    /// <param name="userId">The user ID to generate access token for</param>
-    /// <param name="deviceId">A device ID</param>
-    /// <param name="deviceName">A Device name</param>
-    /// <param name="locationName">User location name</param>
-    /// <param name="ipAddress">User IP address</param>
-    /// <returns>New refresh token</returns>
     public CreateRefreshTokenDto GenerateRefreshToken(Guid userId, Guid deviceId, string deviceName,
-        string locationName, IPAddress ipAddress)
+        string locationName, IPAddress? ipAddress)
     {
         var timestamp = _appClock.CurrentTimestamp;
 
@@ -86,10 +71,6 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
         };
     }
 
-    /// <summary>
-    /// Generates an update refresh token DTO
-    /// </summary>
-    /// <returns>Update Refresh Token DTO</returns>
     public UpdateRefreshTokenDto GenerateDataForRefreshTokenUpdate()
     {
         var timestamp = _appClock.CurrentTimestamp;
@@ -102,12 +83,6 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
         };
     }
 
-    /// <summary>
-    /// Gets a claims principal based on provided access token
-    /// </summary>
-    /// <param name="token">Access token to extract claims principal from</param>
-    /// <returns>Claims principal of an access token</returns>
-    /// <exception cref="ArgumentException">Access token is invalid</exception>
     public ClaimsPrincipal GetPrincipalFromToken(string token)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
@@ -147,14 +122,14 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
 
     private SigningCredentials SigningCredentials => new (BasicJwtAuthService.GetSymmetricSecurityKey(_authSettings.Secret), JwtAuthSettings.SecurityAlgorithm);
 
-    private List<Claim> BuildUserClaims(Guid userId, List<string> userRoles)
+    private IEnumerable<Claim> BuildUserClaims(Guid userId, List<string> userRoles, Guid deviceId)
     {
-        // TODO Add Device ID. Add constant (Claim Type) to Base class
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(JwtRegisteredClaimNames.AuthTime, _appClock.CurrentTimestamp.ToString(CultureInfo.InvariantCulture)),
-            new(ClaimTypes.NameIdentifier, userId.ToString())
+            new(ClaimTypes.NameIdentifier, userId.ToString()),
+            new(DeviceIdClaimName, deviceId.ToString())
         };
 
         foreach (var role in userRoles)

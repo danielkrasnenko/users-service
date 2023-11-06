@@ -21,14 +21,14 @@
     <data name="BadRequestExceptionMessage" xml:space="preserve">
         <value>Request data is invalid</value>
     </data>
+    <data name="UnauthorizedExceptionMessage" xml:space="preserve">
+        <value>Unauthorized</value>
+    </data>
     <data name="ForbiddenExceptionMessage" xml:space="preserve">
         <value>Access denied</value>
     </data>
     <data name="NotFoundExceptionMessage" xml:space="preserve">
         <value>Not found</value>
-    </data>
-    <data name="UnauthorizedExceptionMessage" xml:space="preserve">
-        <value>Unauthorized</value>
     </data>
     <data name="UnsuccessfulInnerRequest" xml:space="preserve">
         <value>Could not make a request</value>

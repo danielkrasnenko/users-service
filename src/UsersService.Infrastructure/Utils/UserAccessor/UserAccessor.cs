@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using SharedKernel.Enums;
 using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.UserAccessor;
+using SharedKernel.Types;
 using SharedKernel.Utils.Constants;
 using UsersService.Core.Resources.Exceptions;
 
@@ -33,6 +34,25 @@ public class UserAccessor : IUserAccessor
     /// User roles retrieved from JWT
     /// </summary>
     public string[] Roles => ClaimsPrincipal.FindAll(c => c.Type == ClaimTypes.Role).Select(c => c.Value).ToArray();
+
+    /// <summary>
+    /// User's device ID
+    /// </summary>
+    /// <exception cref="UnauthorizedException">if user is not authenticated</exception>
+    public Guid DeviceId
+    {
+        get
+        {
+            var deviceIdString = ClaimsPrincipal.FindFirst(c => c.Type == JwtCustomClaimName.DeviceIdClaimName)?.Value;
+
+            if (deviceIdString is null || !Guid.TryParse(deviceIdString, out var deviceId))
+            {
+                throw new UnauthorizedException(ExceptionResources.UnauthorizedExceptionMessage);
+            }
+
+            return deviceId;
+        }
+    }
 
     /// <summary>
     /// Determines whether the user is authenticated based on data in HttpContext
