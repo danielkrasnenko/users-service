@@ -28,7 +28,7 @@ public static class UtilsDependencyInjection
 
         services.AddScoped<IJwtAuthService, JwtAuthService.JwtAuthService>();
 
-        services.AddScoped<IUserAccessor, UserAccessor.UserAccessor>();
+        services.AddScoped<IUserAccessor, UserAccessor>();
 
         services.AddSingleton<IAppClock, AppClock>();
 

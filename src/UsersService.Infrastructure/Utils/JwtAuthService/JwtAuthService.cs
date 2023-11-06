@@ -9,6 +9,7 @@ using SharedKernel.AppSettings;
 using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.AppClock;
 using SharedKernel.Services.BasicJwtAuthService;
+using SharedKernel.Types;
 using UsersService.Core.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.Resources.Users;
@@ -129,7 +130,7 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(JwtRegisteredClaimNames.AuthTime, _appClock.CurrentTimestamp.ToString(CultureInfo.InvariantCulture)),
             new(ClaimTypes.NameIdentifier, userId.ToString()),
-            new(DeviceIdClaimName, deviceId.ToString())
+            new(JwtCustomClaimName.DeviceIdClaimName, deviceId.ToString())
         };
 
         foreach (var role in userRoles)

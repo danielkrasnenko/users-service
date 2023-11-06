@@ -65,7 +65,8 @@ public class RefreshAccessTokenCommandHandler : IRequestHandler<RefreshAccessTok
     {
         try
         {
-            return _jwtAuthService.GenerateAccessToken(refreshTokenData.UserId, refreshTokenData.UserRoles);
+            return _jwtAuthService.GenerateAccessToken(refreshTokenData.UserId, refreshTokenData.UserRoles,
+                refreshTokenData.DeviceId);
         }
         catch (Exception)
         {
