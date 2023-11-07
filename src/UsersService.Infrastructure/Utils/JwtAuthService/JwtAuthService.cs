@@ -5,7 +5,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using SharedKernel.AppSettings;
+using ScottBrady.IdentityModel.Tokens;
 using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.AppClock;
 using SharedKernel.Services.BasicJwtAuthService;
@@ -14,6 +14,7 @@ using UsersService.Core.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 using UsersService.Core.Resources.Users;
 using UsersService.Core.Utils.JwtAuthService;
+using UsersService.Infrastructure.AppSettings;
 
 namespace UsersService.Infrastructure.Utils.JwtAuthService;
 
@@ -22,13 +23,13 @@ namespace UsersService.Infrastructure.Utils.JwtAuthService;
 /// </summary>
 public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
 {
-    private readonly JwtAuthSettings _authSettings;
+    private readonly JwtAuthSettings _jwtAuthSettings;
 
     private readonly IAppClock _appClock;
 
     public JwtAuthService(IOptions<JwtAuthSettings> jwtAuthOptions, IAppClock appClock) : base(jwtAuthOptions)
     {
-        _authSettings = jwtAuthOptions.Value;
+        _jwtAuthSettings = jwtAuthOptions.Value;
         _appClock = appClock;
     }
 
@@ -39,15 +40,23 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
+            Issuer = _jwtAuthSettings.Issuer,
+            Audience = _jwtAuthSettings.Audience,
             Subject = new ClaimsIdentity(claims),
-            SigningCredentials = SigningCredentials,
-            Issuer = _authSettings.Issuer,
-            Audience = _authSettings.Audience,
-            Expires = _appClock.CurrentTimestamp.AddMinutes(_authSettings.AccessTokenExpirationInMin)
+            SigningCredentials = new SigningCredentials(
+                new EdDsaSecurityKey(EdDsa.Create(new EdDsaParameters(Curve)
+                {
+                    D = _jwtAuthSettings.PrivateKey,
+                    X = _jwtAuthSettings.PublicKey
+                })),
+                SecurityAlgorithm),
+            Expires = DateTime.UtcNow.AddMinutes(_jwtAuthSettings.AccessTokenExpirationInMin)
         };
 
         var tokenHandler = new JwtSecurityTokenHandler();
+
         var newToken = tokenHandler.CreateToken(tokenDescriptor);
+
         var serializedToken = tokenHandler.WriteToken(newToken);
 
         return (serializedToken, newToken.ValidTo);
@@ -61,7 +70,7 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
         return new CreateRefreshTokenDto
         {
             Value = GenerateRefreshTokenValue(),
-            ExpirationDate = _appClock.CurrentTimestamp.AddMinutes(_authSettings.RefreshTokenExpirationInMin),
+            ExpirationDate = _appClock.CurrentTimestamp.AddMinutes(_jwtAuthSettings.RefreshTokenExpirationInMin),
             DeviceId = deviceId,
             DeviceName = deviceName,
             LocationName = locationName,
@@ -79,29 +88,16 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
         return new UpdateRefreshTokenDto
         {
             Value = GenerateRefreshTokenValue(),
-            ExpirationDate = timestamp.AddMinutes(_authSettings.RefreshTokenExpirationInMin),
+            ExpirationDate = timestamp.AddMinutes(_jwtAuthSettings.RefreshTokenExpirationInMin),
             LastModifiedAt = timestamp
         };
     }
 
     public ClaimsPrincipal GetPrincipalFromToken(string token)
     {
-        var tokenHandler = new JwtSecurityTokenHandler();
-
-        var parameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = _authSettings.Issuer,
-            ValidateAudience = true,
-            ValidAudience = _authSettings.Audience,
-            ValidateLifetime = false,
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = BasicJwtAuthService.GetSymmetricSecurityKey(_authSettings.Secret)
-        };
-
         try
         {
-            var principal = tokenHandler.ValidateToken(token, parameters, out _);
+            var principal = ValidateToken(token, validateLifetime: false);
 
             return principal;
         }
@@ -120,8 +116,6 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
         randomNumberGenerator.GetBytes(randomNumber);
         return Convert.ToBase64String(randomNumber);
     }
-
-    private SigningCredentials SigningCredentials => new (BasicJwtAuthService.GetSymmetricSecurityKey(_authSettings.Secret), JwtAuthSettings.SecurityAlgorithm);
 
     private IEnumerable<Claim> BuildUserClaims(Guid userId, List<string> userRoles, Guid deviceId)
     {

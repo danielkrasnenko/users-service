@@ -82,7 +82,7 @@ public static class DependencyInjection
 
     private static void AddAppSettings(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<JwtAuthSettings>(configuration.GetSection(JwtAuthSettings.JwtAuth));
+        services.Configure<JwtAuthSettings>(configuration.GetSection(BasicJwtAuthSettings.JwtAuth));
 
         services.Configure<RabbitMqSettings>(configuration.GetSection(RabbitMqSettings.RabbitMq));
 
