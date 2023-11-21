@@ -5,8 +5,9 @@ riderModule.iml
 /_ReSharper.Caches/
 
 # Custom
-UsersService.Web/appsettings.Development.json
-UsersService.Web/UsersService.Web.xml
+src/UsersService.Web/appsettings.Development.json
+src/UsersService.Web/UsersService.Web.xml
+src/UsersService.Core/UsersService.Core.xml
 
 # IDEs and editors
 /.idea

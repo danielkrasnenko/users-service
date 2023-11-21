@@ -42,6 +42,7 @@ public static class Startup
                 opt.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
                 opt.JsonSerializerOptions.Converters.Add(new WhiteSpaceTrimStringConverter());
                 opt.JsonSerializerOptions.Converters.Add(new CustomDateTimeConverter());
+                opt.JsonSerializerOptions.Converters.Add(new TimeSpanToSecondsConverter());
             });
 
         services.Configure<ForwardedHeadersOptions>(opt =>
