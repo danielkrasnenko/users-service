@@ -33,18 +33,37 @@ public class RefreshAccessTokenCommandHandler : IRequestHandler<RefreshAccessTok
 
         var refreshTokenData = await _refreshTokenRepository.GetDataAsync(request.RefreshTokenValue, userId);
 
-        if (refreshTokenData is null || refreshTokenData.ExpirationDate < _appClock.CurrentTimestamp)
+        if (refreshTokenData is null)
         {
-            throw new BadRequestException(UserResources.RefreshTokenWasNotFoundOrExpired);
+            throw new BadRequestException(UserResources.RefreshTokenWasNotFound);
+        }
+
+        if (refreshTokenData.ExpirationDate < _appClock.CurrentTimestamp)
+        {
+            throw new BadRequestException(UserResources.RefreshTokenIsExpired);
         }
 
         var (accessToken, accessTokenExpirationDate) = TryCreateAccessTokenAsync(refreshTokenData);
 
-        return new RefreshAccessTokenResponse
+        var response = new RefreshAccessTokenResponse
         {
             AccessToken = accessToken,
-            AccessTokenExpirationDate = accessTokenExpirationDate
+            AccessTokenExpirationDate = accessTokenExpirationDate,
+            RefreshTokenValue = refreshTokenData.Value,
+            RefreshTokenExpirationDate = refreshTokenData.ExpirationDate
         };
+
+        if (!_jwtAuthService.TryUpdateRefreshToken(refreshTokenData, out var updateRefreshTokenDto) || updateRefreshTokenDto is null)
+        {
+            return response;
+        }
+
+        await _refreshTokenRepository.UpdateAsync(refreshTokenData.Id, updateRefreshTokenDto);
+
+        response.RefreshTokenValue = updateRefreshTokenDto.Value;
+        response.RefreshTokenExpirationDate = updateRefreshTokenDto.ExpirationDate;
+
+        return response;
     }
 
     private Guid ExtractUserIdFromAccessToken(string accessToken)

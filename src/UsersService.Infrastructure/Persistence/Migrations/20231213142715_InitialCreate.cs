@@ -220,7 +220,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     value = table.Column<string>(type: "character varying(40)", maxLength: 40, nullable: false),
                     device_id = table.Column<Guid>(type: "uuid", nullable: false),
                     device_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
-                    location_name = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     ip_address = table.Column<IPAddress>(type: "inet", nullable: true),
                     expiration_date = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),

@@ -17,6 +17,8 @@ public interface IRefreshTokenRepository : IRepository
 
     Task<RefreshTokenResponse> CreateAsync(CreateRefreshTokenDto refreshTokenDto);
 
+    Task UpdateAsync(Guid tokenId, UpdateRefreshTokenDto updateRefreshTokenDto);
+
     Task<RefreshTokenResponse> UpdateAsync(Guid userId, Guid deviceId, CreateAuthTokensCommand command,
         UpdateRefreshTokenDto updateRefreshTokenDto);
 }

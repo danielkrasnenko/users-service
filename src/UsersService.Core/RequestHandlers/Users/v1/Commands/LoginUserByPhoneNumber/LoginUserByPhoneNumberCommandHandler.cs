@@ -35,7 +35,7 @@ public class LoginUserByPhoneNumberCommandHandler : IRequestHandler<LoginUserByP
     public async Task<AuthenticationDataResponse> Handle(LoginUserByPhoneNumberCommand request, CancellationToken cancellationToken)
     {
         await CheckPhoneNumberIsConfirmedAsync(request.PhoneNumber);
-        
+
         var userId = await _userRepository.GetUserIdByConfirmedPhoneNumberAsync(request.PhoneNumber);
 
         await ValidateUserDataAsync(userId, request.Password);
@@ -49,7 +49,6 @@ public class LoginUserByPhoneNumberCommandHandler : IRequestHandler<LoginUserByP
                 UserId = userId,
                 DeviceId = request.DeviceId,
                 DeviceName = request.DeviceName,
-                LocationName = request.LocationName,
                 IpAddress = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress
             },
             cancellationToken);

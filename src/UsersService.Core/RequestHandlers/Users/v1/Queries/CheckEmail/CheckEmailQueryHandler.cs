@@ -16,7 +16,8 @@ public class CheckEmailQueryHandler : IRequestHandler<CheckEmailQuery, CheckEmai
     {
         return new CheckEmailResponse
         {
-            Taken = await _userRepository.CheckIfEmailIsTakenAsync(request.Email)
+            Taken = !string.IsNullOrWhiteSpace(request.Email) &&
+                    await _userRepository.CheckIfEmailIsTakenAsync(request.Email)
         };
     }
 }

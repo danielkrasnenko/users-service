@@ -151,7 +151,6 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
             UserId = userId.Value,
             DeviceId = request.DeviceId,
             DeviceName = request.DeviceName,
-            LocationName = request.LocationName,
             IpAddress = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress,
             ExternalAuthServiceError = _error
         }, cancellationToken);

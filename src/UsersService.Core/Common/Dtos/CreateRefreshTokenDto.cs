@@ -10,8 +10,6 @@ public class CreateRefreshTokenDto
 
     public string DeviceName { get; set; } = null!;
 
-    public string LocationName { get; set; } = null!;
-
     public IPAddress? IpAddress { get; set; }
 
     public DateTime ExpirationDate { get; set; }

@@ -53,7 +53,6 @@ public class LoginUserByEmailCommandHandler : IRequestHandler<LoginUserByEmailCo
                 UserId = userId.Value,
                 DeviceId = request.DeviceId,
                 DeviceName = request.DeviceName,
-                LocationName = request.LocationName,
                 IpAddress = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress
             },
             cancellationToken);

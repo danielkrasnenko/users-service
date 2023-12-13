@@ -11,8 +11,8 @@ public class RefreshTokenData
     public DateTime ExpirationDate { get; set; }
 
     public DateTime CreatedAt { get; set; }
-    
-    public DateTime? LastModifiedAt { get; set; }
+
+    public DateTime LastModifiedAt { get; set; }
 
     public Guid UserId { get; set; }
 

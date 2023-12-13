@@ -213,11 +213,20 @@ namespace UsersService.Core.Resources.Users {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Refresh token was not found or expired. You need to log in again..
+        ///   Looks up a localized string similar to Your session has expired. You need to log in again..
         /// </summary>
-        public static string RefreshTokenWasNotFoundOrExpired {
+        public static string RefreshTokenIsExpired {
             get {
-                return ResourceManager.GetString("RefreshTokenWasNotFoundOrExpired", resourceCulture);
+                return ResourceManager.GetString("RefreshTokenIsExpired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh token was not found.
+        /// </summary>
+        public static string RefreshTokenWasNotFound {
+            get {
+                return ResourceManager.GetString("RefreshTokenWasNotFound", resourceCulture);
             }
         }
         

@@ -75,6 +75,7 @@ public class UserRepository : RepositoryBase, IUserRepository
         return await Context.Users
             .Where(u => u.Email == email && u.EmailConfirmed)
             .Select(u => u.Id)
+            .Cast<Guid?>()
             .FirstOrDefaultAsync();
     }
 
@@ -92,6 +93,7 @@ public class UserRepository : RepositoryBase, IUserRepository
             .Where(userLogin => userLogin.ExternalAuthService == externalAuthService
                                 && userLogin.ProviderKey == providerKey)
             .Select(l => l.UserId)
+            .Cast<Guid?>()
             .FirstOrDefaultAsync();
     }
 

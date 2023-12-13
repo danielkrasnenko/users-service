@@ -13,6 +13,4 @@ public class LoginUserViaExternalServiceCommand : IRequest<AuthenticationDataRes
     public Guid? DeviceId { get; set; }
 
     public string DeviceName { get; set; } = null!;
-
-    public string LocationName { get; set; } = null!;
 }

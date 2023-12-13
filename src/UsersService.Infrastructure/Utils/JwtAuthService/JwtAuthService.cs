@@ -12,6 +12,7 @@ using SharedKernel.Services.BasicJwtAuthService;
 using SharedKernel.Types;
 using UsersService.Core.Common.Dtos;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
+using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Core.Resources.Users;
 using UsersService.Core.Utils.JwtAuthService;
 using UsersService.Infrastructure.AppSettings;
@@ -50,7 +51,7 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
                     X = _jwtAuthSettings.PublicKey
                 })),
                 SecurityAlgorithm),
-            Expires = DateTime.UtcNow.AddMinutes(_jwtAuthSettings.AccessTokenExpirationInMin)
+            Expires = DateTime.UtcNow.AddSeconds(_jwtAuthSettings.AccessTokenExpirationInSeconds)
         };
 
         var tokenHandler = new JwtSecurityTokenHandler();
@@ -63,22 +64,37 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
     }
 
     public CreateRefreshTokenDto GenerateRefreshToken(Guid userId, Guid deviceId, string deviceName,
-        string locationName, IPAddress? ipAddress)
+        IPAddress? ipAddress)
     {
         var timestamp = _appClock.CurrentTimestamp;
 
         return new CreateRefreshTokenDto
         {
             Value = GenerateRefreshTokenValue(),
-            ExpirationDate = _appClock.CurrentTimestamp.AddMinutes(_jwtAuthSettings.RefreshTokenExpirationInMin),
+            ExpirationDate = _appClock.CurrentTimestamp.AddDays(_jwtAuthSettings.RefreshTokenExpirationInDays),
             DeviceId = deviceId,
             DeviceName = deviceName,
-            LocationName = locationName,
             IpAddress = ipAddress,
             UserId = userId,
             CreatedAt = timestamp,
             LastModifiedAt = timestamp
         };
+    }
+
+    public bool TryUpdateRefreshToken(RefreshTokenData refreshTokenData, out UpdateRefreshTokenDto? updateRefreshTokenDto)
+    {
+        var timestamp = _appClock.CurrentTimestamp;
+
+        if (refreshTokenData.ExpirationDate < timestamp.AddDays(_jwtAuthSettings.RefreshTokenUpdateThresholdInDays))
+        {
+            updateRefreshTokenDto = GenerateDataForRefreshTokenUpdate();
+
+            return true;
+        }
+
+        updateRefreshTokenDto = null;
+
+        return false;
     }
 
     public UpdateRefreshTokenDto GenerateDataForRefreshTokenUpdate()
@@ -88,7 +104,7 @@ public class JwtAuthService : BasicJwtAuthService, IJwtAuthService
         return new UpdateRefreshTokenDto
         {
             Value = GenerateRefreshTokenValue(),
-            ExpirationDate = timestamp.AddMinutes(_jwtAuthSettings.RefreshTokenExpirationInMin),
+            ExpirationDate = timestamp.AddDays(_jwtAuthSettings.RefreshTokenExpirationInDays),
             LastModifiedAt = timestamp
         };
     }

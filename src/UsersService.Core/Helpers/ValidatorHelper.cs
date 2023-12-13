@@ -29,15 +29,6 @@ public static class ValidatorHelper
             .WithMessage(ValidatorResources.DeviceNameIsTooLong);
     }
 
-    public static void ValidateLocationName<TType>(this IRuleBuilderInitial<TType, string> source) where TType : class
-    {
-        source
-            .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage(ValidatorResources.LocationNameIsEmpty)
-            .MaximumLength(RefreshTokenConfigurationConstants.LocationNameMaxLength)
-            .WithMessage(ValidatorResources.LocationNameIsTooLong);
-    }
-
     public static void ValidateLanguage<TType>(this IRuleBuilderInitial<TType, Language> source) where TType : class
     {
         source

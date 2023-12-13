@@ -75,8 +75,8 @@ public class CreateAuthTokensCommandHandler : IRequestHandler<CreateAuthTokensCo
 
     private async Task<RefreshTokenResponse> CreateRefreshTokenAsync(Guid userId, CreateAuthTokensCommand command)
     {
-        var newRefreshToken = _jwtAuthService.GenerateRefreshToken(userId, Guid.NewGuid(), command.DeviceName,
-            command.LocationName, command.IpAddress);
+        var newRefreshToken =
+            _jwtAuthService.GenerateRefreshToken(userId, Guid.NewGuid(), command.DeviceName, command.IpAddress);
 
         return await _refreshTokenRepository.CreateAsync(newRefreshToken);
     }

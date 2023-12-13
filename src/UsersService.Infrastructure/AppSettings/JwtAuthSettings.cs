@@ -21,7 +21,9 @@ public class JwtAuthSettings : BasicJwtAuthSettings
 
     public byte[] PrivateKey { get; init; } = null!;
 
-    public int AccessTokenExpirationInMin { get; init; }
+    public int AccessTokenExpirationInSeconds { get; init; }
 
-    public int RefreshTokenExpirationInMin { get; init; }
+    public int RefreshTokenExpirationInDays { get; init; }
+
+    public int RefreshTokenUpdateThresholdInDays { get; init; }
 }

@@ -87,7 +87,6 @@ public class RefreshTokenRepository : RepositoryBase, IRefreshTokenRepository
             UserId = refreshTokenDto.UserId,
             DeviceId = refreshTokenDto.DeviceId,
             DeviceName = refreshTokenDto.DeviceName,
-            LocationName = refreshTokenDto.LocationName,
             IpAddress = refreshTokenDto.IpAddress,
             CreatedAt = refreshTokenDto.CreatedAt,
             LastModifiedAt = refreshTokenDto.LastModifiedAt
@@ -106,6 +105,17 @@ public class RefreshTokenRepository : RepositoryBase, IRefreshTokenRepository
         };
     }
 
+    public Task UpdateAsync(Guid tokenId, UpdateRefreshTokenDto updateRefreshTokenDto)
+    {
+        return Context.RefreshTokens
+            .Where(rt => rt.Id == tokenId)
+            .ExecuteUpdateAsync(calls => calls
+                .SetProperty(rt => rt.Value, updateRefreshTokenDto.Value)
+                .SetProperty(rt => rt.ExpirationDate, updateRefreshTokenDto.ExpirationDate)
+                .SetProperty(rt => rt.LastModifiedAt, updateRefreshTokenDto.LastModifiedAt)
+            );
+    }
+
     public async Task<RefreshTokenResponse> UpdateAsync(Guid userId, Guid deviceId, CreateAuthTokensCommand command,
         UpdateRefreshTokenDto updateRefreshTokenDto)
     {
@@ -115,7 +125,6 @@ public class RefreshTokenRepository : RepositoryBase, IRefreshTokenRepository
                 .SetProperty(rt => rt.Value, updateRefreshTokenDto.Value)
                 .SetProperty(rt => rt.ExpirationDate, updateRefreshTokenDto.ExpirationDate)
                 .SetProperty(rt => rt.LastModifiedAt, updateRefreshTokenDto.LastModifiedAt)
-                .SetProperty(rt => rt.LocationName, command.LocationName)
                 .SetProperty(rt => rt.IpAddress, command.IpAddress)
             );
 

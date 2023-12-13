@@ -98,12 +98,6 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     /// <remarks>Max length is 255 characters</remarks>
     public string DeviceName { get; set; } = null!;
 
-    /// <summary>
-    /// Name of the user location
-    /// </summary>
-    /// <remarks>Max length is 255 characters</remarks>
-    public string LocationName { get; set; } = null!;
-
     [JsonIgnore]
     public DateTime LastLoggedInAt { get; set; }
 

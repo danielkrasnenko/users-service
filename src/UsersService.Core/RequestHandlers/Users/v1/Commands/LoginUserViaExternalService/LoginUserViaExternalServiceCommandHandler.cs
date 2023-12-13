@@ -69,7 +69,6 @@ public class LoginUserViaExternalServiceCommandHandler : IRequestHandler<LoginUs
             UserId = userId,
             DeviceId = command.DeviceId,
             DeviceName = command.DeviceName,
-            LocationName = command.LocationName,
             IpAddress = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress
         }, cancellationToken);
     }

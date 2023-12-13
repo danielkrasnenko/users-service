@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using SharedKernel.Utils.Constants;
 using UsersService.Domain.Entities;
 using UsersService.Domain.EntityConfigurationConstants;
 using UsersService.Infrastructure.Utils.Database;
@@ -19,9 +18,6 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
 
         builder.Property(t => t.DeviceName)
             .HasMaxLength(RefreshTokenConfigurationConstants.DeviceNameMaxLength);
-
-        builder.Property(t => t.LocationName)
-            .HasMaxLength(RefreshTokenConfigurationConstants.LocationNameMaxLength);
 
         builder.HasIndex(t => new { t.UserId, t.Value });
 

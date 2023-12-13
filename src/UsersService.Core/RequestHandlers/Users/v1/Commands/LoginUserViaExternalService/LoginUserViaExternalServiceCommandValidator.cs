@@ -14,7 +14,5 @@ public class LoginUserViaExternalServiceCommandValidator : AbstractValidator<Log
         RuleFor(c => c.DeviceId).ValidateId();
 
         RuleFor(c => c.DeviceName).ValidateDeviceName();
-
-        RuleFor(c => c.LocationName).ValidateLocationName();
     }
 }
