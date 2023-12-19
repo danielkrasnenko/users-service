@@ -231,7 +231,7 @@ public class UserRepository : RepositoryBase, IUserRepository
     public async Task ResetPasswordAsync(Guid userId, string newPassword)
     {
         var user = await Context.Users.SingleAsync(u => u.Id == userId);
-        
+
         var hash = _userManager.PasswordHasher.HashPassword(user, newPassword);
         user.PasswordHash = hash;
 

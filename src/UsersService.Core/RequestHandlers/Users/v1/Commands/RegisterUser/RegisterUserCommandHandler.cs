@@ -83,9 +83,12 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
         await PrepareCommandAsync(request);
 
         var now = _appClock.CurrentTimestamp;
+
         request.RegisteredAt = now;
         request.LastLoggedInAt = now;
+
         Guid? userId;
+
         var emailConfirmed = false;
 
         await _repository.BeginTransactionAsync();

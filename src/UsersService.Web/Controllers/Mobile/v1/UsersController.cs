@@ -238,7 +238,8 @@ public class UsersController : ApiController
     /// <param name="command">Data for resetting a password</param>
     [HttpPatch("auth/reset-password/email")]
     [AllowAnonymous]
-    public Task ResetPasswordByEmail([FromBody] ResetPasswordByEmailCommand command) => Sender.Send(command);
+    public Task<AuthenticationDataResponse> ResetPasswordByEmail([FromBody] ResetPasswordByEmailCommand command) =>
+        Sender.Send(command);
 
     /// <summary>
     /// Reset password by phone number
@@ -246,7 +247,8 @@ public class UsersController : ApiController
     /// <param name="command">Data for resetting a password</param>
     [HttpPatch("auth/reset-password/phone-number")]
     [AllowAnonymous]
-    public Task ResetPasswordByPhoneNumber([FromBody] ResetPasswordByPhoneNumberCommand command) => Sender.Send(command);
+    public Task<AuthenticationDataResponse> ResetPasswordByPhoneNumber(
+        [FromBody] ResetPasswordByPhoneNumberCommand command) => Sender.Send(command);
 
     /// <summary>
     /// Link an external auth service to the current user

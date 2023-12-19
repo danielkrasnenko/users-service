@@ -131,8 +131,6 @@ public static class DependencyInjection
 
     private static void AddAspIdentity(this IServiceCollection services)
     {
-        // Disable UserName validation by assigning empty string to AllowedUserNameCharacters opt.
-        // see dotnetcore, src\Identity\Extensions.Core\src\UserValidator.cs:52
         services
             .AddIdentity<User, AppRole>(opt => opt.User.AllowedUserNameCharacters = string.Empty)
             .AddRoles<AppRole>()

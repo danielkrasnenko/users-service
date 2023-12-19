@@ -16,5 +16,9 @@ public class ResetPasswordByEmailCommandValidator : AbstractValidator<ResetPassw
 
         RuleFor(c => c.ConfirmNewPassword)
             .Equal(c => c.NewPassword).WithMessage(ValidatorResources.PasswordsMismatch);
+
+        RuleFor(c => c.DeviceId).ValidateId();
+
+        RuleFor(c => c.DeviceName).ValidateDeviceName();
     }
 }
