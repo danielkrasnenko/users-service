@@ -1,4 +1,5 @@
-﻿using Moq;
+﻿using MediatR;
+using Moq;
 using SharedKernel.Exceptions.Web;
 using SharedKernel.Messages.User;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
@@ -47,12 +48,12 @@ public class ChangeEmailCommandHandlerTests : TestsBase, IDisposable
     }
 
     [Fact]
-    public async Task Handle_ProvidedDataIdValid_ShouldSucceed()
+    public async Task Handle_ProvidedDataIsValid_ShouldSucceed()
     {
         var result = await CreateHandler().Handle(new ChangeEmailCommand
             { NewEmail = _emailConfirmation.Email, ConfirmationCode = _emailConfirmation.Code }, CancellationToken.None);
 
-        Assert.NotNull(result);
+        Assert.Equal(Unit.Value, result);
     }
     
     [Fact]

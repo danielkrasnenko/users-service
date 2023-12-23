@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
+using SharedKernel.Services.HttpService;
 using UsersService.Core.Utils.FacebookAuthService;
-using UsersService.Core.Utils.HttpService;
 using UsersService.Infrastructure.AppSettings;
 
 namespace UsersService.Infrastructure.Utils.FacebookAuthService;
@@ -24,11 +24,11 @@ public class FacebookAuthService : IFacebookAuthService
     
     public async Task<IFacebookUserInfo> GetUserInfoAsync(string code)
     {
-        var authData = await _httpService.GetAsync<FacebookAuthData>(ExchangeCodeForTokenUrl(code));
+        var authData = await _httpService.GetAsync<FacebookAuthData>(new Uri(ExchangeCodeForTokenUrl(code)));
 
         _httpService.SetBearerToken(authData.AccessToken);
 
-        return await _httpService.GetAsync<FacebookUserInfo>(UserInfoUrl);
+        return await _httpService.GetAsync<FacebookUserInfo>(new Uri(UserInfoUrl));
     }
     
     private string ExchangeCodeForTokenUrl(string code) =>

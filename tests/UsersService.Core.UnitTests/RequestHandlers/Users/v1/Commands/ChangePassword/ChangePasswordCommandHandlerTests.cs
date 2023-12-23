@@ -1,4 +1,5 @@
-﻿using Moq;
+﻿using MediatR;
+using Moq;
 using SharedKernel.Exceptions.Web;
 using UsersService.Core.Helpers.UserHelper;
 using UsersService.Core.Repositories;
@@ -28,12 +29,12 @@ public class ChangePasswordCommandHandlerTests : TestsBase, IDisposable
     }
 
     [Fact]
-    public async Task Handle_ProvidedDataIdValid_ShouldSucceed()
+    public async Task Handle_ProvidedDataIsValid_ShouldSucceed()
     {
         var result = await CreateHandler().Handle(GenerateCommand(),
             CancellationToken.None);
 
-        Assert.NotNull(result);
+        Assert.Equal(Unit.Value, result);
     }
 
     [Fact]

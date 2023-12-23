@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
@@ -10,10 +9,8 @@ using SharedKernel.Middlewares;
 using SharedKernel.Utils.Extensions;
 using SharedKernel.Utils.Helpers;
 using UsersService.Core;
-using UsersService.Core.Utils.HttpService;
 using UsersService.Infrastructure;
 using UsersService.Infrastructure.AppSettings;
-using UsersService.Infrastructure.Utils.HttpService;
 using UsersService.Web.Extensions;
 
 namespace UsersService.Web;
@@ -63,8 +60,6 @@ public static class Startup
             opt.GroupNameFormat = ApiVersionFormat;
             opt.SubstituteApiVersionInUrl = true;
         });
-
-        services.AddHttpClient<IHttpService, HttpService>();
 
         services.AddOptions();
 

@@ -1,4 +1,4 @@
-using SharedKernel.AppSettings;
+using SharedKernel.Services.BasicJwtAuthService.AppSettings;
 using SharedKernel.Utils.Extensions;
 
 namespace UsersService.Infrastructure.AppSettings;

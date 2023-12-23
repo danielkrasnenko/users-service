@@ -3,8 +3,8 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using SharedKernel.Services.HttpService;
 using UsersService.Core.Utils.AppleAuthService;
-using UsersService.Core.Utils.HttpService;
 using UsersService.Infrastructure.AppSettings;
 
 namespace UsersService.Infrastructure.Utils.AppleAuthService;
@@ -39,9 +39,9 @@ public class AppleAuthService : IAppleAuthService
         var content = new FormUrlEncodedContent(body);
 
         var token = BuildToken();
-        
+
         _httpService.SetBearerToken(token);
-        
+
         var response = await _httpService.PostAsync<AppleCodeValidationResultDto>(AuthorizationUrl, content);
 
         return DecodeIdToken(response.IdToken);
