@@ -51,9 +51,11 @@ public static class DependencyInjection
                 cfg.UsePostgres();
 
                 cfg.UseBusOutbox();
+
+                cfg.DuplicateDetectionWindow = TimeSpan.FromMinutes(30);
             });
 
-            busCfg.UsingRabbitMq((context, cfg) =>
+            busCfg.UsingRabbitMq((_, cfg) =>
             {
                 var rabbitMqSettings = configuration.GetSection(RabbitMqSettings.RabbitMq).Get<RabbitMqSettings>();
 
@@ -62,14 +64,6 @@ public static class DependencyInjection
                     h.Username(rabbitMqSettings.Username);
                     h.Password(rabbitMqSettings.Password);
                 });
-
-                cfg.ReceiveEndpoint(c =>
-                {
-                    c.UseEntityFrameworkOutbox<AppDbContext>(context);
-                    c.DiscardSkippedMessages();
-                });
-
-                cfg.ConfigureEndpoints(context);
             });
         });
 
