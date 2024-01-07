@@ -4,14 +4,12 @@ stages:
   - build
   - test
   - deploy-image
-  - push
+  - push-tag
 
 variables:
   OBJECTS_DIRECTORY: 'obj'
-  NUGET_PACKAGES_DIRECTORY: '.nuget'
-  SOURCE_CODE_PATH: '*/*/'
-  NUGET_SOURCE: ${CI_API_V4_URL}/groups/27/-/packages/nuget/index.json
-  NUGET_NAME: gitlab
+  NUGET_PACKAGES_DIRECTORY: '$CI_PROJECT_DIR/nuget'
+  SOURCE_CODE_PATH: './'
   DOCKERFILE: src/UsersService.Web/Dockerfile
 
 cache:
@@ -24,25 +22,27 @@ cache:
 
 before_script:
   - 'mkdir -p ../Common/nuget'
-  - 'echo Nuget is going to use "${CI_NUGET_USERNAME}" user.'
-  - 'dotnet nuget remove source $NUGET_NAME || echo Source is not added yet'
-  - 'dotnet nuget add source $NUGET_SOURCE --name $NUGET_NAME --username $CI_NUGET_USERNAME --password $CI_NUGET_PASSWD --store-password-in-clear-text'
-  - 'dotnet nuget update source $NUGET_NAME --username $CI_NUGET_USERNAME --password $CI_NUGET_PASSWD --store-password-in-clear-text'
   - 'dotnet restore --packages $NUGET_PACKAGES_DIRECTORY'
 
 Build phase:
   stage: build
+  tags:
+    - build-runner
   script:
     - 'dotnet build --no-restore'
 
 Test phase:
   stage: test
+  tags:
+    - test-runner
   script:
     - 'dotnet test --no-restore'
 
-Docker build image:
+Docker build and push image:
   before_script: []
   stage: deploy-image
+  tags:
+    - deploy-image-runner
   image: docker:20.10.16
   only:
     - tags
@@ -60,16 +60,14 @@ Docker build image:
       --label "org.opencontainers.image.revision=$CI_COMMIT_SHA"
       --label "org.opencontainers.image.version=$CI_COMMIT_REF_NAME"
       --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-      --build-arg EXTERNAL_NUGET_SOURCE=$NUGET_SOURCE
-      --build-arg EXTERNAL_NUGET_NAME=$NUGET_NAME
-      --build-arg EXTERNAL_NUGET_USER=$CI_NUGET_USERNAME
-      --build-arg EXTERNAL_NUGET_PASSWORD=$CI_NUGET_PASSWD
       .
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
 
-Docker push latest:
+Docker push tag latest:
   before_script: []
-  stage: push
+  stage: push-tag
+  tags:
+    - push-tag-runner
   image: docker:20.10.16
   variables:
     GIT_STRATEGY: none
