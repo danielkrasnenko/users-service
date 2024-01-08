@@ -67,7 +67,6 @@ Docker push tag latest:
   stage: push-tag
   tags:
     - push-tag-runner
-  image: docker:20.10.16
   variables:
     GIT_STRATEGY: none
   only:
@@ -75,6 +74,7 @@ Docker push tag latest:
   script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
     - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG || true
+    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG || true
     - docker push $CI_REGISTRY_IMAGE:latest
