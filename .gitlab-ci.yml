@@ -1,8 +1,9 @@
+image: mcr.microsoft.com/dotnet/sdk:7.0
+
 stages:
   - build
   - test
   - deploy-image
-  - push-tag
 
 variables:
   OBJECTS_DIRECTORY: 'obj'
@@ -24,17 +25,15 @@ before_script:
 
 Build phase:
   stage: build
-  image: mcr.microsoft.com/dotnet/sdk:7.0
   tags:
-    - build-runner
+    - docker
   script:
     - 'dotnet build --no-restore'
 
 Test phase:
   stage: test
-  image: mcr.microsoft.com/dotnet/sdk:7.0
   tags:
-    - test-runner
+    - docker
   script:
     - 'dotnet test --no-restore'
 
@@ -42,7 +41,7 @@ Docker build and push image:
   before_script: []
   stage: deploy-image
   tags:
-    - deploy-image-runner
+    - shell
   only:
     - tags
   script:
@@ -59,22 +58,9 @@ Docker build and push image:
       --label "org.opencontainers.image.revision=$CI_COMMIT_SHA"
       --label "org.opencontainers.image.version=$CI_COMMIT_REF_NAME"
       --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+      --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
       .
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
-
-Docker push tag latest:
-  before_script: []
-  stage: push-tag
-  tags:
-    - push-tag-runner
-  variables:
-    GIT_STRATEGY: none
-  only:
-    - tags
-  script:
-    - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
-    - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
     - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG || true
-    - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG || true
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
     - docker push $CI_REGISTRY_IMAGE:latest
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG || true
