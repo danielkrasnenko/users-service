@@ -113,11 +113,7 @@ public class UsersController : ApiController
     /// <returns>Whether a phone number is taken or not</returns>
     [HttpGet("phone-number-check")]
     [AllowAnonymous]
-    public Task<CheckPhoneNumberResponse> CheckPhoneNumber([FromQuery] CheckPhoneNumberQuery query)
-    {
-        Console.WriteLine("HERE");
-        return Sender.Send(query);
-    }
+    public Task<CheckPhoneNumberResponse> CheckPhoneNumber([FromQuery] CheckPhoneNumberQuery query) => Sender.Send(query);
 
     /// <summary>
     /// Update user

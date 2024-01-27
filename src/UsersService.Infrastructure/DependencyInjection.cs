@@ -55,7 +55,7 @@ public static class DependencyInjection
                 cfg.DuplicateDetectionWindow = TimeSpan.FromMinutes(30);
             });
 
-            busCfg.UsingRabbitMq((_, cfg) =>
+            busCfg.UsingRabbitMq((context, cfg) =>
             {
                 var rabbitMqSettings = configuration.GetSection(RabbitMqSettings.RabbitMq).Get<RabbitMqSettings>();
 
@@ -64,6 +64,19 @@ public static class DependencyInjection
                     h.Username(rabbitMqSettings.Username);
                     h.Password(rabbitMqSettings.Password);
                 });
+
+                cfg.SetQuorumQueue();
+
+                cfg.PrefetchCount = 32;
+                cfg.Durable = true;
+                cfg.AutoDelete = false;
+
+                cfg.ReceiveEndpoint(c =>
+                {
+                    c.DiscardSkippedMessages();
+                });
+
+                cfg.ConfigureEndpoints(context);
             });
         });
 
