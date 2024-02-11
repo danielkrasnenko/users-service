@@ -3,7 +3,11 @@ namespace UsersService.Infrastructure.AppSettings;
 /// <summary>
 /// Database settings from appsettings
 /// </summary>
-public static class DatabaseSettings
+public class DatabaseSettings
 {
-    public const string DefaultConnection = "DefaultConnection";
+    public const string Databases = "Databases";
+
+    public string DefaultDatabaseConnection { get; init; } = null!;
+
+    public string DefaultDatabasePassword { get; init; } = null!;
 }

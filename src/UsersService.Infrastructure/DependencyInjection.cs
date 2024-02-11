@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Npgsql.TypeMapping;
 using SharedKernel.Enums;
+using SharedKernel.Exceptions.Base;
 using SharedKernel.Services.BasicJwtAuthService.AppSettings;
 using UsersService.Domain.Entities;
 using UsersService.Domain.Enums;
@@ -91,6 +92,8 @@ public static class DependencyInjection
     {
         services.Configure<JwtAuthSettings>(configuration.GetSection(BasicJwtAuthSettings.JwtAuth));
 
+        services.Configure<DatabaseSettings>(configuration.GetSection(DatabaseSettings.Databases));
+
         services.Configure<RabbitMqSettings>(configuration.GetSection(RabbitMqSettings.RabbitMq));
 
         services.Configure<GoogleSettings>(configuration.GetSection(GoogleSettings.Google));
@@ -104,27 +107,28 @@ public static class DependencyInjection
 
     private static string BuildDbConnectionString(IConfiguration configuration)
     {
-        var connectionString = configuration.GetConnectionString(DatabaseSettings.DefaultConnection);
-        var postgresStringBuilder = new NpgsqlConnectionStringBuilder(connectionString).TryLoadPasswordIfNotSpecified(configuration);
+        var databaseSettings = configuration.GetSection(DatabaseSettings.Databases).Get<DatabaseSettings>() ??
+                               throw new InvalidApplicationStateException("No databases settings provided");
+
+        var postgresStringBuilder = new NpgsqlConnectionStringBuilder(databaseSettings.DefaultDatabaseConnection)
+            .TryLoadPasswordIfNotSpecified(databaseSettings);
 
         return postgresStringBuilder.ConnectionString;
     }
 
-    private static NpgsqlConnectionStringBuilder TryLoadPasswordIfNotSpecified(this NpgsqlConnectionStringBuilder builder, IConfiguration configuration)
+    private static NpgsqlConnectionStringBuilder TryLoadPasswordIfNotSpecified(this NpgsqlConnectionStringBuilder builder, DatabaseSettings databaseSettings)
     {
         if (!string.IsNullOrWhiteSpace(builder.Password))
         {
             return builder;
         }
 
-        var passwordFromSecrets = configuration[UserSecrets.UserSecrets.DatabasePassword];
-
-        if (string.IsNullOrWhiteSpace(passwordFromSecrets))
+        if (string.IsNullOrWhiteSpace(databaseSettings.DefaultDatabasePassword))
         {
             throw new ApplicationException("Database password was not provided");
         }
 
-        builder.Password = passwordFromSecrets;
+        builder.Password = databaseSettings.DefaultDatabasePassword;
 
         return builder;
     }

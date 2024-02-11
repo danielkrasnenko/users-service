@@ -1,5 +1,4 @@
 using SharedKernel.Services.BasicJwtAuthService.AppSettings;
-using SharedKernel.Utils.Extensions;
 
 namespace UsersService.Infrastructure.AppSettings;
 
@@ -14,7 +13,7 @@ public class JwtAuthSettings : BasicJwtAuthSettings
         get => _privateKeyHexStr;
         init
         {
-            PrivateKey = value.ConvertHexToBytes();
+            PrivateKey = Convert.FromHexString(value);
             _privateKeyHexStr = value;
         }
     }
