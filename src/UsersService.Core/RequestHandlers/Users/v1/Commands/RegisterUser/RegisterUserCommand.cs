@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using MediatR;
 using SharedKernel.Enums;
-using SharedKernel.Utils.Extensions;
+using SharedKernel.Extensions;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Domain.Enums;
 

@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Options;
 using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.AppClock;
+using SharedKernel.Utils;
 using UsersService.Core.AppSettings;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Repositories;
@@ -47,15 +48,16 @@ public class SendEmailConfirmationCodeCommandHandler : IRequestHandler<SendEmail
                 confirmation.CodeSentCount >= _emailConfirmationCodeSendingSettings.IntervalSendingLimit)
             {
                 throw new BadRequestException(string.Format(UserResources.CouldNotSentConfirmationCodeInLongInterval,
-                    _emailConfirmationCodeSendingSettings.LimitIntervalInHours - (now - confirmation.CodeLastSentAt).TotalHours));
+                    Rounder.RoundUp(_emailConfirmationCodeSendingSettings.LimitIntervalInHours -
+                                    (now - confirmation.CodeLastSentAt).TotalHours, 0)));
             }
 
             if ((now - confirmation.CodeLastSentAt).TotalSeconds <
                 _emailConfirmationCodeSendingSettings.ShortIntervalInSecondsForResending)
             {
                 throw new BadRequestException(string.Format(UserResources.CouldNotSentConfirmationCodeInShortInterval,
-                    _emailConfirmationCodeSendingSettings.ShortIntervalInSecondsForResending -
-                    (now - confirmation.CodeLastSentAt).TotalSeconds));
+                    Rounder.RoundUp(_emailConfirmationCodeSendingSettings.ShortIntervalInSecondsForResending -
+                                    (now - confirmation.CodeLastSentAt).TotalSeconds, 0)));
             }
         }
 

@@ -1,5 +1,5 @@
 ﻿using SharedKernel.Enums;
-using SharedKernel.Utils.Extensions;
+using SharedKernel.Extensions;
 
 namespace UsersService.Core.UnitTests.Common.Helpers;
 

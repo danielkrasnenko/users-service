@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel.Enums;
-using SharedKernel.Utils.Extensions;
+using SharedKernel.Extensions;
 using UsersService.Core.Common.Dtos;
 using UsersService.Core.Repositories;
 using UsersService.Core.RequestHandlers.Users.v1.Commands.RegisterUser;

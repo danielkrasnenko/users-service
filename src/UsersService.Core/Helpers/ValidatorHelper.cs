@@ -2,8 +2,8 @@
 using PhoneNumbers;
 using SharedKernel.EntityConfigurationConstants;
 using SharedKernel.Enums;
-using SharedKernel.Utils.Extensions;
-using SharedKernel.Utils.Helpers;
+using SharedKernel.Extensions;
+using SharedKernel.Helpers;
 using UsersService.Core.Resources.Validators;
 using UsersService.Domain.EntityConfigurationConstants;
 using UsersService.Domain.Enums;
@@ -34,7 +34,7 @@ public static class ValidatorHelper
         source
             .Cascade(CascadeMode.Stop)
             .IsInEnum().WithMessage(ValidatorResources.InvalidLanguage)
-            .Must(lang => LanguagesHelper.SupportedLanguages.Contains(lang))
+            .Must(lang => LanguageHelper.SupportedLanguages.Contains(lang))
             .WithMessage(ValidatorResources.UnsupportedLanguage);
     }
 

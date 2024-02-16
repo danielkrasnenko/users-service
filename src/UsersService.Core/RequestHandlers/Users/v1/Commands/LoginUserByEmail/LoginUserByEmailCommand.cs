@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using SharedKernel.Utils.Extensions;
+using SharedKernel.Extensions;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.LoginUserByEmail;

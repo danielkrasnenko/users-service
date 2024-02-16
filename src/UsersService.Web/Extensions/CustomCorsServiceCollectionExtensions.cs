@@ -1,4 +1,4 @@
-using SharedKernel.Utils.Constants;
+using SharedKernel.Constants;
 
 namespace UsersService.Web.Extensions;
 

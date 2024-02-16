@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore.Migrations;
+using SharedKernel.Extensions;
 using SharedKernel.Types;
-using SharedKernel.Utils.Extensions;
 
 #nullable disable
 

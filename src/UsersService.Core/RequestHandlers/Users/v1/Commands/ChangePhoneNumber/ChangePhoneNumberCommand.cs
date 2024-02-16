@@ -1,5 +1,5 @@
 ﻿using MediatR;
-using SharedKernel.Utils.Extensions;
+using SharedKernel.Extensions;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Commands.ChangePhoneNumber;
 

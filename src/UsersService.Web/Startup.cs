@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Versioning;
+using SharedKernel.Extensions;
 using SharedKernel.Extensions.ServiceCollection;
+using SharedKernel.Helpers;
 using SharedKernel.JsonConverters;
 using SharedKernel.Middlewares;
-using SharedKernel.Utils.Extensions;
-using SharedKernel.Utils.Helpers;
 using UsersService.Core;
 using UsersService.Infrastructure;
 using UsersService.Infrastructure.AppSettings;
@@ -119,13 +119,14 @@ public static class Startup
 
         app.UseCors(CustomCorsServiceCollectionExtensions.CorsPolicyName);
 
-        var supportedCultures = LanguagesHelper.GetSupportedCultures();
+        var supportedCultures = LanguageHelper.GetSupportedCultures();
         app.UseRequestLocalization(new RequestLocalizationOptions
         {
-            DefaultRequestCulture = new RequestCulture(LanguagesHelper.DefaultLanguage.GetEnumIsoName()),
+            DefaultRequestCulture = new RequestCulture(LanguageHelper.DefaultLanguage.GetEnumIsoName()),
             SupportedCultures = supportedCultures,
             SupportedUICultures = supportedCultures,
-            ApplyCurrentCultureToResponseHeaders = true
+            ApplyCurrentCultureToResponseHeaders = true,
+            
         });
 
         app.UseCustomExceptionHandler();

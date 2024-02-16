@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SharedKernel.EntityConfigurationConstants;
-using SharedKernel.Utils.Extensions;
+using SharedKernel.Extensions;
 using UsersService.Domain.Entities;
 using UsersService.Infrastructure.Utils.Database;
 
