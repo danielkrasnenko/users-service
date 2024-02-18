@@ -6,7 +6,6 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <DocumentationFile>UsersService.Web.xml</DocumentationFile>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-        <UserSecretsId>abfa7add-c056-4f35-9812-749cc16914a0</UserSecretsId>
         <DockerfileContext>..\..</DockerfileContext>
     </PropertyGroup>
 

@@ -1,0 +1,39 @@
+﻿version: '3.9'
+
+networks:
+  default:
+    name: welbrium-network
+    external: true
+
+services:
+  welbrium_db:
+    image: bitnami/postgresql:15.5.0
+    container_name: welbrium_db
+    environment:
+      POSTGRES_USER: "postgres"
+      POSTGRES_PASSWORD: "postgres"
+    ports:
+      - "5432:5432"
+    healthcheck: &pg_health
+      test: [ "CMD-SHELL", "sh -c 'pg_isready -U postgres -d postgres'" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+  
+  welbrium_message_bus:
+    image: bitnami/rabbitmq:3.12.12
+    container_name: welbrium_message_bus
+    hostname: rabbitmq
+    environment:
+      - RABBITMQ_USERNAME=rabbit
+      - RABBITMQ_PASSWORD=rabbit
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: [ "CMD", "rabbitmqctl", "status" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s

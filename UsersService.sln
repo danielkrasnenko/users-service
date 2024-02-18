@@ -26,6 +26,13 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "UnitTests", "UnitTests", "{
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UsersService.Core.UnitTests", "tests\UsersService.Core.UnitTests\UsersService.Core.UnitTests.csproj", "{D5640F1D-F7E9-4655-832E-F5E29E39E4A1}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "scripts", "scripts", "{C09E8F16-B7B6-4EE6-AFA3-1D7FC3BEEBF8}"
+	ProjectSection(SolutionItems) = preProject
+		docker-compose.infra.yml = docker-compose.infra.yml
+		run.infra.cmd = run.infra.cmd
+		run.infra.sh = run.infra.sh
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -60,5 +67,6 @@ Global
 		{9F13C82E-61E6-4A76-892F-A496059E44D8} = {4159D698-6E44-4F0C-8989-87E3F8EDC5B4}
 		{9AFB6F7C-734E-408E-BC1D-22495DAC4E74} = {4096C7A3-2517-4520-9E41-337F43A201EC}
 		{D5640F1D-F7E9-4655-832E-F5E29E39E4A1} = {9AFB6F7C-734E-408E-BC1D-22495DAC4E74}
+		{C09E8F16-B7B6-4EE6-AFA3-1D7FC3BEEBF8} = {BC778001-319C-4386-8A3F-87E03CE9F0FB}
 	EndGlobalSection
 EndGlobal

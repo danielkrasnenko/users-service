@@ -4,10 +4,13 @@ stages:
   - build
   - test
   - deploy-image
+  - push-tags
 
 variables:
   OBJECTS_DIRECTORY: 'obj'
   NUGET_PACKAGES_DIRECTORY: '$CI_PROJECT_DIR/nuget'
+  NUGET_SOURCE: ${CI_API_V4_URL}/groups/27/-/packages/nuget/index.json
+  NUGET_NAME: gitlab
   SOURCE_CODE_PATH: 'src/*/'
   DOCKERFILE: src/UsersService.Web/Dockerfile
 
@@ -21,6 +24,10 @@ cache:
 
 before_script:
   - 'mkdir -p ../Common/nuget'
+  - 'echo Nuget is going to use "${CI_NUGET_USERNAME}" user.'
+  - 'dotnet nuget remove source $NUGET_NAME || echo Source is not added yet'
+  - 'dotnet nuget add source $NUGET_SOURCE --name $NUGET_NAME --username $CI_NUGET_USERNAME --password $CI_NUGET_PASSWD --store-password-in-clear-text'
+  - 'dotnet nuget update source $NUGET_NAME --username $CI_NUGET_USERNAME --password $CI_NUGET_PASSWD --store-password-in-clear-text'
   - 'dotnet restore --packages $NUGET_PACKAGES_DIRECTORY'
 
 Build phase:
@@ -37,11 +44,12 @@ Test phase:
   script:
     - 'dotnet test --no-restore'
 
-Docker build and push image:
-  before_script: []
+Docker build and deploy image:
   stage: deploy-image
+  before_script: []
+  image: docker:20.10.16
   tags:
-    - shell
+    - docker
   only:
     - tags
   script:
@@ -58,9 +66,27 @@ Docker build and push image:
       --label "org.opencontainers.image.revision=$CI_COMMIT_SHA"
       --label "org.opencontainers.image.version=$CI_COMMIT_REF_NAME"
       --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+      --build-arg EXTERNAL_NUGET_SOURCE=$NUGET_SOURCE
+      --build-arg EXTERNAL_NUGET_NAME=$NUGET_NAME
+      --build-arg EXTERNAL_NUGET_USER=$CI_NUGET_USERNAME
+      --build-arg EXTERNAL_NUGET_PASSWORD=$CI_NUGET_PASSWD
       .
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
+
+Docker push tags:
+  stage: push-tags
+  before_script: []
+  image: docker:20.10.16
+  tags:
+    - docker
+  only:
+    - tags
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
     - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG || true
     - docker tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA $CI_REGISTRY_IMAGE:latest
-    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG || true
     - docker push $CI_REGISTRY_IMAGE:latest
