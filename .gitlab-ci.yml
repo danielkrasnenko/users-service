@@ -26,8 +26,8 @@ before_script:
   - 'mkdir -p ../Common/nuget'
   - 'echo Nuget is going to use "${CI_NUGET_USERNAME}" user.'
   - 'dotnet nuget remove source $NUGET_NAME || echo Source is not added yet'
-  - 'dotnet nuget add source $NUGET_SOURCE --name $NUGET_NAME --username $CI_NUGET_USERNAME --password $CI_NUGET_PASSWD --store-password-in-clear-text'
-  - 'dotnet nuget update source $NUGET_NAME --username $CI_NUGET_USERNAME --password $CI_NUGET_PASSWD --store-password-in-clear-text'
+  - 'dotnet nuget add source $NUGET_SOURCE --name $NUGET_NAME --username $CUSTOM_CI_NUGET_USERNAME --password $CUSTOM_CI_NUGET_PASSWORD --store-password-in-clear-text'
+  - 'dotnet nuget update source $NUGET_NAME --username $CUSTOM_CI_NUGET_USERNAME --password $CUSTOM_CI_NUGET_PASSWORD --store-password-in-clear-text'
   - 'dotnet restore --packages $NUGET_PACKAGES_DIRECTORY'
 
 Build phase:
@@ -68,8 +68,8 @@ Docker build and deploy image:
       --tag $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
       --build-arg EXTERNAL_NUGET_SOURCE=$NUGET_SOURCE
       --build-arg EXTERNAL_NUGET_NAME=$NUGET_NAME
-      --build-arg EXTERNAL_NUGET_USER=$CI_NUGET_USERNAME
-      --build-arg EXTERNAL_NUGET_PASSWORD=$CI_NUGET_PASSWD
+      --build-arg EXTERNAL_NUGET_USER=$CUSTOM_CI_NUGET_USERNAME
+      --build-arg EXTERNAL_NUGET_PASSWORD=$CUSTOM_CI_NUGET_PASSWORD
       .
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
 
