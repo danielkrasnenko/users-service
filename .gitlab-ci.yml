@@ -9,7 +9,7 @@ stages:
 variables:
   OBJECTS_DIRECTORY: 'obj'
   NUGET_PACKAGES_DIRECTORY: '$CI_PROJECT_DIR/nuget'
-  NUGET_SOURCE: ${CI_API_V4_URL}/groups/27/-/packages/nuget/index.json
+  NUGET_SOURCE: ${CI_API_V4_URL}/projects/6/packages/nuget/index.json
   NUGET_NAME: gitlab
   SOURCE_CODE_PATH: 'src/*/'
   DOCKERFILE: src/UsersService.Web/Dockerfile
@@ -50,8 +50,6 @@ Docker build and deploy image:
   image: docker:20.10.16
   tags:
     - docker
-  only:
-    - tags
   script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker pull $CI_REGISTRY_IMAGE:latest || true
