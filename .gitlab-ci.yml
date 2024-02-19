@@ -47,7 +47,6 @@ Test phase:
 Docker build and deploy image:
   stage: deploy-image
   before_script: []
-  image: docker:20.10.16
   tags:
     - shell
   script:
@@ -74,7 +73,6 @@ Docker build and deploy image:
 Docker push tags:
   stage: push-tags
   before_script: []
-  image: docker:20.10.16
   tags:
     - shell
   only:
