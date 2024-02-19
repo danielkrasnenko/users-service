@@ -49,7 +49,7 @@ Docker build and deploy image:
   before_script: []
   image: docker:20.10.16
   tags:
-    - docker
+    - shell
   script:
     - echo $CI_REGISTRY_PASSWORD | docker login -u $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
     - docker pull $CI_REGISTRY_IMAGE:latest || true
@@ -76,11 +76,9 @@ Docker push tags:
   before_script: []
   image: docker:20.10.16
   tags:
-    - docker
+    - shell
   only:
     - tags
-  variables:
-    GIT_STRATEGY: none
   script:
     - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
     - docker pull $CI_REGISTRY_IMAGE:$CI_COMMIT_SHA
