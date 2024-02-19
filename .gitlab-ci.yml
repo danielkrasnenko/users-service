@@ -8,7 +8,7 @@ stages:
 
 variables:
   OBJECTS_DIRECTORY: 'obj'
-  NUGET_PACKAGES_DIRECTORY: '$CI_PROJECT_DIR/nuget'
+  NUGET_PACKAGES_DIRECTORY: '.nuget'
   NUGET_SOURCE: ${CI_API_V4_URL}/projects/6/packages/nuget/index.json
   NUGET_NAME: gitlab
   SOURCE_CODE_PATH: 'src/*/'
@@ -24,7 +24,7 @@ cache:
 
 before_script:
   - 'mkdir -p ../Common/nuget'
-  - 'echo Nuget is going to use "${CI_NUGET_USERNAME}" user.'
+  - 'echo Nuget is going to use "$CUSTOM_CI_NUGET_USERNAME" user.'
   - 'dotnet nuget remove source $NUGET_NAME || echo Source is not added yet'
   - 'dotnet nuget add source $NUGET_SOURCE --name $NUGET_NAME --username $CUSTOM_CI_NUGET_USERNAME --password $CUSTOM_CI_NUGET_PASSWORD --store-password-in-clear-text'
   - 'dotnet nuget update source $NUGET_NAME --username $CUSTOM_CI_NUGET_USERNAME --password $CUSTOM_CI_NUGET_PASSWORD --store-password-in-clear-text'
