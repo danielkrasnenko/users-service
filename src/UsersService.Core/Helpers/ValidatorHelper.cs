@@ -16,7 +16,7 @@ public static class ValidatorHelper
     {
         source
             .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage(ValidatorResources.NameIsEmpty)
+            .NotEmpty().WithMessage(ValidatorResources.NameIsRequired)
             .MaximumLength(CommonConfigurationConstants.NameMaxLength).WithMessage(ValidatorResources.NameIsTooLong);
     }
 
@@ -24,18 +24,16 @@ public static class ValidatorHelper
     {
         source
             .Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage(ValidatorResources.DeviceNameIsEmpty)
+            .NotEmpty().WithMessage(ValidatorResources.DeviceNameIsRequired)
             .MaximumLength(RefreshTokenConfigurationConstants.DeviceNameMaxLength)
             .WithMessage(ValidatorResources.DeviceNameIsTooLong);
     }
 
-    public static void ValidateLanguage<TType>(this IRuleBuilderInitial<TType, Language> source) where TType : class
+    public static void ValidateApplicationLanguage<TType>(this IRuleBuilderInitial<TType, AppLanguage> source) where TType : class
     {
         source
             .Cascade(CascadeMode.Stop)
-            .IsInEnum().WithMessage(ValidatorResources.InvalidLanguage)
-            .Must(lang => LanguageHelper.SupportedLanguages.Contains(lang))
-            .WithMessage(ValidatorResources.UnsupportedLanguage);
+            .IsInEnum().WithMessage(ValidatorResources.InvalidAppLanguage);
     }
 
     public static void ValidatePassword<TType>(this IRuleBuilderInitial<TType, string?> source, Func<TType, bool>? condition = null) where TType : class
@@ -43,7 +41,7 @@ public static class ValidatorHelper
         condition ??= _ => true;
 
         source.Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage(ValidatorResources.PasswordIsEmpty)
+            .NotEmpty().WithMessage(ValidatorResources.PasswordIsRequired)
             .MinimumLength(UserConfigurationConstants.PasswordMinLength).WithMessage(ValidatorResources.PasswordIsTooShort)
             .MaximumLength(UserConfigurationConstants.PasswordMaxLength).WithMessage(ValidatorResources.PasswordIsTooLong)
             .Must(p => p.Any(char.IsLower)).WithMessage(ValidatorResources.PasswordWithoutLowerCaseLetters)
@@ -55,7 +53,7 @@ public static class ValidatorHelper
     public static void ValidatePhoneNumber<TType>(this IRuleBuilderInitial<TType, string> source) where TType : class
     {
         source.Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage(ValidatorResources.PhoneNumberIsEmpty)
+            .NotEmpty().WithMessage(ValidatorResources.PhoneNumberIsRequired)
             .MaximumLength(CommonConfigurationConstants.PhoneNumberMaxLength).WithMessage(ValidatorResources.PhoneNumberIsTooLong)
             .Must(StringExtensions.IsPhoneNumber).WithMessage(ValidatorResources.PhoneNumberIsInvalid)
             .Must(rawPhoneNumber =>
@@ -77,7 +75,7 @@ public static class ValidatorHelper
     public static void ValidateEmail<TType>(this IRuleBuilderInitial<TType, string> source) where TType : class
     {
         source.Cascade(CascadeMode.Stop)
-            .NotEmpty().WithMessage(ValidatorResources.EmailIsEmpty)
+            .NotEmpty().WithMessage(ValidatorResources.EmailIsRequired)
             .MaximumLength(CommonConfigurationConstants.EmailMaxLength).WithMessage(ValidatorResources.EmailIsTooLong)
             .EmailAddress().WithMessage(ValidatorResources.EmailIsInvalid);
     }
@@ -108,12 +106,12 @@ public static class ValidatorHelper
 
     public static void ValidateAccessToken<TType>(this IRuleBuilderInitial<TType, string> source) where TType : class
     {
-        source.NotEmpty().WithMessage(ValidatorResources.AccessTokenIsEmpty);
+        source.NotEmpty().WithMessage(ValidatorResources.AccessTokenIsRequired);
     }
 
     public static void ValidateRefreshToken<TType>(this IRuleBuilderInitial<TType, string> source) where TType : class
     {
-        source.NotEmpty().WithMessage(ValidatorResources.RefreshTokenIsEmpty);
+        source.NotEmpty().WithMessage(ValidatorResources.RefreshTokenIsRequired);
     }
 
     public static void ValidateAuthorizationCode<TType>(this IRuleBuilderInitial<TType, string?> source, Func<TType, bool>? condition = null) where TType : class
@@ -121,7 +119,7 @@ public static class ValidatorHelper
         condition ??= _ => true;
 
         source
-            .NotEmpty().WithMessage(ValidatorResources.AuthorazationCodeIsEmpty)
+            .NotEmpty().WithMessage(ValidatorResources.AuthorazationCodeIsRequired)
             .When(condition);
     }
 

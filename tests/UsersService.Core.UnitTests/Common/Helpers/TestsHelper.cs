@@ -1,4 +1,5 @@
-﻿using SharedKernel.Enums;
+﻿using System.ComponentModel;
+using SharedKernel.Enums;
 using SharedKernel.Extensions;
 
 namespace UsersService.Core.UnitTests.Common.Helpers;
@@ -21,7 +22,7 @@ public class TestsHelper
 
     public int GenerateRandomNumber(int inclusiveMinValue, int exclusiveMaxValue) => _random.Next(inclusiveMinValue, exclusiveMaxValue);
 
-    public string GenerateRandomString(int length, Language language = Language.English)
+    public string GenerateRandomString(int length, ProfileLanguage language = ProfileLanguage.En)
     {
         var (characters, maxLength) = GetLanguageCharacters(language);
 
@@ -30,14 +31,14 @@ public class TestsHelper
 
     public string GenerateRandomStringWithRandomLanguage(int length)
     {
-        var lang = (Language)_random.Next(1, 5);
+        var lang = (ProfileLanguage)_random.Next(1, 5);
 
         return GenerateRandomString(length, lang);
     }
 
-    public Dictionary<Language, string> GenerateLanguageToRandomStringMap(int length, int numberOfLanguages = 5, bool random = false)
+    public Dictionary<ProfileLanguage, string> GenerateLanguageToRandomStringMap(int length, int numberOfLanguages = 5, bool random = false)
     {
-        var languageToStringMap = new Dictionary<Language, string>();
+        var languageToStringMap = new Dictionary<ProfileLanguage, string>();
 
         foreach (var language in GetLanguages(numberOfLanguages, random))
         {
@@ -57,7 +58,7 @@ public class TestsHelper
         {
             var str = GenerateRandomString(length, language);
 
-            languageToStringMap.Add(language.GetEnumDescription(), str);
+            languageToStringMap.Add(language.GetDescription(), str);
         }
 
         return languageToStringMap;
@@ -71,22 +72,27 @@ public class TestsHelper
         {
             var str = GenerateRandomString(length, language);
             
-            hstoreNames.Add(language.GetEnumDescription(), str);
+            hstoreNames.Add(language.GetDescription(), str);
         }
 
         return hstoreNames;
     }
 
-    private Language[] GetLanguages(int numberOfLanguages, bool random = false)
+    private ProfileLanguage[] GetLanguages(int numberOfLanguages, bool random = false)
     {
-        var allLanguages = Enum.GetValues<Language>().ToList();
+        var allLanguages = Enum.GetValues<ProfileLanguage>().ToList();
+
+        if (allLanguages.Count < numberOfLanguages)
+        {
+            throw new InvalidEnumArgumentException(nameof(numberOfLanguages));
+        }
 
         if (!random)
         {
             return allLanguages.Take(numberOfLanguages).ToArray();
         }
 
-        var randomLanguages = new List<Language>();
+        var randomLanguages = new List<ProfileLanguage>();
 
         for (var i = 0; i < numberOfLanguages; i++)
         {
@@ -98,13 +104,13 @@ public class TestsHelper
         return randomLanguages.ToArray();
     }
 
-    private (string characters, int length) GetLanguageCharacters(Language language) => language switch
+    private (string characters, int length) GetLanguageCharacters(ProfileLanguage language) => language switch
     {
-        Language.English => (EnglishChars, 52),
-        Language.Russian => (RussianChars, 66),
-        Language.Greek => (GreekChars, 49),
-        Language.Arabic => (ArabicChars, 27),
-        Language.Chinese => (ChineseChars, 28),
+        ProfileLanguage.En => (EnglishChars, 52),
+        ProfileLanguage.Ru => (RussianChars, 66),
+        ProfileLanguage.El => (GreekChars, 49),
+        ProfileLanguage.Ar => (ArabicChars, 27),
+        ProfileLanguage.Zh => (ChineseChars, 28),
         _ => (EnglishChars, 52)
     };
 }

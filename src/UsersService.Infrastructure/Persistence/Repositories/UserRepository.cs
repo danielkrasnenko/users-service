@@ -34,7 +34,7 @@ public class UserRepository : RepositoryBase, IUserRepository
                 PhoneNumber = u.PhoneNumber,
                 PhoneNumberConfirmed = u.PhoneNumberConfirmed,
                 Status = u.Status,
-                Language = u.Language,
+                AppLanguage = u.AppLanguage,
                 RegisteredAt = u.RegisteredAt,
                 InviterId = u.InviterId,
                 Roles = u.UserRoles.Select(r => r.Role.Name).ToList()
@@ -189,8 +189,8 @@ public class UserRepository : RepositoryBase, IUserRepository
             UserId = userId,
             ExternalAuthService = externalAuthService,
             ProviderKey = providerKey,
-            LoginProvider = externalAuthService.GetEnumDescription(),
-            ProviderDisplayName = externalAuthService.GetEnumDescription()
+            LoginProvider = externalAuthService.GetDescription(),
+            ProviderDisplayName = externalAuthService.GetDescription()
         };
 
         Context.UserLogins.Add(userLogin);
@@ -217,7 +217,7 @@ public class UserRepository : RepositoryBase, IUserRepository
         return await Context.Users.Where(u => u.Id == userId && u.Status == UserStatus.Active)
             .ExecuteUpdateAsync(calls => calls
                 .SetProperty(u => u.Name, command.Name)
-                .SetProperty(u => u.Language, command.Language)
+                .SetProperty(u => u.AppLanguage, command.AppLanguage)
             ) > 0;
     }
 
@@ -289,7 +289,8 @@ public class UserRepository : RepositoryBase, IUserRepository
         EmailConfirmed = emailConfirmed,
         PhoneNumber = command.PhoneNumber,
         PhoneNumberConfirmed = phoneNumberConfirmed,
-        Language = command.Language,
+        Status = command.Status,
+        AppLanguage = command.AppLanguage,
         InviterId = command.InviterId,
         RegisteredAt = command.RegisteredAt,
         LastLoggedInAt = command.LastLoggedInAt

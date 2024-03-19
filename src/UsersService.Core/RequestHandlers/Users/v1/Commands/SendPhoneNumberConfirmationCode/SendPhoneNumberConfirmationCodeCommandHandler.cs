@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Options;
 using SharedKernel.Exceptions.Web;
 using SharedKernel.Services.AppClock;
-using SharedKernel.Utils;
+using SharedKernel.Utils.Rounder;
 using UsersService.Core.AppSettings;
 using UsersService.Core.Helpers.CodeConfirmationHelper;
 using UsersService.Core.Repositories;

@@ -1,0 +1,86 @@
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="IdIsInvalid" xml:space="preserve">
+        <value>Неверный идентификатор</value>
+    </data>
+    <data name="NameIsRequired" xml:space="preserve">
+        <value>Имя обязательно</value>
+    </data>
+    <data name="NameIsTooLong" xml:space="preserve">
+        <value>Имя слишком длинное</value>
+    </data>
+    <data name="DeviceNameIsRequired" xml:space="preserve">
+        <value>Имя устройства обязательно</value>
+    </data>
+    <data name="DeviceNameIsTooLong" xml:space="preserve">
+        <value>Имя устройства слишком длинное</value>
+    </data>
+    <data name="PasswordIsRequired" xml:space="preserve">
+        <value>Пароль обязателен</value>
+    </data>
+    <data name="PasswordIsTooShort" xml:space="preserve">
+        <value>Пароль слишком короткий</value>
+    </data>
+    <data name="PasswordIsTooLong" xml:space="preserve">
+        <value>Пароль слишком длинный</value>
+    </data>
+    <data name="PasswordWithoutLowerCaseLetters" xml:space="preserve">
+        <value>Пароль не содержит строчные буквы</value>
+    </data>
+    <data name="PasswordWithoutUpperCaseLetters" xml:space="preserve">
+        <value>Пароль не содержит заглавные буквы</value>
+    </data>
+    <data name="PasswordWithoutDigits" xml:space="preserve">
+        <value>Пароль не содержит цифры</value>
+    </data>
+    <data name="PasswordsMismatch" xml:space="preserve">
+        <value>Пароль и пароль подтверждения не совпадают</value>
+    </data>
+    <data name="InvalidAppLanguage" xml:space="preserve">
+        <value>Недопустимый язык приложения</value>
+    </data>
+    <data name="PhoneNumberIsRequired" xml:space="preserve">
+        <value>Номер телефона обязательно</value>
+    </data>
+    <data name="PhoneNumberIsTooLong" xml:space="preserve">
+        <value>Номер телефона слишком длинный</value>
+    </data>
+    <data name="PhoneNumberIsInvalid" xml:space="preserve">
+        <value>Номер телефона недействителен</value>
+    </data>
+    <data name="EmailIsRequired" xml:space="preserve">
+        <value>Электронная почта обязательна</value>
+    </data>
+    <data name="EmailIsTooLong" xml:space="preserve">
+        <value>Электронная почта слишком длинная</value>
+    </data>
+    <data name="EmailIsInvalid" xml:space="preserve">
+        <value>Электронная почта недействительна</value>
+    </data>
+    <data name="ConfirmationCodeIsInvalid" xml:space="preserve">
+        <value>Неверный код подтверждения</value>
+    </data>
+    <data name="ExternalAuthServiceIsInvalid" xml:space="preserve">
+        <value>Код внешнего сервиса аутентификации недействителен</value>
+    </data>
+    <data name="AuthorazationCodeIsRequired" xml:space="preserve">
+        <value>Код авторизации обязателен</value>
+    </data>
+    <data name="AccessTokenIsRequired" xml:space="preserve">
+        <value>Токен доступа обязателен</value>
+    </data>
+    <data name="RefreshTokenIsRequired" xml:space="preserve">
+        <value>Токен обновления обязателен</value>
+    </data>
+</root>

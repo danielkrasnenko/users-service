@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Npgsql.TypeMapping;
+using SharedKernel.AppSettings;
 using SharedKernel.Enums;
 using SharedKernel.Exceptions.Base;
 using SharedKernel.Services.BasicJwtAuthService.AppSettings;
@@ -136,7 +137,7 @@ public static class DependencyInjection
     private static void MapEnums(this INpgsqlTypeMapper dataSourceBuilder)
     {
         dataSourceBuilder.MapEnum<UserStatus>();
-        dataSourceBuilder.MapEnum<Language>();
+        dataSourceBuilder.MapEnum<AppLanguage>();
         dataSourceBuilder.MapEnum<ExternalAuthService>();
     }
 

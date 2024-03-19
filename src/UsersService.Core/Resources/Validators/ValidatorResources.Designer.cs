@@ -60,20 +60,20 @@ namespace UsersService.Core.Resources.Validators {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Access token is empty.
+        ///   Looks up a localized string similar to Access token is required.
         /// </summary>
-        public static string AccessTokenIsEmpty {
+        public static string AccessTokenIsRequired {
             get {
-                return ResourceManager.GetString("AccessTokenIsEmpty", resourceCulture);
+                return ResourceManager.GetString("AccessTokenIsRequired", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Authorization code is empty.
+        ///   Looks up a localized string similar to Authorization code is required.
         /// </summary>
-        public static string AuthorazationCodeIsEmpty {
+        public static string AuthorazationCodeIsRequired {
             get {
-                return ResourceManager.GetString("AuthorazationCodeIsEmpty", resourceCulture);
+                return ResourceManager.GetString("AuthorazationCodeIsRequired", resourceCulture);
             }
         }
         
@@ -87,11 +87,11 @@ namespace UsersService.Core.Resources.Validators {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Device Name is empty.
+        ///   Looks up a localized string similar to Device Name is required.
         /// </summary>
-        public static string DeviceNameIsEmpty {
+        public static string DeviceNameIsRequired {
             get {
-                return ResourceManager.GetString("DeviceNameIsEmpty", resourceCulture);
+                return ResourceManager.GetString("DeviceNameIsRequired", resourceCulture);
             }
         }
         
@@ -105,20 +105,20 @@ namespace UsersService.Core.Resources.Validators {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Email is empty.
-        /// </summary>
-        public static string EmailIsEmpty {
-            get {
-                return ResourceManager.GetString("EmailIsEmpty", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Email is invalid.
         /// </summary>
         public static string EmailIsInvalid {
             get {
                 return ResourceManager.GetString("EmailIsInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email is required.
+        /// </summary>
+        public static string EmailIsRequired {
+            get {
+                return ResourceManager.GetString("EmailIsRequired", resourceCulture);
             }
         }
         
@@ -150,38 +150,20 @@ namespace UsersService.Core.Resources.Validators {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Language is invalid.
+        ///   Looks up a localized string similar to Application language is invalid.
         /// </summary>
-        public static string InvalidLanguage {
+        public static string InvalidAppLanguage {
             get {
-                return ResourceManager.GetString("InvalidLanguage", resourceCulture);
+                return ResourceManager.GetString("InvalidAppLanguage", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Location Name is empty.
+        ///   Looks up a localized string similar to Name is required.
         /// </summary>
-        public static string LocationNameIsEmpty {
+        public static string NameIsRequired {
             get {
-                return ResourceManager.GetString("LocationNameIsEmpty", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Location Name is too long.
-        /// </summary>
-        public static string LocationNameIsTooLong {
-            get {
-                return ResourceManager.GetString("LocationNameIsTooLong", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Name is empty.
-        /// </summary>
-        public static string NameIsEmpty {
-            get {
-                return ResourceManager.GetString("NameIsEmpty", resourceCulture);
+                return ResourceManager.GetString("NameIsRequired", resourceCulture);
             }
         }
         
@@ -195,11 +177,11 @@ namespace UsersService.Core.Resources.Validators {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Password is empty.
+        ///   Looks up a localized string similar to Password is required.
         /// </summary>
-        public static string PasswordIsEmpty {
+        public static string PasswordIsRequired {
             get {
-                return ResourceManager.GetString("PasswordIsEmpty", resourceCulture);
+                return ResourceManager.GetString("PasswordIsRequired", resourceCulture);
             }
         }
         
@@ -258,20 +240,20 @@ namespace UsersService.Core.Resources.Validators {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Phone number is empty.
-        /// </summary>
-        public static string PhoneNumberIsEmpty {
-            get {
-                return ResourceManager.GetString("PhoneNumberIsEmpty", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Phone number is invalid.
         /// </summary>
         public static string PhoneNumberIsInvalid {
             get {
                 return ResourceManager.GetString("PhoneNumberIsInvalid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phone number is required.
+        /// </summary>
+        public static string PhoneNumberIsRequired {
+            get {
+                return ResourceManager.GetString("PhoneNumberIsRequired", resourceCulture);
             }
         }
         
@@ -285,20 +267,11 @@ namespace UsersService.Core.Resources.Validators {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Refresh token is empty.
+        ///   Looks up a localized string similar to Refresh token is required.
         /// </summary>
-        public static string RefreshTokenIsEmpty {
+        public static string RefreshTokenIsRequired {
             get {
-                return ResourceManager.GetString("RefreshTokenIsEmpty", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Language is not supported.
-        /// </summary>
-        public static string UnsupportedLanguage {
-            get {
-                return ResourceManager.GetString("UnsupportedLanguage", resourceCulture);
+                return ResourceManager.GetString("RefreshTokenIsRequired", resourceCulture);
             }
         }
     }

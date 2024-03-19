@@ -15,14 +15,14 @@ namespace UsersService.Core;
 /// </summary>
 public static class DependencyInjection
 {
-    public static Assembly CurrentAssembly => Assembly.GetExecutingAssembly();
-
     public static void AddCore(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddAppSettings(configuration);
 
-        services.AddMediatR(CurrentAssembly);
-        services.AddFluentValidation(new []{ CurrentAssembly });
+        var currentAssembly = Assembly.GetExecutingAssembly();
+
+        services.AddMediatR(currentAssembly);
+        services.AddFluentValidation(new []{ currentAssembly });
 
         services.AddHelpers();
 

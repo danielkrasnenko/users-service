@@ -15,7 +15,7 @@ using UsersService.Infrastructure.Persistence;
 namespace UsersService.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20231213142814_PopulateAppRoles")]
+    [Migration("20240318204047_PopulateAppRoles")]
     partial class PopulateAppRoles
     {
         /// <inheritdoc />
@@ -23,11 +23,11 @@ namespace UsersService.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "7.0.13")
+                .HasAnnotation("ProductVersion", "7.0.14")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "app_language", new[] { "en_us", "en_gb", "ru_ru" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "external_auth_service", new[] { "facebook", "google", "apple" });
-            NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "language", new[] { "english", "chinese", "hindi", "spanish", "arabic", "bengali", "portuguese", "russian", "punjabi", "japanese", "javanese", "french", "german", "vietnamese", "korean", "turkish", "italian", "persian", "malay", "indonesian", "thai", "polish", "filipino", "ukranian", "maithili", "burmese", "uzbek", "romanian", "bulgarian", "czech", "greek", "dutch", "swedish", "hungarian", "serbian", "danish", "finnish", "slovak", "norwegian", "croatian", "lithuanian", "slovenian", "estonian", "latvian", "macedonian", "bosnian" });
             NpgsqlModelBuilderExtensions.HasPostgresEnum(modelBuilder, "user_status", new[] { "active", "suspended", "deleted" });
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
@@ -294,6 +294,10 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("access_failed_count");
 
+                    b.Property<AppLanguage>("AppLanguage")
+                        .HasColumnType("app_language")
+                        .HasColumnName("app_language");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .HasColumnType("text")
@@ -312,10 +316,6 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("InviterId")
                         .HasColumnType("uuid")
                         .HasColumnName("inviter_id");
-
-                    b.Property<Language>("Language")
-                        .HasColumnType("language")
-                        .HasColumnName("language");
 
                     b.Property<DateTime>("LastLoggedInAt")
                         .HasColumnType("timestamp with time zone")

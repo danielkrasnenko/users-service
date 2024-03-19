@@ -22,6 +22,9 @@
     &lt;TestId&gt;xUnit::D5640F1D-F7E9-4655-832E-F5E29E39E4A1::net7.0::UsersService.Core.UnitTests.RequestHandlers.Users.v1.Commands.ChangePassword.ChangePasswordCommandHandlerTests&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=src_002FUsersService_002ECore_002FResources_002FExceptions_002FExceptionResources/@EntryIndexedValue">True</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=src_002FUsersService_002ECore_002FResources_002FUsers_002FUserResources/@EntryIndexedValue">False</s:Boolean>
+	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=src_002FUsersService_002ECore_002FResources_002FValidators_002FValidatorResources/@EntryIndexedValue">False</s:Boolean>
 	
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=UsersService_002ECore_002FResources_002FCommon_002FExceptions_002FExceptionResources/@EntryIndexedValue">True</s:Boolean>
 	<s:Boolean x:Key="/Default/ResxEditorPersonal/CheckedGroups/=UsersService_002ECore_002FResources_002FRequestHandlers_002FUsers_002FUserResources/@EntryIndexedValue">True</s:Boolean>

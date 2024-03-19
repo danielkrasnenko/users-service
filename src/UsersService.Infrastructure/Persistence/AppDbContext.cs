@@ -39,7 +39,7 @@ public class AppDbContext : IdentityDbContext<User, AppRole, Guid, IdentityUserC
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
         builder.HasPostgresEnum<UserStatus>();
-        builder.HasPostgresEnum<Language>();
+        builder.HasPostgresEnum<AppLanguage>();
         builder.HasPostgresEnum<ExternalAuthService>();
     }
 }

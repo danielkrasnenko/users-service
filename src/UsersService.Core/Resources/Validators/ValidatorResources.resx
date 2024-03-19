@@ -21,26 +21,20 @@
     <data name="IdIsInvalid" xml:space="preserve">
         <value>Invalid ID</value>
     </data>
-    <data name="NameIsEmpty" xml:space="preserve">
-        <value>Name is empty</value>
+    <data name="NameIsRequired" xml:space="preserve">
+        <value>Name is required</value>
     </data>
     <data name="NameIsTooLong" xml:space="preserve">
         <value>Name is too long</value>
     </data>
-    <data name="DeviceNameIsEmpty" xml:space="preserve">
-        <value>Device Name is empty</value>
+    <data name="DeviceNameIsRequired" xml:space="preserve">
+        <value>Device Name is required</value>
     </data>
     <data name="DeviceNameIsTooLong" xml:space="preserve">
         <value>Device Name is too long</value>
     </data>
-    <data name="LocationNameIsEmpty" xml:space="preserve">
-        <value>Location Name is empty</value>
-    </data>
-    <data name="LocationNameIsTooLong" xml:space="preserve">
-        <value>Location Name is too long</value>
-    </data>
-    <data name="PasswordIsEmpty" xml:space="preserve">
-        <value>Password is empty</value>
+    <data name="PasswordIsRequired" xml:space="preserve">
+        <value>Password is required</value>
     </data>
     <data name="PasswordIsTooShort" xml:space="preserve">
         <value>Password is too short</value>
@@ -60,14 +54,11 @@
     <data name="PasswordsMismatch" xml:space="preserve">
         <value>Password and confirmation password do not match</value>
     </data>
-    <data name="InvalidLanguage" xml:space="preserve">
-        <value>Language is invalid</value>
+    <data name="InvalidAppLanguage" xml:space="preserve">
+        <value>Application language is invalid</value>
     </data>
-    <data name="UnsupportedLanguage" xml:space="preserve">
-        <value>Language is not supported</value>
-    </data>
-    <data name="PhoneNumberIsEmpty" xml:space="preserve">
-        <value>Phone number is empty</value>
+    <data name="PhoneNumberIsRequired" xml:space="preserve">
+        <value>Phone number is required</value>
     </data>
     <data name="PhoneNumberIsTooLong" xml:space="preserve">
         <value>Phone number is too long</value>
@@ -75,8 +66,8 @@
     <data name="PhoneNumberIsInvalid" xml:space="preserve">
         <value>Phone number is invalid</value>
     </data>
-    <data name="EmailIsEmpty" xml:space="preserve">
-        <value>Email is empty</value>
+    <data name="EmailIsRequired" xml:space="preserve">
+        <value>Email is required</value>
     </data>
     <data name="EmailIsTooLong" xml:space="preserve">
         <value>Email is too long</value>
@@ -90,13 +81,13 @@
     <data name="ExternalAuthServiceIsInvalid" xml:space="preserve">
         <value>External auth service code is invalid</value>
     </data>
-    <data name="AuthorazationCodeIsEmpty" xml:space="preserve">
-        <value>Authorization code is empty</value>
+    <data name="AuthorazationCodeIsRequired" xml:space="preserve">
+        <value>Authorization code is required</value>
     </data>
-    <data name="AccessTokenIsEmpty" xml:space="preserve">
-        <value>Access token is empty</value>
+    <data name="AccessTokenIsRequired" xml:space="preserve">
+        <value>Access token is required</value>
     </data>
-    <data name="RefreshTokenIsEmpty" xml:space="preserve">
-        <value>Refresh token is empty</value>
+    <data name="RefreshTokenIsRequired" xml:space="preserve">
+        <value>Refresh token is required</value>
     </data>
 </root>

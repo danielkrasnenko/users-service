@@ -51,7 +51,7 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     /// <summary>
     /// Language of the app
     /// </summary>
-    public Language Language { get; set; }
+    public AppLanguage AppLanguage { get; set; }
 
     /// <summary>
     /// 6 digit code
@@ -97,6 +97,9 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     /// </summary>
     /// <remarks>Max length is 255 characters</remarks>
     public string DeviceName { get; set; } = null!;
+
+    [JsonIgnore]
+    public UserStatus Status { get; set; }
 
     [JsonIgnore]
     public DateTime LastLoggedInAt { get; set; }

@@ -16,8 +16,8 @@ namespace UsersService.Infrastructure.Persistence.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AlterDatabase()
+                .Annotation("Npgsql:Enum:app_language", "en_us,en_gb,ru_ru")
                 .Annotation("Npgsql:Enum:external_auth_service", "facebook,google,apple")
-                .Annotation("Npgsql:Enum:language", "english,chinese,hindi,spanish,arabic,bengali,portuguese,russian,punjabi,japanese,javanese,french,german,vietnamese,korean,turkish,italian,persian,malay,indonesian,thai,polish,filipino,ukranian,maithili,burmese,uzbek,romanian,bulgarian,czech,greek,dutch,swedish,hungarian,serbian,danish,finnish,slovak,norwegian,croatian,lithuanian,slovenian,estonian,latvian,macedonian,bosnian")
                 .Annotation("Npgsql:Enum:user_status", "active,suspended,deleted");
 
             migrationBuilder.CreateTable(
@@ -43,7 +43,7 @@ namespace UsersService.Infrastructure.Persistence.Migrations
                     email = table.Column<string>(type: "character varying(255)", maxLength: 255, nullable: false),
                     phone_number = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     status = table.Column<UserStatus>(type: "user_status", nullable: false),
-                    language = table.Column<Language>(type: "language", nullable: false),
+                    app_language = table.Column<AppLanguage>(type: "app_language", nullable: false),
                     last_logged_in_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     registered_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     inviter_id = table.Column<Guid>(type: "uuid", nullable: true),

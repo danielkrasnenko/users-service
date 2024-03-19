@@ -45,7 +45,7 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand>
         {
             UserId = _userAccessor.UserId,
             NewName = request.Name,
-            NewLanguage = request.Language
+            NewAppLanguage = request.AppLanguage
         });
 
         await _repository.CommitTransactionAsync();

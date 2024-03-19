@@ -1,0 +1,92 @@
+<root>
+    <resheader name="resmimetype">
+        <value>text/microsoft-resx</value>
+    </resheader>
+    <resheader name="version">
+        <value>1.3</value>
+    </resheader>
+    <resheader name="reader">
+        <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <resheader name="writer">
+        <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=2.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+    </resheader>
+    <data name="UserIsSuspended" xml:space="preserve">
+        <value>Ваш аккаунт был заблокирован</value>
+    </data>
+    <data name="UserIsDeleted" xml:space="preserve">
+        <value>Ваш аккаунт был удален</value>
+    </data>
+    <data name="EmailIsTaken" xml:space="preserve">
+        <value>Электронная почта уже используется</value>
+    </data>
+    <data name="EmailIsNotConfirmed" xml:space="preserve">
+        <value>Электронная почта не подтверждена</value>
+    </data>
+    <data name="PhoneNumberIsTaken" xml:space="preserve">
+        <value>Номер телефона уже используется</value>
+    </data>
+    <data name="PhoneNumberIsNotConfirmed" xml:space="preserve">
+        <value>Номер телефона не подтвержден</value>
+    </data>
+    <data name="ConfirmationCodeWasNotSent" xml:space="preserve">
+        <value>Код подтверждения не был отправлен</value>
+    </data>
+    <data name="ConfirmationCodeIsInvalid" xml:space="preserve">
+        <value>Код подтверждения недействителен</value>
+    </data>
+    <data name="ConfirmationCodeHasExpired" xml:space="preserve">
+        <value>Срок действия кода подтверждения истек</value>
+    </data>
+    <data name="CouldNotSentConfirmationCodeInShortInterval" xml:space="preserve">
+        <value>Следующий код подтверждения можно отправить через {0} секунд(ы)</value>
+    </data>
+    <data name="CouldNotSentConfirmationCodeInLongInterval" xml:space="preserve">
+        <value>Превышен лимит отправки. Следующий код подтверждения можно отправить через {0} час(ов)</value>
+    </data>
+    <data name="PasswordIsInvalid" xml:space="preserve">
+        <value>Указанный пароль недействителен</value>
+    </data>
+    <data name="CouldNotChangePassword" xml:space="preserve">
+        <value>Не удалось изменить пароль</value>
+    </data>
+    <data name="CouldCreateJwt" xml:space="preserve">
+        <value>Не удалось создать токен доступа</value>
+    </data>
+    <data name="JwtValidationFailed" xml:space="preserve">
+        <value>Ваш токен доступа недействителен</value>
+    </data>
+    <data name="InvalidJwtClaims" xml:space="preserve">
+        <value>Недействительные утверждения JWT</value>
+    </data>
+    <data name="RefreshTokenWasNotFound" xml:space="preserve">
+        <value>Токен обновления не найден</value>
+    </data>
+    <data name="RefreshTokenIsExpired" xml:space="preserve">
+        <value>Ваша сессия истекла. Необходимо снова войти в систему.</value>
+    </data>
+    <data name="CouldNotRegister" xml:space="preserve">
+        <value>Не удалось зарегистрировать вас</value>
+    </data>
+    <data name="CouldNotAddExternalAuthService" xml:space="preserve">
+        <value>Не удалось добавить внешнего поставщика услуг аутентификации {0}</value>
+    </data>
+    <data name="ExternalAuthServiceLoginIsAlreadyUsed" xml:space="preserve">
+        <value>Социальный вход уже используется</value>
+    </data>
+    <data name="UserWasNotFound" xml:space="preserve">
+        <value>Пользователь не найден</value>
+    </data>
+    <data name="UserWasNotFoundByExternalAuthServiceData" xml:space="preserve">
+        <value>Пользователь с данными, полученными от внешнего сервиса аутентификации, не найден</value>
+    </data>
+    <data name="UserReportHasAlreadyBeenSent" xml:space="preserve">
+        <value>Жалоба уже была отправлена</value>
+    </data>
+    <data name="UserCannotBlockThemsleves" xml:space="preserve">
+        <value>Вы не можете заблокировать себя</value>
+    </data>
+    <data name="UserCannotUnblockThemsleves" xml:space="preserve">
+        <value>Вы не можете разблокировать себя</value>
+    </data>
+</root>

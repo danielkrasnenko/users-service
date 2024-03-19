@@ -7,5 +7,5 @@ public class UpdateUserCommand : IRequest
 {
     public string Name { get; set; } = string.Empty;
 
-    public Language Language { get; set; }
+    public AppLanguage AppLanguage { get; set; }
 }

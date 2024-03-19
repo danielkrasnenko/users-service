@@ -14,9 +14,9 @@ public class User : IdentityUser<Guid>
 
     public override string PhoneNumber { get; set; } = null!;
 
-    public UserStatus Status { get; set; } = UserStatus.Active;
+    public UserStatus Status { get; set; }
 
-    public Language Language { get; set; } = Language.English;
+    public AppLanguage AppLanguage { get; set; }
 
     public DateTime LastLoggedInAt { get; set; }
 

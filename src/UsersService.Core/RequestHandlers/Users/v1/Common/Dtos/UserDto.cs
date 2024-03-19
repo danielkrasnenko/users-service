@@ -18,7 +18,7 @@ public class UserDto
 
     public UserStatus Status { get; set; }
 
-    public Language Language { get; set; }
+    public AppLanguage AppLanguage { get; set; }
 
     public DateTime RegisteredAt { get; set; }
 

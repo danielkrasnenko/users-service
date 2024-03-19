@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
-using SharedKernel.Authorization.Policies;
 using UsersService.Infrastructure.Persistence;
 using UsersService.Web;
 
@@ -12,7 +11,6 @@ Startup.ConfigureServices(builder.Services, builder.Configuration, builder.Envir
 
 builder.Host.UseSerilog((context, configuration) => configuration.ReadFrom.Configuration(context.Configuration));
 
-
 var app = builder.Build();
 
 Startup.Configure(app);
@@ -20,14 +18,11 @@ Startup.Configure(app);
 app.MapControllers();
 
 app.MapHealthChecks("/health/ready", new HealthCheckOptions
-    {
-        Predicate = healthCheck => healthCheck.Tags.Contains("ready")
-    })
-    .RequireAuthorization(ElevatedRightsPolicy.Name);
+{
+    Predicate = healthCheck => healthCheck.Tags.Contains("ready")
+});
 
-app
-    .MapHealthChecks("/health/live", new HealthCheckOptions())
-    .RequireAuthorization(ElevatedRightsPolicy.Name);
+app.MapHealthChecks("/health/live", new HealthCheckOptions());
 
 await AppDbInitializer.InitializeAsync(app.Services);
 

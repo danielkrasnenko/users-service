@@ -28,6 +28,7 @@ services:
     environment:
       - RABBITMQ_USERNAME=rabbit
       - RABBITMQ_PASSWORD=rabbit
+      - RABBITMQ_MANAGEMENT_ALLOW_WEB_ACCESS=true
     ports:
       - "5672:5672"
       - "15672:15672"

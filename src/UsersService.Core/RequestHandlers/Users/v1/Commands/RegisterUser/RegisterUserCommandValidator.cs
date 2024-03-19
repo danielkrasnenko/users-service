@@ -14,7 +14,7 @@ public class RegisterUserCommandValidator : AbstractValidator<RegisterUserComman
 
         RuleFor(c => c.PhoneNumber).ValidatePhoneNumber();
 
-        RuleFor(c => c.Language).ValidateLanguage();
+        RuleFor(c => c.AppLanguage).ValidateApplicationLanguage();
 
         RuleFor(c => c.PhoneNumberConfirmationCode).ValidateConfirmationCode();
 

@@ -9,6 +9,6 @@ public class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
     {
         RuleFor(c => c.Name).ValidateName();
 
-        RuleFor(c => c.Language).ValidateLanguage();
+        RuleFor(c => c.AppLanguage).ValidateApplicationLanguage();
     }
 }

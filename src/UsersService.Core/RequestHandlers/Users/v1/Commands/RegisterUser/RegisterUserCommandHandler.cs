@@ -84,6 +84,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
         var now = _appClock.CurrentTimestamp;
 
+        request.Status = UserStatus.Active;
         request.RegisteredAt = now;
         request.LastLoggedInAt = now;
 
@@ -135,7 +136,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
                 EmailConfirmed = emailConfirmed,
                 InviterId = request.InviterId,
                 Status = UserStatus.Active,
-                Language = request.Language,
+                AppLanguage = request.AppLanguage,
                 SubscriptionPlanType = response.SubscriptionPlanType,
                 Customer = response.UserCustomer
             });
@@ -198,7 +199,7 @@ public class RegisterUserCommandHandler : IRequestHandler<RegisterUserCommand, A
 
         if (userInfo is null)
         {
-            _error = string.Format(UserResources.CouldNotAddExternalAuthService, externalAuthService.GetEnumDescription());
+            _error = string.Format(UserResources.CouldNotAddExternalAuthService, externalAuthService.GetDescription());
             userId = await _userRepository.CreateAsync(command, new []{ AppRoleName.User });
 
             return (userId, emailConfirmed);

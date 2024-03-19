@@ -1,8 +1,10 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Versioning;
+using SharedKernel.AppSettings;
 using SharedKernel.Extensions;
 using SharedKernel.Extensions.ServiceCollection;
 using SharedKernel.Helpers;
@@ -10,7 +12,6 @@ using SharedKernel.JsonConverters;
 using SharedKernel.Middlewares;
 using UsersService.Core;
 using UsersService.Infrastructure;
-using UsersService.Infrastructure.AppSettings;
 using UsersService.Web.Extensions;
 
 namespace UsersService.Web;
@@ -23,11 +24,6 @@ public static class Startup
 
     private const string ServiceName = "Users Service";
 
-    private static DeploymentSettings? ReadDeploymentConfiguration(WebApplication app)
-    {
-        return app.Configuration.GetSection(DeploymentSettings.SectionName).Get<DeploymentSettings>();
-    }
-
     // Add services to the container
     public static void ConfigureServices(IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
     {
@@ -36,7 +32,7 @@ public static class Startup
         services.AddControllers(opt => opt.Filters.Add<JwtAuthorizeFilter>())
             .AddJsonOptions(opt =>
             {
-                opt.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+                opt.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
                 opt.JsonSerializerOptions.Converters.Add(new WhiteSpaceTrimStringConverter());
                 opt.JsonSerializerOptions.Converters.Add(new CustomDateTimeConverter());
                 opt.JsonSerializerOptions.Converters.Add(new TimeSpanToSecondsConverter());
@@ -77,27 +73,16 @@ public static class Startup
     // Configure the HTTP request pipeline.
     public static void Configure(WebApplication app)
     {
-        var deploymentSettings = ReadDeploymentConfiguration(app);
+        var deploymentSettings = app.Configuration.GetSection(DeploymentSettings.SectionName).Get<DeploymentSettings>();
 
         var useHstsDefault = !app.Environment.IsDevelopment();
-        var useHsts = deploymentSettings?.UseHSTS ?? useHstsDefault;
+        var useHsts = deploymentSettings?.UseHsts ?? useHstsDefault;
 
         var enableDevelopersPageDefault = app.Environment.IsDevelopment() || app.Environment.IsStaging();
         var enableDevelopersPage = deploymentSettings?.EnableDevelopersPage ?? enableDevelopersPageDefault;
 
         var enableApiDocsDefault = app.Environment.IsDevelopment() || app.Environment.IsStaging();
         var enableApiDocs = deploymentSettings?.EnableApiDocs ?? enableApiDocsDefault;
-
-        app.Use(async (ctx, next) =>
-        {
-            if (ctx.Request.Path.Value?.StartsWith("/favicon") ?? false)
-            {
-                ctx.Response.StatusCode = StatusCodes.Status404NotFound;
-                return;
-            }
-
-            await next.Invoke();
-        });
 
         if (enableDevelopersPage)
         {
@@ -119,14 +104,18 @@ public static class Startup
 
         app.UseCors(CustomCorsServiceCollectionExtensions.CorsPolicyName);
 
-        var supportedCultures = LanguageHelper.GetSupportedCultures();
+        var supportedCultures = AppLanguageHelper.Cultures;
+
         app.UseRequestLocalization(new RequestLocalizationOptions
         {
-            DefaultRequestCulture = new RequestCulture(LanguageHelper.DefaultLanguage.GetEnumIsoName()),
+            DefaultRequestCulture = new RequestCulture(AppLanguageHelper.DefaultLanguage.GetTwoLetterIsoName()),
             SupportedCultures = supportedCultures,
             SupportedUICultures = supportedCultures,
             ApplyCurrentCultureToResponseHeaders = true,
-            
+            RequestCultureProviders = new List<IRequestCultureProvider>
+            {
+                new AcceptLanguageHeaderRequestCultureProvider()
+            }
         });
 
         app.UseCustomExceptionHandler();

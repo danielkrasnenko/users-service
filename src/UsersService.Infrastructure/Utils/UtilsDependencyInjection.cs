@@ -3,6 +3,7 @@ using SharedKernel.Services.AppClock.DependencyInjection;
 using SharedKernel.Services.BasicJwtAuthService;
 using SharedKernel.Services.HttpService.DependencyInjection;
 using SharedKernel.Services.UserAccessor.DependencyInjection;
+using SharedKernel.Utils.UnauthorizedExceptionFactory;
 using UsersService.Core.MessageBus.MessageDispatching;
 using UsersService.Core.Utils.AppleAuthService;
 using UsersService.Core.Utils.ExternalAuthServicesManager;
@@ -26,6 +27,8 @@ public static class UtilsDependencyInjection
         services.AddScoped<IBasicJwtAuthService, JwtAuthService.JwtAuthService>();
 
         services.AddScoped<IJwtAuthService, JwtAuthService.JwtAuthService>();
+
+        services.AddScoped<IUnauthorizedExceptionFactory, UnauthorizedExceptionFactory.UnauthorizedExceptionFactory>();
 
         services.AddScoped<IAppleAuthService, Utils.AppleAuthService.AppleAuthService>();
 
