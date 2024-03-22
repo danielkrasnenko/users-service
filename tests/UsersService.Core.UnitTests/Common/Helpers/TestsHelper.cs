@@ -22,7 +22,7 @@ public class TestsHelper
 
     public int GenerateRandomNumber(int inclusiveMinValue, int exclusiveMaxValue) => _random.Next(inclusiveMinValue, exclusiveMaxValue);
 
-    public string GenerateRandomString(int length, ProfileLanguage language = ProfileLanguage.En)
+    public string GenerateRandomString(int length, Language language = Language.En)
     {
         var (characters, maxLength) = GetLanguageCharacters(language);
 
@@ -31,14 +31,14 @@ public class TestsHelper
 
     public string GenerateRandomStringWithRandomLanguage(int length)
     {
-        var lang = (ProfileLanguage)_random.Next(1, 5);
+        var lang = (Language)_random.Next(1, 5);
 
         return GenerateRandomString(length, lang);
     }
 
-    public Dictionary<ProfileLanguage, string> GenerateLanguageToRandomStringMap(int length, int numberOfLanguages = 5, bool random = false)
+    public Dictionary<Language, string> GenerateLanguageToRandomStringMap(int length, int numberOfLanguages = 5, bool random = false)
     {
-        var languageToStringMap = new Dictionary<ProfileLanguage, string>();
+        var languageToStringMap = new Dictionary<Language, string>();
 
         foreach (var language in GetLanguages(numberOfLanguages, random))
         {
@@ -78,9 +78,9 @@ public class TestsHelper
         return hstoreNames;
     }
 
-    private ProfileLanguage[] GetLanguages(int numberOfLanguages, bool random = false)
+    private Language[] GetLanguages(int numberOfLanguages, bool random = false)
     {
-        var allLanguages = Enum.GetValues<ProfileLanguage>().ToList();
+        var allLanguages = Enum.GetValues<Language>().ToList();
 
         if (allLanguages.Count < numberOfLanguages)
         {
@@ -92,7 +92,7 @@ public class TestsHelper
             return allLanguages.Take(numberOfLanguages).ToArray();
         }
 
-        var randomLanguages = new List<ProfileLanguage>();
+        var randomLanguages = new List<Language>();
 
         for (var i = 0; i < numberOfLanguages; i++)
         {
@@ -104,13 +104,13 @@ public class TestsHelper
         return randomLanguages.ToArray();
     }
 
-    private (string characters, int length) GetLanguageCharacters(ProfileLanguage language) => language switch
+    private (string characters, int length) GetLanguageCharacters(Language language) => language switch
     {
-        ProfileLanguage.En => (EnglishChars, 52),
-        ProfileLanguage.Ru => (RussianChars, 66),
-        ProfileLanguage.El => (GreekChars, 49),
-        ProfileLanguage.Ar => (ArabicChars, 27),
-        ProfileLanguage.Zh => (ChineseChars, 28),
+        Language.En => (EnglishChars, 52),
+        Language.Ru => (RussianChars, 66),
+        Language.El => (GreekChars, 49),
+        Language.Ar => (ArabicChars, 27),
+        Language.Zh => (ChineseChars, 28),
         _ => (EnglishChars, 52)
     };
 }

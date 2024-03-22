@@ -3,7 +3,7 @@
     "UsersService": {
       "commandName": "Project",
       "launchBrowser": true,
-      "launchUrl": "api-docs/index.html?url=/api-docs/v1/specification.json",
+      "launchUrl": "api-docs/index.html?url=/api-docs/specification.json",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       },
@@ -13,7 +13,7 @@
     "IIS Express": {
       "commandName": "IISExpress",
       "launchBrowser": true,
-      "launchUrl": "api-docs/index.html?url=/api-docs/v1/specification.json",
+      "launchUrl": "api-docs/index.html?url=/api-docs/specification.json",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }
@@ -21,7 +21,7 @@
     "Docker": {
       "commandName": "Docker",
       "launchBrowser": true,
-      "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}/api-docs/index.html?url=/api-docs/v1/specification.json",
+      "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}/api-docs/index.html?url=/api-docs/specification.json",
       "publishAllPorts": true,
       "useSSL": true
     }

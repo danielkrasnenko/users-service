@@ -1,7 +1,9 @@
 using System.Text.Json.Serialization;
 using MediatR;
+using SharedKernel.Attributes;
 using SharedKernel.Enums;
 using SharedKernel.Extensions;
+using SharedKernel.JsonConverters;
 using UsersService.Core.RequestHandlers.Users.v1.Common.Responses;
 using UsersService.Domain.Enums;
 
@@ -51,6 +53,7 @@ public class RegisterUserCommand : IRequest<AuthenticationDataResponse>
     /// <summary>
     /// Language of the app
     /// </summary>
+    [JsonConverter(typeof(EnumAttributeNameConverter<AppLanguage, IsoNameAttribute>))]
     public AppLanguage AppLanguage { get; set; }
 
     /// <summary>

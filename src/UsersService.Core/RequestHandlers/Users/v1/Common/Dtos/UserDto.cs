@@ -1,4 +1,7 @@
-﻿using SharedKernel.Enums;
+﻿using System.Text.Json.Serialization;
+using SharedKernel.Attributes;
+using SharedKernel.Enums;
+using SharedKernel.JsonConverters;
 
 namespace UsersService.Core.RequestHandlers.Users.v1.Common.Dtos;
 
@@ -18,6 +21,7 @@ public class UserDto
 
     public UserStatus Status { get; set; }
 
+    [JsonConverter(typeof(EnumAttributeNameConverter<AppLanguage, IsoNameAttribute>))]
     public AppLanguage AppLanguage { get; set; }
 
     public DateTime RegisteredAt { get; set; }
